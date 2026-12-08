@@ -16,10 +16,10 @@ import {
   ToggleRight,
 } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
-import { SHIBOSS_CATEGORIES } from '../../data/shiboss91Menu';
+import { SHIBOSS_CATEGORIES } from '../../data/menuCategories';
 import { AdminMenuItem, ShibossCategory } from '../../types/admin';
 import { StatusBadge } from '../../components/admin/Badge';
-import { formatRupiah } from '../../data/menuData';
+import { formatRupiah } from '../../lib/format';
 import { AdminModal } from '../../components/admin/AdminModal';
 
 export const MenuManagementView: React.FC = () => {
@@ -103,7 +103,7 @@ export const MenuManagementView: React.FC = () => {
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#071747] tracking-tight">
               Manajemen Menu
             </h2>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0052cc] border border-blue-200 font-bold">
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-[#003d9b] border border-blue-200 font-bold">
               {menuItems.length} Menu Terdaftar
             </span>
           </div>
@@ -115,7 +115,7 @@ export const MenuManagementView: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <button
             onClick={openAddModal}
-            className="px-4 py-2 text-xs font-bold text-white bg-[#0052cc] hover:bg-[#0040a2] rounded-lg transition-colors shadow-2xs flex items-center gap-1.5"
+            className="px-4 py-2.5 text-[13px] font-bold text-white bg-[#003d9b] hover:bg-[#0052cc] rounded-xl transition-colors shadow-2xs flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Menu</span>
@@ -123,9 +123,9 @@ export const MenuManagementView: React.FC = () => {
         </div>
       </div>
 
-      {menuLoadStatus === 'loading' && <p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">Memuat katalog menu dari Supabase...</p>}
+      {menuLoadStatus === 'loading' && <p role="status" className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">Memuat katalog menu dari Supabase...</p>}
       {(menuLoadStatus === 'error' || menuLoadStatus === 'unavailable') && (
-        <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
           {menuLoadStatus === 'unavailable' ? 'Supabase belum dikonfigurasi. Katalog admin belum dimuat.' : 'Katalog gagal dimuat dari Supabase. Data contoh tidak ditampilkan.'}
           <button type="button" onClick={() => window.location.reload()} className="ml-3 font-bold underline">Coba lagi</button>
         </div>
@@ -145,7 +145,7 @@ export const MenuManagementView: React.FC = () => {
                     setCurrentPage(1);
                   }}
                   placeholder="Cari berdasarkan nama menu, kode, atau bahan..."
-                  className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]"
+                  className="w-full pl-9 pr-4 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]"
                 />
                 {searchQuery && (
                   <button
@@ -162,13 +162,13 @@ export const MenuManagementView: React.FC = () => {
                 <label className="text-xs text-slate-500 font-medium whitespace-nowrap hidden sm:inline">
                   Status:
                 </label>
-                <div className="flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                <div className="flex items-center p-0.5 bg-slate-100 rounded-xl border border-slate-200">
                   <button
                     onClick={() => {
                       setAvailabilityFilter('all');
                       setCurrentPage(1);
                     }}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                       availabilityFilter === 'all'
                         ? 'bg-white text-[#071747] shadow-2xs font-bold'
                         : 'text-slate-600 hover:text-slate-900'
@@ -181,7 +181,7 @@ export const MenuManagementView: React.FC = () => {
                       setAvailabilityFilter('available');
                       setCurrentPage(1);
                     }}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                       availabilityFilter === 'available'
                         ? 'bg-white text-emerald-800 shadow-2xs font-bold'
                         : 'text-slate-600 hover:text-slate-900'
@@ -194,7 +194,7 @@ export const MenuManagementView: React.FC = () => {
                       setAvailabilityFilter('unavailable');
                       setCurrentPage(1);
                     }}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                       availabilityFilter === 'unavailable'
                         ? 'bg-white text-rose-800 shadow-2xs font-bold'
                         : 'text-slate-600 hover:text-slate-900'
@@ -222,15 +222,15 @@ export const MenuManagementView: React.FC = () => {
                       setSelectedCategory(cat);
                       setCurrentPage(1);
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 border ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 border ${
                       isActive
-                        ? 'bg-[#0052cc] text-white border-[#0052cc] shadow-2xs font-bold'
+                        ? 'bg-[#003d9b] text-white border-[#003d9b] shadow-2xs font-bold'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
                     <span>{cat}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded ${
+                      className={`text-xs px-1.5 py-0.5 rounded ${
                         isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                       }`}
                     >
@@ -256,7 +256,7 @@ export const MenuManagementView: React.FC = () => {
                 </p>
                 <button
                   onClick={handleResetFilters}
-                  className="px-4 py-2 text-xs font-bold text-[#0052cc] bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors inline-flex items-center gap-1.5"
+                  className="px-4 py-2.5 text-[13px] font-bold text-[#003d9b] bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-colors inline-flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset Semua Filter</span>
@@ -265,8 +265,8 @@ export const MenuManagementView: React.FC = () => {
             ) : (
               // Populated Table
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#faf8ff] text-slate-600 font-bold border-b border-slate-100">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="bg-[#faf8ff] text-xs text-slate-600 font-bold border-b border-slate-100">
                     <tr>
                       <th className="py-3.5 px-4 w-14 text-center">No.</th>
                       <th className="py-3.5 px-4 min-w-[280px]">Produk & Keterangan</th>
@@ -296,7 +296,7 @@ export const MenuManagementView: React.FC = () => {
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-3">
                               {/* Thumbnail with neutral fallback placeholder */}
-                              <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center relative">
+                              <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center relative">
                                 {item.image ? (
                                   <img
                                     src={item.image}
@@ -310,11 +310,8 @@ export const MenuManagementView: React.FC = () => {
                                   />
                                 ) : (
                                   // Clean neutral placeholder with domain milk icon
-                                  <div className="w-full h-full bg-[#f4f8ff] flex flex-col items-center justify-center text-slate-400 p-1 text-center">
-                                    <Coffee className="w-4 h-4 text-[#0052cc]/60" />
-                                    <span className="text-[9px] font-mono text-slate-400 mt-0.5">
-                                      Foto
-                                    </span>
+                                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#f4f8ff] p-1 text-center text-slate-400">
+                                    <Coffee className="h-5 w-5 text-[#003d9b]/60" aria-hidden="true" />
                                   </div>
                                 )}
                               </div>
@@ -324,16 +321,16 @@ export const MenuManagementView: React.FC = () => {
                                   <span className="font-bold text-[#071747] text-xs sm:text-sm">
                                     {item.name}
                                   </span>
-                                  <span className="font-mono text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">
+                                  <span className="font-mono text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
                                     {item.code}
                                   </span>
                                   {item.badge && (
-                                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                                    <span className="text-xs px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
                                       {item.badge}
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                                <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
                                   {item.description}
                                 </p>
                               </div>
@@ -351,7 +348,7 @@ export const MenuManagementView: React.FC = () => {
                           </td>
 
                           <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                            <span className={`rounded-md border px-2 py-1 text-[10px] font-semibold ${item.isCustomerVisible ? 'border-blue-200 bg-blue-50 text-blue-800' : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
+                            <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${item.isCustomerVisible ? 'border-blue-200 bg-blue-50 text-blue-800' : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
                               {item.isCustomerVisible ? 'Ditampilkan' : 'Admin saja'}
                             </span>
                           </td>
@@ -360,7 +357,7 @@ export const MenuManagementView: React.FC = () => {
                           <td className="py-3.5 px-4 text-center whitespace-nowrap">
                             <button
                               onClick={() => toggleItemAvailability(item.id)}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                                 item.isAvailable
                                   ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
                                   : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
@@ -381,7 +378,7 @@ export const MenuManagementView: React.FC = () => {
                             <div className="flex items-center justify-center gap-1">
                               <button
                                 onClick={() => openEditModal(item)}
-                                className="p-1.5 text-slate-600 hover:text-[#0052cc] hover:bg-blue-50 rounded-lg transition-colors"
+                                className="p-1.5 text-slate-600 hover:text-[#003d9b] hover:bg-blue-50 rounded-lg transition-colors"
                                 title="Edit data menu"
                               >
                                 <Edit2 className="w-4 h-4" />
@@ -427,12 +424,12 @@ export const MenuManagementView: React.FC = () => {
                         setItemsPerPage(Number(e.target.value));
                         setCurrentPage(1);
                       }}
-                      className="border border-slate-200 rounded px-1.5 py-0.5 bg-white text-slate-700 font-medium focus:outline-none"
+                      className="border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#003d9b]"
                     >
                       <option value={10}>10</option>
                       <option value={25}>25</option>
                       <option value={50}>50</option>
-                      <option value={0}>Semua (91)</option>
+                      <option value={0}>Semua ({totalItems})</option>
                     </select>
                   </label>
                 </div>
@@ -474,20 +471,20 @@ export const MenuManagementView: React.FC = () => {
         maxWidth="sm"
       >
         <div className="space-y-4">
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-900">
+          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900">
             Apakah Anda yakin ingin menghapus <strong>&quot;{itemToDelete?.name}&quot;</strong> ({itemToDelete?.code})?
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               onClick={() => setItemToDelete(null)}
-              className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+              className="px-4 py-2.5 text-[13px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               Batal
             </button>
             <button
               onClick={confirmDelete}
-              className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors shadow-2xs"
+              className="px-4 py-2.5 text-[13px] font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-2xs"
             >
               Ya, Hapus Menu
             </button>

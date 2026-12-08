@@ -1,5 +1,6 @@
 ---
-import { MASCOT_LOGO_URL, formatRupiah } from '../../data/menuData';
+import { MASCOT_LOGO_URL } from '../../lib/brand';
+import { formatRupiah } from '../../lib/format';
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const searchQuery = Astro.url.searchParams.get('q') ?? '';
 const navItems = [
@@ -35,10 +36,6 @@ const navItems = [
         <span class="text-[10px] font-bold bg-white text-[#bb0016] min-w-4 h-4 rounded-full flex items-center justify-center" data-cart-count>0</span>
         <span class="text-xs md:text-sm font-bold hidden sm:inline ml-1" data-cart-total>{formatRupiah(0)}</span>
       </a>
-      <button type="button" data-open-table-modal class="hidden md:inline-flex items-center gap-1 rounded-full border border-[#dce1ff] bg-[#f3f2ff] px-3 py-2 text-xs font-bold text-[#003d9b]" aria-label="Ubah nomor meja">
-        <span class="material-symbols-outlined text-sm" aria-hidden="true">table_restaurant</span>
-        Meja <span data-table-number>08</span>
-      </button>
     </div>
   </div>
   <nav aria-label="Navigasi pelanggan mobile" class="lg:hidden flex items-center justify-between gap-2 border-t border-[#ebedff] px-3 py-1.5 bg-[#f3f2ff]/80">
@@ -48,10 +45,6 @@ const navItems = [
         return <a href={item.href} aria-current={active ? 'page' : undefined} class:list={["px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap", active ? "bg-[#003d9b] text-white" : "text-[#434654] hover:bg-[#ebedff]"]}>{item.label === 'Keranjang' ? <>Keranjang (<span data-mobile-cart-count>0</span>)</> : item.label}</a>;
       })}
     </div>
-    <button type="button" data-open-table-modal class="inline-flex items-center gap-1 rounded-full border border-[#0052cc] bg-white px-2.5 py-1 text-[11px] font-bold text-[#003d9b]" aria-label="Ubah nomor meja">
-      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">table_restaurant</span>
-      <span>#<span data-mobile-table-number>08</span></span>
-    </button>
   </nav>
 </header>
 
@@ -69,8 +62,6 @@ const navItems = [
       if (countNode) countNode.textContent = String(count);
       if (mobileCountNode) mobileCountNode.textContent = String(count);
       if (totalNode) totalNode.textContent = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(total);
-      const tableNumber = String(state.customer?.tableNumber ?? '08');
-      document.querySelectorAll<HTMLElement>('[data-table-number], [data-mobile-table-number]').forEach((node) => { node.textContent = tableNumber; });
     } catch {
       if (countNode) countNode.textContent = '0';
       if (mobileCountNode) mobileCountNode.textContent = '0';
@@ -80,7 +71,4 @@ const navItems = [
   updateCartSummary();
   window.addEventListener('shiboss:session-state', updateCartSummary);
   document.addEventListener('astro:page-load', updateCartSummary);
-  document.querySelectorAll<HTMLButtonElement>('[data-open-table-modal]').forEach((button) => {
-    button.addEventListener('click', () => window.dispatchEvent(new Event('shiboss:open-table-modal')));
-  });
 </script>

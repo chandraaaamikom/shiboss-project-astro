@@ -1,28 +1,113 @@
 ---
-interface Props { mobile?: boolean }
+interface Props {
+  mobile?: boolean;
+}
+
 const { mobile = false } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/admin';
+
 const navItems = [
-  { label: 'Dashboard', href: '/admin' },
-  { label: 'Manajemen Menu', href: '/admin/menu' },
-  { label: 'Pesanan', href: '/admin/orders' },
-  { label: 'Verifikasi QRIS', href: '/admin/qris' },
+  { label: 'Dashboard', short: 'Dashboard', href: '/admin', icon: 'grid' },
+  { label: 'Manajemen Menu', short: 'Menu', href: '/admin/menu', icon: 'menu' },
+  { label: 'Pesanan', short: 'Pesanan', href: '/admin/orders', icon: 'receipt' },
+  { label: 'Verifikasi QRIS', short: 'QRIS', href: '/admin/qris', icon: 'qr' },
 ];
+
+const iconPaths: Record<string, string> = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  menu: '<path d="M5 3v6a2 2 0 0 0 4 0V3"/><path d="M7 11v10"/><path d="M17 3c-1.6 1-2.5 3-2.5 5.5S15.4 13 17 14v7"/>',
+  receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2Z"/><path d="M9 8h6"/><path d="M9 12h6"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3"/><path d="M14 20h3"/><path d="M20 20h1"/>',
+};
 ---
 
 {mobile ? (
-  <nav aria-label="Navigasi admin mobile" class="sticky top-0 z-40 flex gap-2 overflow-x-auto border-b border-slate-200 bg-white p-3 lg:hidden">
-    {navItems.map((item) => <a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined} class="shrink-0 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold">{item.label}</a>)}
-    <a href="/" class="shrink-0 rounded-full bg-[#003d9b] px-3 py-1.5 text-xs font-semibold text-white">Web Pelanggan</a>
+  <nav
+    aria-label="Navigasi admin mobile"
+    class="flex items-center gap-2 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2.5 lg:hidden"
+  >
+    {navItems.map((item) => {
+      const active = currentPath === item.href;
+      return (
+        <a
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          class:list={[
+            'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+            active
+              ? 'border-[#003d9b] bg-[#003d9b] text-white'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
+          ]}
+        >
+          {item.short}
+        </a>
+      );
+    })}
+    <a
+      href="/"
+      class="ml-auto shrink-0 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-[#003d9b]"
+    >
+      Web Pelanggan
+    </a>
   </nav>
 ) : (
   <>
-    <nav aria-label="Navigasi admin" class="flex flex-col gap-1 px-3">
+    <nav aria-label="Navigasi admin" class="flex flex-col gap-1 px-3 py-3">
+      <p class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        Menu Utama
+      </p>
       {navItems.map((item) => {
         const active = currentPath === item.href;
-        return <a href={item.href} aria-current={active ? 'page' : undefined} class:list={["rounded-lg px-3 py-2.5 text-sm font-semibold", active ? "bg-[#003d9b] text-white" : "text-slate-600 hover:bg-slate-100"]}>{item.label}</a>;
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
+              active
+                ? 'bg-[#003d9b] text-white shadow-sm'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-[#071747]',
+            ]}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class:list={['h-4 w-4 shrink-0', active ? 'text-white' : 'text-slate-500']}
+              aria-hidden="true"
+              set:html={iconPaths[item.icon]}
+            />
+            <span>{item.label}</span>
+          </a>
+        );
       })}
     </nav>
-    <a href="/" class="mt-auto border-t border-slate-200 px-5 py-4 text-sm font-semibold text-[#003d9b]">Buka Web Pesanan Pelanggan</a>
+
+    <div class="mt-auto border-t border-slate-200 p-3">
+      <a
+        href="/"
+        class="flex items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-xs font-semibold text-[#003d9b] transition-colors hover:bg-blue-100"
+      >
+        <span>Buka Web Pesanan Pelanggan</span>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="h-3.5 w-3.5 shrink-0"
+          aria-hidden="true"
+        >
+          <path d="M7 17 17 7" />
+          <path d="M8 7h9v9" />
+        </svg>
+      </a>
+    </div>
   </>
 )}

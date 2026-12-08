@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useOrder } from '../context/OrderContext';
 
 export const CallWaiterModal: React.FC = () => {
-  const { isWaiterModalOpen, setIsWaiterModalOpen, tableNumber, showToast } = useOrder();
+  const { isWaiterModalOpen, setIsWaiterModalOpen, tableLabel, showToast } = useOrder();
   const [selectedReason, setSelectedReason] = useState('Sedotan & Tisu Ekstra');
   const [notes, setNotes] = useState('');
   const [isCalling, setIsCalling] = useState(false);
@@ -22,7 +22,7 @@ export const CallWaiterModal: React.FC = () => {
     setTimeout(() => {
       setIsCalling(false);
       setIsWaiterModalOpen(false);
-      showToast(`Panggilan terkirim! Pramusaji sedang menuju Meja #${tableNumber}`);
+      showToast(`Panggilan terkirim! Pramusaji sedang menuju Meja ${tableLabel}`);
     }, 800);
   };
 
@@ -44,7 +44,7 @@ export const CallWaiterModal: React.FC = () => {
 
         <div className="inline-flex items-center gap-1.5 bg-[#f3f2ff] px-3 py-1 rounded-full text-xs font-bold text-[#003d9b] self-start">
           <span className="material-symbols-outlined text-[16px]">pin_drop</span>
-          <span>Permintaan untuk Meja #{tableNumber}</span>
+          <span>Permintaan untuk Meja {tableLabel}</span>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -72,7 +72,7 @@ export const CallWaiterModal: React.FC = () => {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] font-semibold text-[#737685]">
+          <label className="text-xs font-semibold text-[#737685]">
             Catatan Tambahan (Opsional):
           </label>
           <input

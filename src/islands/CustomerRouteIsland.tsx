@@ -4,7 +4,6 @@ import { OrderProvider, useOrder, type ViewType } from '../context/OrderContext'
 import { Footer } from '../components/Footer';
 import { FloatingCartBar } from '../components/FloatingCartBar';
 import { Toast } from '../components/Toast';
-import { TableModal } from '../components/TableModal';
 import { CallWaiterModal } from '../components/CallWaiterModal';
 import { CustomizeModal } from '../components/CustomizeModal';
 import { customerPathForView } from '../lib/routes';
@@ -20,7 +19,7 @@ const views = {
 } satisfies Record<ViewType, React.LazyExoticComponent<React.ComponentType>>;
 
 const CustomerRouteContent: React.FC<{ initialView: ViewType }> = ({ initialView }) => {
-  const { currentView, setCurrentView, setIsTableModalOpen } = useOrder();
+  const { currentView, setCurrentView } = useOrder();
   const Screen = views[currentView];
 
   useEffect(() => {
@@ -40,12 +39,6 @@ const CustomerRouteContent: React.FC<{ initialView: ViewType }> = ({ initialView
     };
   }, [setCurrentView]);
 
-  useEffect(() => {
-    const openTableModal = () => setIsTableModalOpen(true);
-    window.addEventListener('shiboss:open-table-modal', openTableModal);
-    return () => window.removeEventListener('shiboss:open-table-modal', openTableModal);
-  }, [setIsTableModalOpen]);
-
   return (
     <>
       <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-12 text-sm text-slate-500">Memuat halaman...</div>}>
@@ -54,7 +47,6 @@ const CustomerRouteContent: React.FC<{ initialView: ViewType }> = ({ initialView
       <FloatingCartBar />
       <Footer />
       <CustomizeModal />
-      <TableModal />
       <CallWaiterModal />
       <Toast />
     </>

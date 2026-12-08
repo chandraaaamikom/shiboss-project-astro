@@ -33,7 +33,7 @@ export const StatusBadge: React.FC<BadgeProps> = ({ status, size = 'md', classNa
       break;
     case 'dikonfirmasi':
       label = 'Dikonfirmasi';
-      bgStyles = 'bg-blue-50 text-[#0052cc] border border-blue-200/80 font-medium';
+      bgStyles = 'bg-blue-50 text-[#003d9b] border border-blue-200/80 font-medium';
       break;
     case 'diracik':
       label = 'Sedang Diracik';
@@ -82,7 +82,7 @@ export const StatusBadge: React.FC<BadgeProps> = ({ status, size = 'md', classNa
   }
 
   const sizeClasses =
-    size === 'sm' ? 'text-[11px] px-2 py-0.5 rounded' : 'text-xs px-2.5 py-1 rounded-md';
+    size === 'sm' ? 'text-xs px-2.5 py-1 rounded-full' : 'text-xs px-3 py-1 rounded-full';
 
   return (
     <span
@@ -95,7 +95,7 @@ export const StatusBadge: React.FC<BadgeProps> = ({ status, size = 'md', classNa
             : norm.includes('menunggu')
             ? 'bg-amber-500'
             : norm.includes('dikonfirmasi')
-            ? 'bg-[#0052cc]'
+            ? 'bg-[#003d9b]'
             : norm.includes('dibatalkan') || norm.includes('ditolak')
             ? 'bg-rose-600'
             : 'bg-slate-500'

@@ -1,9 +1,9 @@
 import React from 'react';
 import { useOrder } from '../context/OrderContext';
-import { MASCOT_LOGO_URL } from '../data/menuData';
+import { MASCOT_LOGO_URL } from '../lib/brand';
 
 export const Footer: React.FC = () => {
-  const { tableNumber, setIsWaiterModalOpen } = useOrder();
+  const { tableLabel, setIsWaiterModalOpen } = useOrder();
 
   return (
     <footer className="w-full bg-[#ffffff] border-t border-[#D0E2FF] mt-10">
@@ -38,7 +38,7 @@ export const Footer: React.FC = () => {
             <span>
               Jl. Kaliurang KM 5.5, Sleman, Yogyakarta
               <br />
-              <span className="text-[#737685] text-[10px]">(Outlet Utama Shi Boss)</span>
+              <span className="text-[#737685] text-xs">(Outlet Utama Shi Boss)</span>
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-[#434654] text-xs mt-1">
@@ -104,7 +104,7 @@ export const Footer: React.FC = () => {
       </div>
 
       <div className="w-full border-t border-[#e4e7ff] py-3 text-center text-xs text-[#737685]">
-        © 2025 Kedai Susu Segar Shi Boss. Pesanan Dine-in Meja #{tableNumber}. Seluruh hak cipta dilindungi.
+        © 2025 Kedai Susu Segar Shi Boss. Pesanan Dine-in Meja {tableLabel}. Seluruh hak cipta dilindungi.
       </div>
     </footer>
   );

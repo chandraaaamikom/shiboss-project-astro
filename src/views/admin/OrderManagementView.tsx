@@ -18,8 +18,20 @@ import {
 import { useAdmin } from '../../context/AdminContext';
 import { AdminOrder, OrderStatus } from '../../types/admin';
 import { StatusBadge } from '../../components/admin/Badge';
-import { formatRupiah } from '../../data/menuData';
+import { formatDateTime, formatRupiah } from '../../lib/format';
 import { AdminModal } from '../../components/admin/AdminModal';
+
+/** Day key in the shop's timezone so "Hari Ini" means today in Jakarta, not UTC. */
+const jakartaDayKey = (value: string | Date): string => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+};
 
 export const OrderManagementView: React.FC = () => {
   const {
@@ -47,6 +59,9 @@ export const OrderManagementView: React.FC = () => {
 
   // Filtering
   const filteredOrders = useMemo(() => {
+    const todayKey = jakartaDayKey(new Date());
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
     return orders.filter((order) => {
       const matchSearch =
         order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -55,9 +70,18 @@ export const OrderManagementView: React.FC = () => {
 
       const matchStatus = statusFilter === 'all' || order.orderStatus === statusFilter;
 
-      return matchSearch && matchStatus;
+      const created = new Date(order.createdAt);
+      const hasDate = !Number.isNaN(created.getTime());
+      const matchDate =
+        dateFilter === 'all' ||
+        !hasDate ||
+        (dateFilter === 'today'
+          ? jakartaDayKey(created) === todayKey
+          : created.getTime() >= weekAgo);
+
+      return matchSearch && matchStatus && matchDate;
     });
-  }, [orders, searchQuery, statusFilter]);
+  }, [orders, searchQuery, statusFilter, dateFilter]);
 
   const handleOpenStatusConfirm = (orderId: string, targetStatus: OrderStatus) => {
     setPendingStatusChange({
@@ -88,21 +112,18 @@ export const OrderManagementView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Page Header */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#071747] tracking-tight">
-              Manajemen Pesanan
-            </h2>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0052cc] border border-blue-200 font-bold">
-              {filteredOrders.length} Pesanan
-            </span>
-          </div>
-          <p className="text-xs text-slate-500">
-            Daftar antrean santap di tempat (dine-in), status pemrosesan barista & dapur, dan instruksi khusus pelanggan.
-          </p>
+      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2 mb-1">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#071747] tracking-tight">
+            Manajemen Pesanan
+          </h2>
+          <span className="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-[#003d9b] border border-blue-200 font-bold">
+            {filteredOrders.length} Pesanan
+          </span>
         </div>
-
+        <p className="text-xs text-slate-500">
+          Daftar antrean santap di tempat (dine-in), status pemrosesan barista &amp; dapur, dan instruksi khusus pelanggan.
+        </p>
       </div>
 
       {/* Filter and Search Bar */}
@@ -116,7 +137,7 @@ export const OrderManagementView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari ID (#SHB-1094), nomor meja, atau nama pemesan..."
-              className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]"
+              className="w-full pl-9 pr-4 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]"
             />
             {searchQuery && (
               <button
@@ -129,10 +150,10 @@ export const OrderManagementView: React.FC = () => {
           </div>
 
           {/* Date Range Tabs */}
-          <div className="flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 shrink-0">
+          <div className="flex items-center p-0.5 bg-slate-100 rounded-xl border border-slate-200 shrink-0">
             <button
               onClick={() => setDateFilter('today')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 dateFilter === 'today'
                   ? 'bg-white text-[#071747] font-bold shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -142,7 +163,7 @@ export const OrderManagementView: React.FC = () => {
             </button>
             <button
               onClick={() => setDateFilter('week')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 dateFilter === 'week'
                   ? 'bg-white text-[#071747] font-bold shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -152,7 +173,7 @@ export const OrderManagementView: React.FC = () => {
             </button>
             <button
               onClick={() => setDateFilter('all')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 dateFilter === 'all'
                   ? 'bg-white text-[#071747] font-bold shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -183,15 +204,15 @@ export const OrderManagementView: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 border ${
                   isActive
-                    ? 'bg-[#0052cc] text-white border-[#0052cc] shadow-2xs font-bold'
+                    ? 'bg-[#003d9b] text-white border-[#003d9b] shadow-2xs font-bold'
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded ${
+                  className={`text-xs px-1.5 py-0.5 rounded ${
                     isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
@@ -217,18 +238,18 @@ export const OrderManagementView: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#faf8ff] text-slate-600 font-bold border-b border-slate-100">
+            <table className="w-full text-left text-[13px]">
+              <thead className="border-b border-slate-100 bg-[#faf8ff] text-xs font-bold text-slate-600">
                 <tr>
-                  <th className="py-3.5 px-4">No. Pesanan</th>
-                  <th className="py-3.5 px-4">Tanggal & Jam</th>
-                  <th className="py-3.5 px-4">Nama Pelanggan</th>
-                  <th className="py-3.5 px-4">Meja Santap</th>
-                  <th className="py-3.5 px-4">Ringkasan Item</th>
-                  <th className="py-3.5 px-4 text-right">Total Tagihan</th>
-                  <th className="py-3.5 px-4">Status Pembayaran</th>
-                  <th className="py-3.5 px-4">Status Pesanan</th>
-                  <th className="py-3.5 px-4 text-center">Aksi</th>
+                  <th className="px-4 py-3.5">No. Pesanan</th>
+                  <th className="px-4 py-3.5">Tanggal &amp; Jam</th>
+                  <th className="px-4 py-3.5">Nama Pelanggan</th>
+                  <th className="px-4 py-3.5">Meja Santap</th>
+                  <th className="px-4 py-3.5">Ringkasan Item</th>
+                  <th className="px-4 py-3.5 text-right">Total Tagihan</th>
+                  <th className="px-4 py-3.5">Status Pembayaran</th>
+                  <th className="px-4 py-3.5">Status Pesanan</th>
+                  <th className="px-4 py-3.5 text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -241,14 +262,14 @@ export const OrderManagementView: React.FC = () => {
                     <td className="py-3.5 px-4 font-mono font-bold text-[#071747]">
                       {order.id}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-500 font-mono">
-                      {order.createdAt}
+                    <td className="py-3.5 px-4 text-xs text-slate-500 font-mono whitespace-nowrap">
+                      {formatDateTime(order.createdAt)}
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-slate-800">
                       {order.customerName}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-bold text-[#0052cc] bg-blue-50 px-2 py-0.5 rounded border border-blue-200 text-xs">
+                      <span className="font-bold text-[#003d9b] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200 text-xs">
                         {order.tableNumber}
                       </span>
                     </td>
@@ -272,7 +293,7 @@ export const OrderManagementView: React.FC = () => {
                           e.stopPropagation();
                           setSelectedOrder(order);
                         }}
-                        className="px-2.5 py-1 text-xs font-semibold text-[#0052cc] bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
+                        className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#003d9b] transition-colors hover:bg-blue-100"
                       >
                         Rincian
                       </button>
@@ -291,7 +312,7 @@ export const OrderManagementView: React.FC = () => {
           isOpen={!!selectedOrder}
           onClose={() => setSelectedOrder(null)}
           title={`Detail Pesanan: ${selectedOrder.id}`}
-          description={`Santap di Tempat · ${selectedOrder.tableNumber} · Dipesan pada ${selectedOrder.createdAt}`}
+          description={`Santap di Tempat · ${selectedOrder.tableNumber} · Dipesan pada ${formatDateTime(selectedOrder.createdAt)}`}
           maxWidth="2xl"
         >
           <div className="space-y-5">
@@ -303,7 +324,7 @@ export const OrderManagementView: React.FC = () => {
                   {selectedOrder.customerName}
                 </span>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs font-bold text-[#0052cc]">{selectedOrder.tableNumber}</span>
+                  <span className="text-xs font-bold text-[#003d9b]">{selectedOrder.tableNumber}</span>
                   <span className="text-slate-300">·</span>
                   <span className="text-xs text-slate-500">
                     Metode: {selectedOrder.paymentMethod.toUpperCase()}
@@ -330,13 +351,13 @@ export const OrderManagementView: React.FC = () => {
                   if (window.confirm(`Konfirmasi penerimaan tunai ${formatRupiah(selectedOrder.total)} untuk ${selectedOrder.id}?`)) {
                     markCashPaymentPaid(selectedOrder.databaseId!);
                   }
-                }} className="shrink-0 rounded-lg bg-amber-700 px-3 py-2 text-xs font-bold text-white hover:bg-amber-800">Tandai Tunai Diterima</button>
+                }} className="shrink-0 rounded-xl bg-amber-700 px-3 py-2 text-xs font-bold text-white hover:bg-amber-800">Tandai Tunai Diterima</button>
               </div>
             )}
 
             {/* Customer Notes */}
             {selectedOrder.customerNotes && (
-              <div className="p-3 bg-amber-50/80 border border-amber-200/90 rounded-lg text-xs">
+              <div className="p-3 bg-amber-50/80 border border-amber-200/90 rounded-xl text-xs">
                 <span className="font-bold text-amber-900 block mb-0.5">Catatan Khusus Pelanggan:</span>
                 <p className="text-amber-800 italic">&ldquo;{selectedOrder.customerNotes}&rdquo;</p>
               </div>
@@ -344,7 +365,7 @@ export const OrderManagementView: React.FC = () => {
 
             {/* Cancellation Reason if cancelled */}
             {selectedOrder.orderStatus === 'dibatalkan' && selectedOrder.cancellationReason && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs">
                 <span className="font-bold text-rose-900 block mb-0.5">Alasan Pembatalan:</span>
                 <p className="text-rose-800">{selectedOrder.cancellationReason}</p>
               </div>
@@ -363,34 +384,28 @@ export const OrderManagementView: React.FC = () => {
                         <span className="font-bold text-[#071747] text-sm">
                           {item.quantity}x {item.name}
                         </span>
-                        <span className="text-[11px] text-slate-500 font-mono">
+                        <span className="text-xs text-slate-500 font-mono">
                           (@ {formatRupiah(item.unitPrice)})
                         </span>
                       </div>
 
-                      {/* Modifiers (Temperature, Sugar, Ice, Toppings) */}
-                      {item.modifier && (
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-slate-500">
-                          {item.modifier.temperature && (
-                            <span className="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">
-                              {item.modifier.temperature}
+                      {/* Selected menu options */}
+                      {(item.modifier?.selections?.length ?? 0) > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-slate-500">
+                          {item.modifier?.selections.map((selection) => (
+                            <span
+                              key={`${selection.groupId}-${selection.optionId}`}
+                              className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700"
+                            >
+                              {selection.optionName}
+                              {selection.priceDelta > 0 ? ` +${formatRupiah(selection.priceDelta)}` : ''}
                             </span>
-                          )}
-                          {item.modifier.sugar && (
-                            <span className="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">
-                              Gula: {item.modifier.sugar}
-                            </span>
-                          )}
-                          {item.modifier.ice && (
-                            <span className="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">
-                              {item.modifier.ice}
-                            </span>
-                          )}
+                          ))}
                         </div>
                       )}
 
                       {item.notes && (
-                        <p className="text-[11px] text-slate-500 italic mt-0.5">
+                        <p className="text-xs text-slate-500 italic mt-0.5">
                           Ket: {item.notes}
                         </p>
                       )}
@@ -416,7 +431,7 @@ export const OrderManagementView: React.FC = () => {
               </div>
               <div className="flex justify-between text-sm font-extrabold text-[#071747] pt-2 border-t border-slate-200">
                 <span>Total Pembayaran</span>
-                <span className="font-mono text-base text-[#0052cc] tabular-nums">
+                <span className="font-mono text-base text-[#003d9b] tabular-nums">
                   {formatRupiah(selectedOrder.total)}
                 </span>
               </div>
@@ -424,22 +439,28 @@ export const OrderManagementView: React.FC = () => {
 
             {/* Foto Bukti Transfer jika ada */}
             {selectedOrder.transferProofImage && (
-              <div className="p-3 bg-blue-50/50 border border-blue-200 rounded-xl flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-12 h-14 rounded-lg overflow-hidden bg-white border border-blue-200 shrink-0 shadow-2xs">
+              <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <a
+                    href={selectedOrder.transferProofImage}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Buka bukti transfer ukuran penuh"
+                    className="block h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-blue-200 bg-white"
+                  >
                     <img
                       src={selectedOrder.transferProofImage}
                       alt="Bukti Transfer"
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
                     />
-                  </div>
+                  </a>
                   <div>
-                    <span className="text-xs font-bold text-[#071747] flex items-center gap-1">
-                      <ImageIcon className="w-3.5 h-3.5 text-[#0052cc]" />
+                    <span className="flex items-center gap-1 text-[13px] font-bold text-[#071747]">
+                      <ImageIcon className="h-4 w-4 text-[#003d9b]" />
                       <span>Bukti Transfer QRIS Terlampir</span>
                     </span>
-                    <span className="text-[11px] text-slate-500 block mt-0.5">
-                      Diunggah langsung oleh pelanggan {selectedOrder.tableNumber}
+                    <span className="mt-0.5 block text-xs text-slate-500">
+                      Diunggah pelanggan {selectedOrder.tableNumber}. Cocokkan nominal dengan mutasi bank sebelum verifikasi.
                     </span>
                   </div>
                 </div>
@@ -447,7 +468,7 @@ export const OrderManagementView: React.FC = () => {
                   href={selectedOrder.transferProofImage}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-1.5 bg-white text-[#0052cc] border border-blue-200 hover:bg-blue-50 rounded-lg text-xs font-bold transition-colors shadow-2xs"
+                  className="inline-flex shrink-0 items-center justify-center rounded-full border border-blue-200 bg-white px-3.5 py-2 text-xs font-bold text-[#003d9b] shadow-sm transition-colors hover:bg-blue-50"
                 >
                   Lihat Foto
                 </a>
@@ -456,14 +477,14 @@ export const OrderManagementView: React.FC = () => {
 
             {/* Status Transition Action Controls */}
             <div className="pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
                 Kontrol Alur Status Pesanan:
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 {selectedOrder.orderStatus === 'menunggu' && (
                   <button
                     onClick={() => handleOpenStatusConfirm(selectedOrder.id, 'dikonfirmasi')}
-                    className="px-4 py-2 bg-[#0052cc] hover:bg-[#0040a2] text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="px-4 py-2.5 bg-[#003d9b] hover:bg-[#0052cc] text-[13px] font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Konfirmasi Pesanan</span>
@@ -474,7 +495,7 @@ export const OrderManagementView: React.FC = () => {
                   selectedOrder.orderStatus === 'dikonfirmasi') && (
                   <button
                     onClick={() => handleOpenStatusConfirm(selectedOrder.id, 'diracik')}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs"
                   >
                     <ChefHat className="w-4 h-4" />
                     <span>Mulai Diracik di Dapur / Barista</span>
@@ -484,7 +505,7 @@ export const OrderManagementView: React.FC = () => {
                 {selectedOrder.orderStatus === 'diracik' && (
                   <button
                     onClick={() => handleOpenStatusConfirm(selectedOrder.id, 'selesai')}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Tandai Selesai & Diantar</span>
@@ -495,7 +516,7 @@ export const OrderManagementView: React.FC = () => {
                   selectedOrder.orderStatus !== 'dibatalkan' && (
                     <button
                       onClick={() => handleOpenStatusConfirm(selectedOrder.id, 'dibatalkan')}
-                      className="px-3.5 py-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold rounded-lg transition-colors ml-auto"
+                      className="px-3.5 py-2.5 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[13px] font-bold rounded-xl transition-colors ml-auto"
                     >
                       Batalkan Pesanan
                     </button>
@@ -519,7 +540,7 @@ export const OrderManagementView: React.FC = () => {
         maxWidth="sm"
       >
         <div className="space-y-4">
-          <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
+          <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
             Anda akan mengubah status pesanan <strong>{pendingStatusChange?.orderId}</strong> menjadi:{' '}
             <strong className="uppercase">{pendingStatusChange?.targetStatus}</strong>.
           </div>
@@ -538,10 +559,10 @@ export const OrderManagementView: React.FC = () => {
                   if (reasonError) setReasonError('');
                 }}
                 placeholder="Contoh: Pelanggan membatalkan pesanan di meja..."
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-rose-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-rose-500"
               />
               {reasonError && (
-                <p className="text-[11px] text-rose-600 mt-1">{reasonError}</p>
+                <p className="text-xs text-rose-600 mt-1">{reasonError}</p>
               )}
             </div>
           )}
@@ -549,16 +570,16 @@ export const OrderManagementView: React.FC = () => {
           <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               onClick={() => setPendingStatusChange(null)}
-              className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+              className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               Kembali
             </button>
             <button
               onClick={handleConfirmStatusChange}
-              className={`px-4 py-2 text-xs font-bold text-white rounded-lg transition-colors shadow-2xs ${
+              className={`px-4 py-2 text-xs font-bold text-white rounded-xl transition-colors shadow-2xs ${
                 pendingStatusChange?.targetStatus === 'dibatalkan'
                   ? 'bg-rose-600 hover:bg-rose-700'
-                  : 'bg-[#0052cc] hover:bg-[#0040a2]'
+                  : 'bg-[#003d9b] hover:bg-[#0052cc]'
               }`}
             >
               Ya, Perbarui Status

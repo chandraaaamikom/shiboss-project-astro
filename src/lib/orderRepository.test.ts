@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildCreateOrderParams, createDineInOrder, mapCreatedOrder, markCashPaymentPaid, uploadCustomerProof, updateOrderStatus, updateQrisStatus } from './orderRepository.ts';
+import { buildCreateOrderParams, createDineInOrder, loadAdminOrders, mapCreatedOrder, markCashPaymentPaid, uploadCustomerProof, updateOrderStatus, updateQrisStatus } from './orderRepository.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const cartItem = {
   cartItemId: 'cart-1',
   item: { id: 'susu-original', name: 'Susu Original', category: 'minuman' as const, price: 10000, description: 'Susu', image: '' },
   quantity: 2,
-  modifier: { temperature: 'Dingin' as const, sugar: 'Normal' as const, toppings: ['Oreo'] },
+  modifier: {
+    selections: [
+      { groupId: 'suhu', groupName: 'Suhu Penyajian', optionId: 'es', optionName: 'Es', priceDelta: 0 },
+      { groupId: 'tambahan', groupName: 'Tambahan', optionId: 'roti-kapal', optionName: 'Roti Kapal', priceDelta: 2000 },
+    ],
+  },
   notes: 'Kurangi es',
   unitPrice: 13000,
 };
@@ -20,7 +25,10 @@ test('order RPC payload sends item identifiers and modifiers but never trusts cl
   assert.equal(params.p_table_number, '08');
   assert.equal(params.p_items[0].menu_item_id, 'susu-original');
   assert.equal(params.p_items[0].quantity, 2);
-  assert.deepEqual(params.p_items[0].modifier?.toppings, ['Oreo']);
+  assert.deepEqual(
+    params.p_items[0].modifier?.selections.map((selection) => selection.optionId),
+    ['es', 'roti-kapal'],
+  );
   assert.equal('price' in params.p_items[0], false);
   assert.equal('unit_price' in params.p_items[0], false);
 });
@@ -29,7 +37,7 @@ test('created order uses database order number, total, and item price snapshots'
   const order = mapCreatedOrder({
     id: 'order-uuid', order_number: '#SB-2026-000001', subtotal: 26000, total: 26000,
     payment_status: 'menunggu_verifikasi',
-    items: [{ menu_item_id: 'susu-original', item_name: 'Susu Segar Original', category: 'Special Susu', quantity: 2, unit_price: 13000, subtotal: 26000, modifier: { temperature: 'Dingin', sugar: 'Normal', toppings: ['Oreo'] }, notes: 'Kurangi es' }],
+    items: [{ menu_item_id: 'susu-original', item_name: 'Susu Segar Original', category: 'Special Susu', quantity: 2, unit_price: 13000, subtotal: 26000, modifier: { selections: [{ groupId: 'suhu', groupName: 'Suhu Penyajian', optionId: 'es', optionName: 'Es', priceDelta: 0 }] }, notes: 'Kurangi es' }],
   }, { tableNumber: '08', customerName: 'Nia', kitchenNotes: 'Pisahkan sedotan', paymentMethod: 'qris', cartItems: [cartItem], accessToken: 'a'.repeat(64) });
   assert.equal(order.orderId, '#SB-2026-000001');
   assert.equal(order.databaseId, 'order-uuid');
@@ -118,4 +126,56 @@ test('cash receipt confirmation uses its distinct admin RPC', async () => {
   await markCashPaymentPaid(client, 'order-cash-id');
   assert.equal(called?.name, 'admin_mark_cash_paid');
   assert.equal(called?.args.p_order_id, 'order-cash-id');
+});
+
+const adminOrderRow = {
+  id: 'order-uuid',
+  order_number: '#SB-2026-000001',
+  table_number: '08',
+  customer_name: 'Nia',
+  subtotal: 14000,
+  tax: 0,
+  total: 14000,
+  payment_method: 'qris',
+  payment_status: 'menunggu_verifikasi',
+  order_status: 'menunggu',
+  kitchen_notes: '',
+  cancellation_reason: null,
+  verified_by: null,
+  verified_at: null,
+  transfer_proof_path: 'order-uuid/proof.jpg',
+  created_at: '2026-12-06T12:00:00Z',
+  order_items: [],
+};
+
+test('admin order list signs the private proof path so the receipt photo is visible', async () => {
+  const signed: Array<{ bucket: string; path: string }> = [];
+  const client = {
+    from: () => ({
+      select: () => ({ order: async () => ({ data: [adminOrderRow], error: null }) }),
+    }),
+    storage: { from: (bucket: string) => ({ createSignedUrl: async (path: string, ttl: number) => {
+      signed.push({ bucket, path });
+      return { data: { signedUrl: `https://signed.example/${path}?ttl=${ttl}` }, error: null };
+    } }) },
+  } as unknown as SupabaseClient;
+
+  const orders = await loadAdminOrders(client);
+  assert.deepEqual(signed, [{ bucket: 'transfer-proofs', path: 'order-uuid/proof.jpg' }]);
+  assert.equal(orders[0].transferProofImage, 'https://signed.example/order-uuid/proof.jpg?ttl=600');
+  assert.equal(orders[0].transferProofPath, 'order-uuid/proof.jpg');
+});
+
+test('admin order list still loads when a proof cannot be signed', async () => {
+  const client = {
+    from: () => ({
+      select: () => ({ order: async () => ({ data: [adminOrderRow], error: null }) }),
+    }),
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: new Error('not allowed') }) }) },
+  } as unknown as SupabaseClient;
+
+  const orders = await loadAdminOrders(client);
+  assert.equal(orders.length, 1);
+  assert.equal(orders[0].transferProofImage, undefined);
+  assert.equal(orders[0].transferProofPath, 'order-uuid/proof.jpg');
 });

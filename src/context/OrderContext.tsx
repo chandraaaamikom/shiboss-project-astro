@@ -2,8 +2,10 @@ import React, { createContext, useContext, useEffect, useState, useMemo, useRef 
 import { MenuItem, CartItem, ItemModifier, ActiveOrder } from '../types';
 import { readSessionState, writeSessionState } from '../lib/sessionState';
 import { loadCustomerMenu } from '../lib/menuRepository';
+import { loadActiveDiningTables, type DiningTable } from '../lib/tableRepository';
 import { supabase } from '../lib/supabase';
 import { createDineInOrder, fetchCustomerOrder, uploadCustomerProof } from '../lib/orderRepository';
+import { modifierKey, modifierPriceDelta, modifierSummary } from '../lib/menuOptions';
 
 export type ViewType = 'beranda' | 'menu' | 'keranjang' | 'checkout' | 'pembayaran' | 'pesanan';
 
@@ -12,6 +14,10 @@ interface OrderContextType {
   setCurrentView: (view: ViewType) => void;
   tableNumber: string;
   setTableNumber: (num: string) => void;
+  /** "#8" when a table is selected, "—" otherwise. */
+  tableLabel: string;
+  diningTables: DiningTable[];
+  tablesLoadStatus: 'loading' | 'ready' | 'error' | 'unavailable';
   customerName: string;
   setCustomerName: (name: string) => void;
   kitchenNotes: string;
@@ -31,12 +37,12 @@ interface OrderContextType {
   setPaymentMethod: (method: 'qris' | 'cash') => void;
   activeOrder: ActiveOrder | null;
   placeOrder: (method: 'qris' | 'cash') => Promise<boolean>;
+  /** Forgets the finished order (receipt, cart, name) so a new one must be created. */
+  finishOrder: () => void;
   refreshActiveOrder: () => Promise<ActiveOrder | null>;
   uploadTransferProof: (file: File) => Promise<boolean>;
   toastMessage: string | null;
   showToast: (msg: string) => void;
-  isTableModalOpen: boolean;
-  setIsTableModalOpen: (open: boolean) => void;
   isWaiterModalOpen: boolean;
   setIsWaiterModalOpen: (open: boolean) => void;
   customizeModalItem: MenuItem | null;
@@ -61,13 +67,14 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
   initialSearchQuery = '',
 }) => {
   const [currentView, setCurrentView] = useState<ViewType>(initialView);
-  const [tableNumber, setTableNumber] = useState('08');
+  const [tableNumber, setTableNumber] = useState('');
+  const [diningTables, setDiningTables] = useState<DiningTable[]>([]);
+  const [tablesLoadStatus, setTablesLoadStatus] = useState<'loading' | 'ready' | 'error' | 'unavailable'>('loading');
   const [customerName, setCustomerName] = useState('');
   const [kitchenNotes, setKitchenNotes] = useState('');
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'cash'>('qris');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [isTableModalOpen, setIsTableModalOpen] = useState(false);
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
   const [customizeModalItem, setCustomizeModalItem] = useState<MenuItem | null>(null);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
@@ -93,6 +100,28 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
     });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!supabase) {
+      setTablesLoadStatus('unavailable');
+      return;
+    }
+    let active = true;
+    void loadActiveDiningTables(supabase).then((tables) => {
+      if (!active) return;
+      setDiningTables(tables);
+      setTablesLoadStatus('ready');
+      // Drop a restored table that is no longer configured as active.
+      setTableNumber((current) => (current && !tables.some((table) => table.number === current) ? '' : current));
+    }).catch(() => {
+      if (!active) return;
+      setDiningTables([]);
+      setTablesLoadStatus('error');
+    });
+    return () => { active = false; };
+  }, []);
+
+  const tableLabel = tableNumber ? `#${tableNumber}` : '—';
 
   useEffect(() => {
     const snapshot = typeof window === 'undefined' ? null : readSessionState(window.sessionStorage)?.customer;
@@ -147,15 +176,12 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
 
   const addToCart = (item: MenuItem, quantity = 1, modifier?: ItemModifier, customNotes?: string) => {
     setCartItems((prev) => {
-      const modifierKey = modifier ? `${modifier.temperature}-${modifier.sugar}-${modifier.ice}-${modifier.toppings.join(',')}` : 'default';
+      const key = modifierKey(modifier);
       const existingIndex = prev.findIndex(
-        (ci) => ci.item.id === item.id && (ci.modifier ? `${ci.modifier.temperature}-${ci.modifier.sugar}-${ci.modifier.ice}-${ci.modifier.toppings.join(',')}` : 'default') === modifierKey
+        (ci) => ci.item.id === item.id && modifierKey(ci.modifier) === key
       );
 
-      let unitPrice = item.price;
-      if (modifier?.toppings) {
-        unitPrice += modifier.toppings.length * 3000;
-      }
+      const unitPrice = item.price + modifierPriceDelta(modifier);
 
       if (existingIndex > -1) {
         const next = [...prev];
@@ -166,24 +192,14 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
         return next;
       }
 
-      let generatedNotes = customNotes;
-      if (!generatedNotes && modifier) {
-        const parts: string[] = [];
-        parts.push(modifier.temperature);
-        if (modifier.ice) parts.push(modifier.ice);
-        parts.push(modifier.sugar);
-        if (modifier.toppings.length > 0) {
-          parts.push(`Top: ${modifier.toppings.join(', ')}`);
-        }
-        generatedNotes = parts.join(', ');
-      }
+      const generatedNotes = customNotes || (modifier ? modifierSummary(modifier) : undefined);
 
       const newCartItem: CartItem = {
         cartItemId: `item-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         item,
         quantity,
         modifier,
-        notes: generatedNotes || (item.category === 'minuman' ? 'Es sedang, Gula normal' : undefined),
+        notes: generatedNotes,
         unitPrice,
       };
 
@@ -244,9 +260,34 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
       setCurrentView('pembayaran');
       showToast(`Pesanan ${order.orderId} berhasil disimpan.`);
       return true;
-    } catch {
+    } catch (error) {
+      console.error('Gagal menyimpan pesanan ke Supabase', error);
       showToast('Pesanan belum tersimpan. Keranjang tetap aman; silakan coba lagi.');
       return false;
+    }
+  };
+
+  const finishOrder = () => {
+    orderRequestRef.current = null;
+    setActiveOrder(null);
+    setCartItems([]);
+    setCustomerName('');
+    setKitchenNotes('');
+    setPaymentMethod('qris');
+    // Persist immediately: the caller navigates away right after this call, so the
+    // state effect may never run and a reload could still restore the old receipt.
+    if (typeof window !== 'undefined') {
+      const stored = readSessionState(window.sessionStorage)?.customer ?? {};
+      writeSessionState(window.sessionStorage, {
+        customer: {
+          ...stored,
+          activeOrder: null,
+          cartItems: [],
+          customerName: '',
+          kitchenNotes: '',
+          paymentMethod: 'qris',
+        },
+      });
     }
   };
 
@@ -285,9 +326,19 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
         if (active) setActiveOrder(order);
       }).catch(() => undefined);
     };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
     refresh();
-    const timer = window.setInterval(refresh, 10000);
-    return () => { active = false; window.clearInterval(timer); };
+    const timer = window.setInterval(refresh, 5000);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    window.addEventListener('focus', refreshWhenVisible);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.removeEventListener('focus', refreshWhenVisible);
+    };
   }, [activeOrder?.databaseId, currentView]);
 
   return (
@@ -297,6 +348,9 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
         setCurrentView,
         tableNumber,
         setTableNumber,
+        tableLabel,
+        diningTables,
+        tablesLoadStatus,
         customerName,
         setCustomerName,
         kitchenNotes,
@@ -316,12 +370,11 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
         setPaymentMethod,
         activeOrder,
         placeOrder,
+        finishOrder,
         refreshActiveOrder,
         uploadTransferProof,
         toastMessage,
         showToast,
-        isTableModalOpen,
-        setIsTableModalOpen,
         isWaiterModalOpen,
         setIsWaiterModalOpen,
         customizeModalItem,

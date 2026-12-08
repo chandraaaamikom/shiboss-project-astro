@@ -11,6 +11,7 @@ let baseUrl;
 before(async () => {
   execFileSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], {
     cwd: process.cwd(),
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
     stdio: 'ignore',
   });
   const probe = net.createServer();
@@ -20,7 +21,7 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${port}`;
   server = spawn(process.execPath, ['server.js'], {
     cwd: process.cwd(),
-    env: { PORT: String(port) },
+    env: { ...process.env, PORT: String(port) },
     stdio: 'ignore',
   });
 

@@ -13,9 +13,47 @@ Restart the dev server after changing environment values. Admin sign-in fails cl
 
 ## Apply schema and menu seed
 
-Apply `supabase/migrations/202611120001_initial_ordering.sql` using the Supabase CLI (`supabase db push`) or the Supabase SQL Editor. Then run `supabase/seed.sql` once in the SQL Editor. The seed creates the 91-item admin catalog and marks only the current customer-facing 25 IDs visible. It uses `ON CONFLICT DO NOTHING` so re-running it does not overwrite menu edits.
+Apply the migrations in order using the Supabase CLI (`supabase db push`) or the Supabase SQL Editor:
 
-The migration creates RLS-protected tables and a `create_dine_in_order` RPC. Anonymous customers can read only available, customer-visible menu rows and submit orders through the RPC; they cannot read private orders or write menu/payment state. Authorized staff are represented by `admin_users` rows.
+1. `supabase/migrations/202611120001_initial_ordering.sql` — tables, RLS, storage bucket, order/payment RPCs.
+2. `supabase/migrations/202612060001_menu_catalog_v2.sql` — new category list, `option_groups` column, and the v2 `create_dine_in_order` RPC that validates and prices per-item options server-side.
+3. `supabase/migrations/202612060002_menu_images.sql` — public `menu-images` storage bucket with public read and admin-only writes.
+4. `supabase/migrations/202612060003_dining_tables.sql` — `dining_tables` availability table for the dine-in table picker, seeded with Meja #01–#15.
+
+Then run `supabase/seed.sql` once in the SQL Editor. It replaces the published catalog with the current PDF menu (87 items) and uses `ON CONFLICT (id) DO UPDATE`, so re-running it refreshes names, prices, visibility, and option groups.
+
+> The seed deletes every `menu_items` row whose ID is not in the list. It is a full catalog sync: re-running it after adding items through the admin UI removes those custom items. Order history stays intact because `order_items.menu_item_id` is `on delete set null` and item names/prices are snapshotted.
+
+The initial migration creates RLS-protected tables and a `create_dine_in_order` RPC. The v2 migration replaces that RPC so option prices (Roti Kapal, Indomie add-ons) are looked up from `menu_items.option_groups` instead of trusted from the browser. Anonymous customers can read only available, customer-visible menu rows and submit orders through the RPC; they cannot read private orders or write menu/payment state. Authorized staff are represented by `admin_users` rows.
+
+## Menu catalog and customization
+
+- Categories stored in the database: `Special Susu`, `Milkshake`, `Minuman Lainnya`, `Varian Telur`, `Snack`, `Food`. The customer UI collapses these into three tabs: `minuman` (all drink categories, including `Varian Telur`), `snack`, and `makanan` (`Food`).
+- Each row may carry `option_groups`, an array of `{ id, name, selection: 'single' | 'multiple', required, options: [{ id, name, price_delta }] }`.
+- The customer app renders only the groups stored on the item. Items with no `option_groups` are added to the cart directly, without the customization modal.
+- Supported option groups in the current menu: `suhu` (Es/Panas), `metode` (Bakar/Kukus, Rebus/Goreng), `isi` (Smoke Beef/Telur), and paid `tambahan` (Roti Kapal +2.000, Indomie Telur/Kornet +4.000, Keju +2.000).
+- To change options, edit `option_groups` for that item (SQL Editor or the seed) and rebuild nothing — the app reads them at runtime.
+
+## Menu photos
+
+Admins upload photos from **Admin → Menu → Edit/Tambah Menu**. The browser uploads the file to the public `menu-images` bucket and stores the returned public URL in `menu_items.image_url`. Accepted formats: JPG, PNG, WEBP, max 5 MB. A manual URL can still be pasted instead. Items without a photo fall back to `public/assets/menu-placeholder.svg`.
+
+## Table availability
+
+The customer never types a table number: checkout shows a dropdown built from the rows in `public.dining_tables` where `is_active = true` (see `src/lib/tableRepository.ts`). Anonymous visitors can read active rows only.
+
+```sql
+-- Take a table out of the picker (e.g. broken or reserved).
+update public.dining_tables set is_active = false, updated_at = now() where code = 'meja-12';
+
+-- Put it back.
+update public.dining_tables set is_active = true, updated_at = now() where code = 'meja-12';
+
+-- Add a new table. The trailing number in `code` becomes orders.table_number.
+insert into public.dining_tables (code, label) values ('meja-16', 'Meja #16');
+```
+
+`orders.table_number` stores the two-digit number derived from `code` (`meja-08` → `08`), so keep the digits at the end of `code`.
 
 ## Provision the first admin
 
@@ -35,4 +73,4 @@ The original password shared in chat is not stored in this repository. Rotate it
 
 ## Current implementation boundary
 
-Admin authentication, customer/admin menu reads, menu CRUD/availability, customer order creation/status lookup, private proof upload, and admin order/payment queries and status RPCs are wired to Supabase. Cash stays unpaid until an authorized cashier explicitly confirms receipt. Dashboard activity history/notifications are not persisted yet. The merchant QR itself is intentionally not fabricated: QR checkout tells customers to obtain the official merchant QR from staff until the owner provides a real QR asset or supported setup. No live project verification has been performed from this workspace.
+Admin authentication, customer/admin menu reads, menu CRUD/availability, per-item customization, customer order creation/status lookup, private proof upload, and admin order/payment queries and status RPCs are wired to Supabase. Cash stays unpaid until an authorized cashier explicitly confirms receipt. Dashboard activity history/notifications are not persisted yet. QR checkout shows the official merchant QRIS from `public/assets/qris-shiboss.jpg` (exported as `QRIS_QR_URL` in `src/lib/brand.ts`) while payment verification stays manual: the customer uploads a transfer proof and the cashier confirms it in **Admin → Verifikasi QRIS**.

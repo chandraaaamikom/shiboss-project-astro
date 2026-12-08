@@ -10,7 +10,6 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { FloatingCartBar } from './components/FloatingCartBar';
 import { Toast } from './components/Toast';
-import { TableModal } from './components/TableModal';
 import { CallWaiterModal } from './components/CallWaiterModal';
 import { CustomizeModal } from './components/CustomizeModal';
 import { HomeView } from './views/HomeView';
@@ -47,7 +46,6 @@ const CustomerContent: React.FC = () => {
 
       {/* Global Modals & Overlays */}
       <CustomizeModal />
-      <TableModal />
       <CallWaiterModal />
       <Toast />
     </div>

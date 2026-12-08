@@ -51,7 +51,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidthClass} bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-150`}
+        className={`w-full ${maxWidthClass} flex max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl animate-in zoom-in-95 duration-150`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

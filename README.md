@@ -29,7 +29,7 @@ Customer routes: `/`, `/menu`, `/cart`, `/checkout`, `/payment`, `/order`.
 
 Admin routes: `/admin`, `/admin/menu`, `/admin/orders`, `/admin/qris`, `/admin/login`.
 
-Customer cart and in-progress order UI state use `sessionStorage`; this is not backend or cross-device persistence. Admin access is verified with Supabase Auth and the `admin_users` allowlist; session storage does not grant authorization. Admin menu/order records remain explicitly labeled as prototype data until the repository integration is complete.
+Customer cart and in-progress order UI state use `sessionStorage`; this is not backend or cross-device persistence. Admin access is verified with Supabase Auth and the `admin_users` allowlist; session storage does not grant authorization. Customer menu, admin menu, orders, payments, and menu photos are stored in Supabase.
 
 See [Supabase setup](docs/supabase-setup.md) for environment configuration, migration/seed application, and first-admin provisioning.
 

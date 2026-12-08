@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Lock, Mail, ShieldAlert, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
-import { MASCOT_LOGO_URL } from '../../data/menuData';
+import { MASCOT_LOGO_URL } from '../../lib/brand';
 
 export const LoginView: React.FC = () => {
   const { login, isLoginLoading, loginError } = useAdmin();
@@ -92,16 +92,16 @@ export const LoginView: React.FC = () => {
                     if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
                   }}
                   placeholder="nama.kasir@shiboss.id"
-                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none ${
+                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none ${
                     fieldErrors.email
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20'
-                      : 'border-slate-300 focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]'
+                      : 'border-slate-300 focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]'
                   }`}
                   disabled={isLoginLoading}
                 />
               </div>
               {fieldErrors.email && (
-                <p className="text-[11px] text-rose-600 mt-1 font-medium">{fieldErrors.email}</p>
+                <p className="text-xs text-rose-600 mt-1 font-medium">{fieldErrors.email}</p>
               )}
             </div>
 
@@ -125,10 +125,10 @@ export const LoginView: React.FC = () => {
                     if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
                   }}
                   placeholder="••••••••"
-                  className={`w-full pl-9 pr-10 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none ${
+                  className={`w-full pl-9 pr-10 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none ${
                     fieldErrors.password
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20'
-                      : 'border-slate-300 focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]'
+                      : 'border-slate-300 focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]'
                   }`}
                   disabled={isLoginLoading}
                 />
@@ -143,7 +143,7 @@ export const LoginView: React.FC = () => {
                 </button>
               </div>
               {fieldErrors.password && (
-                <p className="text-[11px] text-rose-600 mt-1 font-medium">{fieldErrors.password}</p>
+                <p className="text-xs text-rose-600 mt-1 font-medium">{fieldErrors.password}</p>
               )}
             </div>
 
@@ -152,7 +152,7 @@ export const LoginView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoginLoading}
-                className="w-full py-2.5 px-4 rounded-lg bg-[#0052cc] hover:bg-[#0040a2] active:bg-[#003380] text-white font-bold text-sm transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#003d9b] hover:bg-[#0052cc] active:bg-[#003380] text-white font-bold text-sm transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
               >
                 {isLoginLoading ? (
                   <>
@@ -191,7 +191,7 @@ export const LoginView: React.FC = () => {
 
         {/* Back to Customer Web */}
         <div className="text-center mt-6">
-          <a href="/" className="text-xs text-slate-500 hover:text-[#0052cc] font-medium transition-colors">
+          <a href="/" className="text-xs text-slate-500 hover:text-[#003d9b] font-medium transition-colors">
             ← Kembali ke Web Pesanan
           </a>
         </div>

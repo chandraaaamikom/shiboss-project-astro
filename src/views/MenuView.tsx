@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { useOrder } from '../context/OrderContext';
-import { formatRupiah } from '../data/menuData';
+import { formatRupiah } from '../lib/format';
+import { MenuThumb } from '../components/MenuThumb';
 import { MenuCategory, MenuItem } from '../types';
 
 export const MenuView: React.FC = () => {
   const {
-    tableNumber,
+    tableLabel,
     cartItems,
     addToCart,
     updateCartQuantity,
@@ -68,75 +69,73 @@ export const MenuView: React.FC = () => {
   const renderCard = (item: MenuItem) => {
     const qtyInCart = getItemCartQuantity(item.id);
     const cartItemId = getFirstCartItemId(item.id);
+    const hasOptions = (item.optionGroups?.length ?? 0) > 0;
 
     return (
       <article
         key={item.id}
-        className="menu-card bg-white rounded-xl p-3.5 shadow-xs hover:shadow-md border border-[#D0E2FF] transition-all flex flex-col justify-between group"
+        className="group flex flex-col justify-between rounded-2xl border border-[#D0E2FF] bg-white p-4 shadow-sm transition-colors hover:border-[#c3c6d6]"
       >
-        <div className="flex flex-col gap-2">
-          <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-[#f3f2ff]">
-            <img
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              alt={item.name}
-              src={item.image}
+        <div className="flex flex-col gap-3">
+          <div className="relative">
+            <MenuThumb
+              name={item.name}
+              category={item.category}
+              image={item.image}
+              className="aspect-[4/3] w-full rounded-xl"
             />
             {item.badge && (
-              <div className="absolute top-2 left-2 bg-[#bb0016] text-white px-2 py-0.5 rounded-full text-[10px] tracking-wide font-bold shadow-xs">
+              <span className="absolute left-2 top-2 rounded-full bg-[#bb0016] px-2.5 py-1 text-xs font-bold text-white shadow-sm">
                 {item.badge}
-              </div>
-            )}
-            {item.category === 'minuman' && (
-              <button
-                onClick={() => setCustomizeModalItem(item)}
-                className="absolute bottom-2 right-2 bg-white/90 backdrop-blur-xs text-[#003d9b] text-[10px] font-bold px-2 py-0.5 rounded shadow-xs hover:bg-[#003d9b] hover:text-white transition-colors"
-                title="Kustomisasi Rasa"
-              >
-                Opsi Rasa
-              </button>
+              </span>
             )}
           </div>
-          <div className="flex flex-col">
-            <h3 className="font-bold text-sm text-[#071747] line-clamp-1">{item.name}</h3>
-            <p className="text-xs text-[#434654] line-clamp-2 mt-0.5">{item.description}</p>
+          <div className="flex flex-col gap-0.5">
+            <h3 className="line-clamp-1 text-[15px] font-bold text-[#071747]">{item.name}</h3>
+            <p className="line-clamp-2 text-[13px] leading-relaxed text-[#434654]">{item.description}</p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between mt-3 pt-2 border-t border-[#ebedff]">
+        <div className="mt-3 flex items-center justify-between border-t border-[#ebedff] pt-3">
           <span className="text-base font-extrabold text-[#003d9b]">
             {formatRupiah(item.price)}
           </span>
 
-          {qtyInCart > 0 && cartItemId ? (
-            <div className="flex items-center bg-[#e4e7ff] rounded-full px-1 py-0.5">
+          {hasOptions ? (
+            <button
+              onClick={() => setCustomizeModalItem(item)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#003d9b] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+              type="button"
+            >
+              <span className="material-symbols-outlined text-[16px]">tune</span>
+              <span>Pilih</span>
+            </button>
+          ) : qtyInCart > 0 && cartItemId ? (
+            <div className="flex items-center gap-1 rounded-full bg-[#e4e7ff] p-1">
               <button
                 onClick={() => updateCartQuantity(cartItemId, -1)}
-                className="w-6 h-6 rounded-full bg-white text-[#003d9b] flex items-center justify-center font-bold text-sm shadow-xs hover:bg-[#003d9b] hover:text-white transition-colors cursor-pointer"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-lg font-bold text-[#003d9b] shadow-sm transition-colors hover:bg-[#003d9b] hover:text-white"
                 type="button"
+                aria-label={`Kurangi ${item.name}`}
               >
-                -
+                −
               </button>
-              <span className="text-xs font-bold text-[#071747] w-6 text-center">
+              <span className="w-6 text-center text-xs font-bold text-[#071747]">
                 {qtyInCart}
               </span>
               <button
                 onClick={() => updateCartQuantity(cartItemId, 1)}
-                className="w-6 h-6 rounded-full bg-[#003d9b] text-white flex items-center justify-center font-bold text-sm shadow-xs hover:bg-[#0052cc] transition-colors cursor-pointer"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#003d9b] text-lg font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc]"
                 type="button"
+                aria-label={`Tambah ${item.name}`}
               >
                 +
               </button>
             </div>
           ) : (
             <button
-              onClick={() => {
-                if (item.category === 'minuman') {
-                  setCustomizeModalItem(item);
-                } else {
-                  addToCart(item, 1);
-                }
-              }}
-              className="inline-flex items-center gap-1 bg-[#bb0016] hover:bg-[#e32128] transition-colors text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-xs active:scale-90 cursor-pointer"
+              onClick={() => addToCart(item, 1)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#003d9b] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
               type="button"
             >
               <span className="material-symbols-outlined text-[16px]">add</span>
@@ -158,13 +157,13 @@ export const MenuView: React.FC = () => {
             <div className="flex flex-col gap-1">
               <div className="inline-flex items-center gap-1.5 text-[#003d9b] text-xs font-bold uppercase tracking-wider">
                 <span className="material-symbols-outlined text-[16px]">restaurant_menu</span>
-                <span>Katalog Resmi Meja #{tableNumber}</span>
+                <span>Katalog Resmi Meja {tableLabel}</span>
               </div>
               <h1 className="text-2xl md:text-4xl font-extrabold text-[#071747] tracking-tight">
                 Menu Shi Boss
               </h1>
               <p className="text-xs md:text-sm text-[#434654] max-w-xl">
-                Pilih favoritmu dan nikmati kesegarannya langsung di Meja #{tableNumber}! Pesanan langsung terkirim ke dapur.
+                Pilih favoritmu dan nikmati kesegarannya langsung di Meja {tableLabel}! Pesanan langsung terkirim ke dapur.
               </p>
             </div>
           </div>
@@ -227,7 +226,7 @@ export const MenuView: React.FC = () => {
             >
               <span>Semua</span>
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                   activeCategory === 'all' ? 'bg-white/20 text-white' : 'bg-[#ebedff] text-[#003d9b]'
                 }`}
               >
@@ -245,7 +244,7 @@ export const MenuView: React.FC = () => {
             >
               <span>Minuman Susu</span>
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                   activeCategory === 'minuman'
                     ? 'bg-white/20 text-white'
                     : 'bg-[#ebedff] text-[#003d9b]'
@@ -265,7 +264,7 @@ export const MenuView: React.FC = () => {
             >
               <span>Snack &amp; Camilan</span>
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                   activeCategory === 'snack'
                     ? 'bg-white/20 text-white'
                     : 'bg-[#ebedff] text-[#003d9b]'
@@ -285,7 +284,7 @@ export const MenuView: React.FC = () => {
             >
               <span>Makanan Berat</span>
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                   activeCategory === 'makanan'
                     ? 'bg-white/20 text-white'
                     : 'bg-[#ebedff] text-[#003d9b]'

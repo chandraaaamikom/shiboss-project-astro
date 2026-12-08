@@ -12,7 +12,7 @@ import {
 import { hasAdminAuthorization, resolveAdminAccess } from '../lib/adminAccess';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Session } from '@supabase/supabase-js';
-import { loadAdminMenu, removeMenuItem, setMenuAvailability, upsertMenuItem } from '../lib/menuRepository';
+import { loadAdminMenu, removeMenuItem, setMenuAvailability, upsertMenuItem, uploadMenuImage as uploadMenuImageToStorage } from '../lib/menuRepository';
 import { loadAdminOrders, loadQrisTransactions, markCashPaymentPaid, updateOrderStatus as persistOrderStatus, updateQrisStatus } from '../lib/orderRepository';
 
 export interface AdminToast {
@@ -48,6 +48,7 @@ interface AdminContextType {
   openEditModal: (item: AdminMenuItem) => void;
   closeAddEditModal: () => void;
   saveMenuItem: (item: Partial<AdminMenuItem>) => Promise<boolean>;
+  uploadMenuImage: (file: File) => Promise<string | null>;
   deleteMenuItem: (id: string) => void;
   toggleItemAvailability: (id: string) => void;
 
@@ -308,9 +309,10 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
       image: itemData.image ?? editingItem?.image ?? '',
       isAvailable: itemData.isAvailable ?? editingItem?.isAvailable ?? true,
       isCustomerVisible: itemData.isCustomerVisible ?? editingItem?.isCustomerVisible ?? false,
-      isPopular: editingItem?.isPopular,
-      isBestseller: editingItem?.isBestseller,
-      badge: editingItem?.badge,
+      isPopular: itemData.isPopular ?? editingItem?.isPopular,
+      isBestseller: itemData.isBestseller ?? editingItem?.isBestseller,
+      badge: itemData.badge ?? editingItem?.badge,
+      optionGroups: itemData.optionGroups ?? editingItem?.optionGroups ?? [],
       updatedAt: new Date().toISOString(),
     };
     try {
@@ -322,6 +324,21 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
     } catch {
       showToast('Menu gagal disimpan. Periksa koneksi dan akses admin, lalu coba lagi.', 'error');
       return false;
+    }
+  };
+
+  const uploadMenuImage = async (file: File): Promise<string | null> => {
+    if (!supabase) {
+      showToast('Supabase belum dikonfigurasi.', 'error');
+      return null;
+    }
+    try {
+      const url = await uploadMenuImageToStorage(supabase, file);
+      showToast('Foto menu berhasil diunggah.');
+      return url;
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Foto menu gagal diunggah.', 'error');
+      return null;
     }
   };
 
@@ -420,6 +437,7 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
         openEditModal,
         closeAddEditModal,
         saveMenuItem,
+        uploadMenuImage,
         deleteMenuItem,
         toggleItemAvailability,
         orders,

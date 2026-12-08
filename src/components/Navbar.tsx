@@ -1,13 +1,13 @@
 import React from 'react';
 import { useOrder } from '../context/OrderContext';
-import { MASCOT_LOGO_URL, formatRupiah } from '../data/menuData';
+import { MASCOT_LOGO_URL } from '../lib/brand';
+import { formatRupiah } from '../lib/format';
 
 export const Navbar: React.FC = () => {
   const {
     currentView,
     setCurrentView,
-    tableNumber,
-    setIsTableModalOpen,
+    tableLabel,
     cartCount,
     cartTotal,
     searchQuery,
@@ -38,7 +38,7 @@ export const Navbar: React.FC = () => {
             <span className="font-bold text-[#003d9b] text-base md:text-lg leading-tight tracking-tight">
               Kedai Susu Segar Shi Boss
             </span>
-            <span className="text-[10px] md:text-xs text-[#bb0016] tracking-wide uppercase font-bold">
+            <span className="text-xs text-[#bb0016] tracking-wide uppercase font-bold">
               Susu Segar, Rasa Juara!
             </span>
           </div>
@@ -116,7 +116,7 @@ export const Navbar: React.FC = () => {
             <div className="relative flex items-center">
               <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
               {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-white text-[#bb0016] text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-xs">
+                <span className="absolute -top-2 -right-2 bg-white text-[#bb0016] text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-xs">
                   {cartCount}
                 </span>
               )}
@@ -127,13 +127,12 @@ export const Navbar: React.FC = () => {
           </button>
 
           {/* User Profile Avatar */}
-          <button
-            onClick={() => setIsTableModalOpen(true)}
-            className="w-8 h-8 rounded-full bg-[#f3f2ff] text-[#003d9b] border border-[#dce1ff] flex items-center justify-center shrink-0 shadow-xs cursor-pointer hover:bg-[#e4e7ff] transition-colors"
-            title={`Pelanggan Meja #${tableNumber}`}
+          <div
+            className="w-8 h-8 rounded-full bg-[#f3f2ff] text-[#003d9b] border border-[#dce1ff] flex items-center justify-center shrink-0 shadow-xs"
+            title={tableLabel === '—' ? 'Meja belum dipilih' : `Pelanggan Meja ${tableLabel}`}
           >
             <span className="material-symbols-outlined text-[18px]">person</span>
-          </button>
+          </div>
         </div>
       </div>
 
@@ -181,14 +180,6 @@ export const Navbar: React.FC = () => {
             Pesanan
           </button>
         </div>
-
-        <button
-          onClick={() => setIsTableModalOpen(true)}
-          className="inline-flex items-center gap-1 bg-white border border-[#0052cc] px-2.5 py-0.5 rounded-full text-[11px] font-bold text-[#003d9b] shrink-0"
-        >
-          <span className="material-symbols-outlined text-[14px]">table_restaurant</span>
-          <span>#{tableNumber}</span>
-        </button>
       </div>
     </header>
   );

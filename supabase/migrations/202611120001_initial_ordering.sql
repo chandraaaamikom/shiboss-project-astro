@@ -1,4 +1,6 @@
 create extension if not exists pgcrypto;
+-- On Supabase, extensions (pgcrypto's digest()) live in the `extensions` schema,
+-- so every function below pins `search_path = public, extensions`.
 
 create sequence if not exists public.shiboss_order_number_seq;
 
@@ -85,7 +87,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select exists (select 1 from public.admin_users where user_id = (select auth.uid()));
 $$;
@@ -144,7 +146,7 @@ create or replace function public.create_dine_in_order(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_order_id uuid := gen_random_uuid();
@@ -257,7 +259,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_order public.orders%rowtype;
@@ -295,7 +297,7 @@ create or replace function public.submit_transfer_proof(p_order_id uuid, p_custo
 returns void
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_order public.orders%rowtype;
@@ -319,7 +321,7 @@ create or replace function public.admin_set_order_status(p_order_id uuid, p_stat
 returns void
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   if not public.is_admin() then
@@ -350,7 +352,7 @@ create or replace function public.admin_update_qris(
 returns void
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   if not public.is_admin() then raise exception 'Admin diperlukan' using errcode = '42501'; end if;
@@ -384,7 +386,7 @@ create or replace function public.admin_mark_cash_paid(p_order_id uuid)
 returns void
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   if not public.is_admin() then raise exception 'Admin diperlukan' using errcode = '42501'; end if;
@@ -404,7 +406,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select exists (
     select 1 from public.orders o

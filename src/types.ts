@@ -1,5 +1,19 @@
 export type MenuCategory = 'all' | 'minuman' | 'snack' | 'makanan';
 
+export interface MenuOption {
+  id: string;
+  name: string;
+  priceDelta: number;
+}
+
+export interface MenuOptionGroup {
+  id: string;
+  name: string;
+  selection: 'single' | 'multiple';
+  required: boolean;
+  options: MenuOption[];
+}
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -11,13 +25,19 @@ export interface MenuItem {
   badge?: string;
   isPopular?: boolean;
   isBestseller?: boolean;
+  optionGroups?: MenuOptionGroup[];
+}
+
+export interface SelectedOption {
+  groupId: string;
+  groupName: string;
+  optionId: string;
+  optionName: string;
+  priceDelta: number;
 }
 
 export interface ItemModifier {
-  temperature: 'Dingin' | 'Hangat';
-  sugar: 'Normal' | 'Kurang Manis' | 'Tanpa Gula';
-  ice?: 'Es Normal' | 'Sedikit Es' | 'Tanpa Es';
-  toppings: string[];
+  selections: SelectedOption[];
 }
 
 export interface CartItem {

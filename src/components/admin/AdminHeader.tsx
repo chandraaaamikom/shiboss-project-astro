@@ -1,29 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Menu,
   Bell,
-  Search,
-  CheckCircle2,
   ChevronDown,
-  User,
   ShieldCheck,
   Lock,
-  ExternalLink,
-  Plus,
-  QrCode,
 } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
-import { AdminScreen } from '../../types/admin';
+import { initials } from '../../lib/format';
 
 export const AdminHeader: React.FC = () => {
   const {
     currentScreen,
     setCurrentScreen,
-    setIsSidebarOpenMobile,
     currentUser,
     notifications,
     markNotificationsAsRead,
-    openAddModal,
     logout,
   } = useAdmin();
 
@@ -50,15 +41,15 @@ export const AdminHeader: React.FC = () => {
   const getBreadcrumbs = () => {
     switch (currentScreen) {
       case 'dashboard':
-        return { page: 'Dashboard', sub: 'Ringkasan operasional dan antrean hari ini' };
+        return { page: 'Dashboard' };
       case 'menu':
-        return { page: 'Manajemen Menu', sub: 'Katalog 91 menu aktif, harga, dan ketersediaan stok' };
+        return { page: 'Manajemen Menu' };
       case 'orders':
-        return { page: 'Pesanan Dine-In', sub: 'Daftar transaksi meja aktif dan alur dapur' };
+        return { page: 'Pesanan Dine-In' };
       case 'qris':
-        return { page: 'Pembayaran QRIS', sub: 'Verifikasi manual mutasi perbankan non-tunai' };
+        return { page: 'Pembayaran QRIS' };
       default:
-        return { page: 'Dashboard', sub: '' };
+        return { page: 'Dashboard' };
     }
   };
 
@@ -68,51 +59,15 @@ export const AdminHeader: React.FC = () => {
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
       {/* Main Header Row */}
       <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-        {/* Left: Hamburger & Breadcrumb */}
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            onClick={() => setIsSidebarOpenMobile(true)}
-            className="lg:hidden p-2 text-slate-600 hover:text-[#071747] hover:bg-slate-100 rounded-lg shrink-0"
-            aria-label="Buka menu navigasi"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <span>Shiboss Admin</span>
-              <span className="text-slate-300">/</span>
-              <span className="text-[#0052cc] font-semibold">{page}</span>
-            </div>
-            <h1 className="text-lg sm:text-xl font-extrabold text-[#071747] tracking-tight truncate">
-              {page}
-            </h1>
-          </div>
+        {/* Left: Breadcrumb */}
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-500 min-w-0">
+          <span className="hidden sm:inline">Shiboss Admin</span>
+          <span className="hidden text-slate-300 sm:inline">/</span>
+          <span className="truncate font-semibold text-[#003d9b]">{page}</span>
         </div>
 
         {/* Right: Actions, Notifications & Profile */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Contextual Quick Action */}
-          {currentScreen === 'menu' && (
-            <button
-              onClick={openAddModal}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0052cc] hover:bg-[#0040a2] transition-colors shadow-xs"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Menu</span>
-            </button>
-          )}
-
-          {currentScreen === 'dashboard' && (
-            <button
-              onClick={() => setCurrentScreen('qris')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-800 bg-amber-50 border border-amber-300 hover:bg-amber-100 transition-colors"
-            >
-              <QrCode className="w-3.5 h-3.5 text-amber-700" />
-              <span>Verifikasi QRIS</span>
-            </button>
-          )}
-
           {/* Notifications Popover */}
           <div className="relative" ref={notifRef}>
             <button
@@ -122,7 +77,7 @@ export const AdminHeader: React.FC = () => {
                   markNotificationsAsRead();
                 }
               }}
-              className="relative p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="relative p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
               aria-label="Pemberitahuan operasional"
             >
               <Bell className="w-5 h-5" />
@@ -133,9 +88,9 @@ export const AdminHeader: React.FC = () => {
 
             {isNotifOpen && (
               <div className="absolute right-0 mt-2 w-80 sm:w-88 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <div className="flex items-center justify-between px-4 py-2 border-b border-slate-100">
-                  <span className="font-bold text-xs text-[#071747]">Pemberitahuan Sistem</span>
-                  <span className="text-[11px] text-slate-500">{notifications.length} Terkini</span>
+                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
+                  <span className="text-xs font-bold text-[#071747]">Pemberitahuan Sistem</span>
+                  <span className="text-xs text-slate-500">{notifications.length} terkini</span>
                 </div>
                 <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
                   {notifications.map((notif) => (
@@ -156,7 +111,7 @@ export const AdminHeader: React.FC = () => {
                           <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0 mt-1" />
                         )}
                       </div>
-                      <span className="text-[10px] text-slate-400 mt-1 block">{notif.time}</span>
+                      <span className="mt-1 block text-xs text-slate-400">{notif.time}</span>
                     </div>
                   ))}
                 </div>
@@ -168,27 +123,27 @@ export const AdminHeader: React.FC = () => {
           <div className="relative" ref={profileRef}>
             <button
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors"
+              className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
             >
-              <div className="w-6 h-6 rounded-full bg-blue-100 text-[#0052cc] text-xs font-bold flex items-center justify-center shrink-0">
-                RP
+              <div className="w-6 h-6 rounded-full bg-blue-100 text-[#003d9b] text-xs font-bold flex items-center justify-center shrink-0">
+                {initials(currentUser.name)}
               </div>
-              <div className="hidden md:block text-left">
-                <div className="text-xs font-bold text-[#071747] leading-tight">
+              <div className="hidden text-left md:block">
+                <div className="text-xs font-bold leading-tight text-[#071747]">
                   {currentUser.name}
                 </div>
-                <div className="text-[10px] text-slate-500 leading-tight">Kasir Siang</div>
+                <div className="text-xs leading-tight text-slate-500">{currentUser.role}</div>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              <ChevronDown className="h-4 w-4 text-slate-400" />
             </button>
 
             {isProfileOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
-                <div className="px-3.5 py-2 border-b border-slate-100">
+              <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-slate-200 bg-white py-1.5 text-xs shadow-xl">
+                <div className="border-b border-slate-100 px-3.5 py-2.5">
                   <p className="font-bold text-[#071747]">{currentUser.name}</p>
-                  <p className="text-[11px] text-slate-500">{currentUser.email}</p>
-                  <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">
-                    Shift Aktif: 15:00 - 22:00
+                  <p className="mt-0.5 text-xs text-slate-500">{currentUser.email}</p>
+                  <span className="mt-1.5 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                    {currentUser.shift}
                   </span>
                 </div>
                 <button

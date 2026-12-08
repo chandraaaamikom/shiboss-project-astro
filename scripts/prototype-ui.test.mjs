@@ -44,9 +44,10 @@ test('customer payment and status views do not show fake payment success or samp
   const payment = await readSource('views/PaymentView.tsx');
   const status = await readSource('views/OrderStatusView.tsx');
   assert.doesNotMatch(payment, /confirmPayment|ID102008291029|Scannable High-Density QR Canvas|#SB-2025-0891|34000/);
-  assert.match(payment, /QRIS merchant belum dikonfigurasi/);
+  assert.match(payment, /Scan QRIS Resmi Kedai Shi Boss/);
+  assert.match(payment, /QRIS_QR_URL/);
   assert.doesNotMatch(status, /#SB-2025-0891|34000|Lunas via QRIS Meja|Berhasil Lunas/);
-  assert.match(status, /Tidak ada pesanan untuk dibayar|Pesanan tidak ditemukan/);
+  assert.match(status, /Belum ada pesanan aktif|Tidak ada pesanan untuk dibayar|Pesanan tidak ditemukan/);
 });
 
 test('admin dashboard does not label live views as prototype or hard-code a sample shift date', async () => {

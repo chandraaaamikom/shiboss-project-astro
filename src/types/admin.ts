@@ -1,11 +1,12 @@
+import type { ItemModifier, MenuOptionGroup } from '../types';
+
 export type ShibossCategory =
   | 'Special Susu'
   | 'Milkshake'
   | 'Minuman Lainnya'
-  | 'Food'
+  | 'Varian Telur'
   | 'Snack'
-  | 'Tambahan'
-  | 'Varian Telur';
+  | 'Food';
 
 export type OrderStatus =
   | 'menunggu'
@@ -45,14 +46,8 @@ export interface AdminMenuItem {
   isPopular?: boolean;
   isBestseller?: boolean;
   badge?: string;
+  optionGroups?: MenuOptionGroup[];
   updatedAt: string;
-}
-
-export interface OrderItemModifier {
-  temperature?: 'Dingin' | 'Hangat';
-  sugar?: 'Normal' | 'Kurang Manis' | 'Tanpa Gula';
-  ice?: 'Es Normal' | 'Sedikit Es' | 'Tanpa Es';
-  toppings?: string[];
 }
 
 export interface AdminOrderItem {
@@ -62,7 +57,7 @@ export interface AdminOrderItem {
   quantity: number;
   unitPrice: number;
   subtotal: number;
-  modifier?: OrderItemModifier;
+  modifier?: ItemModifier;
   notes?: string;
 }
 

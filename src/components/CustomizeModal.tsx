@@ -1,38 +1,38 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useOrder } from '../context/OrderContext';
-import { formatRupiah } from '../data/menuData';
+import { formatRupiah } from '../lib/format';
+import { MenuThumb } from './MenuThumb';
+import {
+  buildModifier,
+  defaultOptionSelection,
+  isOptionStateValid,
+  optionStatePrice,
+  toggleOption,
+  type OptionSelectionState,
+} from '../lib/menuOptions';
 
 export const CustomizeModal: React.FC = () => {
   const { customizeModalItem, setCustomizeModalItem, addToCart } = useOrder();
 
-  const [temperature, setTemperature] = useState<'Dingin' | 'Hangat'>('Dingin');
-  const [sugar, setSugar] = useState<'Normal' | 'Kurang Manis' | 'Tanpa Gula'>('Normal');
-  const [ice, setIce] = useState<'Es Normal' | 'Sedikit Es' | 'Tanpa Es'>('Es Normal');
-  const [toppings, setToppings] = useState<string[]>([]);
+  const [selection, setSelection] = useState<OptionSelectionState>({});
   const [quantity, setQuantity] = useState(1);
+
+  useEffect(() => {
+    if (!customizeModalItem) return;
+    setSelection(defaultOptionSelection(customizeModalItem));
+    setQuantity(1);
+  }, [customizeModalItem]);
 
   if (!customizeModalItem) return null;
 
-  const toggleTopping = (topping: string) => {
-    setToppings((prev) =>
-      prev.includes(topping) ? prev.filter((t) => t !== topping) : [...prev, topping]
-    );
-  };
-
-  const itemUnitPrice = customizeModalItem.price + toppings.length * 3000;
-  const totalPrice = itemUnitPrice * quantity;
+  const item = customizeModalItem;
+  const unitPrice = optionStatePrice(item, selection);
+  const totalPrice = unitPrice * quantity;
+  const canConfirm = isOptionStateValid(item, selection);
 
   const handleConfirm = () => {
-    addToCart(
-      customizeModalItem,
-      quantity,
-      {
-        temperature,
-        sugar,
-        ice: temperature === 'Dingin' ? ice : undefined,
-        toppings,
-      }
-    );
+    if (!canConfirm) return;
+    addToCart(item, quantity, buildModifier(item, selection));
     setCustomizeModalItem(null);
   };
 
@@ -42,22 +42,21 @@ export const CustomizeModal: React.FC = () => {
         {/* Header with image */}
         <div className="flex items-start justify-between gap-3 border-b border-[#ebedff] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#f3f2ff] shrink-0">
-              <img
-                src={customizeModalItem.image}
-                alt={customizeModalItem.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <MenuThumb
+              name={item.name}
+              category={item.category}
+              image={item.image}
+              className="h-16 w-16 shrink-0 rounded-xl"
+            />
             <div className="flex flex-col">
-              <span className="text-xs text-[#0052cc] font-bold uppercase tracking-wider">
-                Kustomisasi Rasa
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0052cc]">
+                Kustomisasi Pesanan
               </span>
-              <h3 className="font-bold text-base md:text-lg text-[#071747]">
-                {customizeModalItem.name}
+              <h3 className="text-base font-bold text-[#071747] md:text-lg">
+                {item.name}
               </h3>
               <span className="text-sm font-extrabold text-[#003d9b]">
-                {formatRupiah(customizeModalItem.price)}
+                {formatRupiah(item.price)}
               </span>
             </div>
           </div>
@@ -69,113 +68,48 @@ export const CustomizeModal: React.FC = () => {
           </button>
         </div>
 
-        {/* Temperature option */}
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-bold text-[#071747]">1. Pilihan Suhu:</span>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setTemperature('Dingin')}
-              className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                temperature === 'Dingin'
-                  ? 'bg-[#0052cc] border-[#0052cc] text-white shadow-xs'
-                  : 'bg-[#faf8ff] border-[#dce1ff] text-[#434654] hover:bg-[#ebedff]'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]">ac_unit</span>
-              <span>Dingin (Segar Dingin)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTemperature('Hangat')}
-              className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                temperature === 'Hangat'
-                  ? 'bg-[#bb0016] border-[#bb0016] text-white shadow-xs'
-                  : 'bg-[#faf8ff] border-[#dce1ff] text-[#434654] hover:bg-[#ebedff]'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]">local_fire_department</span>
-              <span>Hangat (Murni Lembut)</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Ice Level (only if cold) */}
-        {temperature === 'Dingin' && (
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-bold text-[#071747]">2. Takaran Es Batu:</span>
-            <div className="grid grid-cols-3 gap-2">
-              {(['Es Normal', 'Sedikit Es', 'Tanpa Es'] as const).map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setIce(lvl)}
-                  className={`py-2 px-2 rounded-xl border text-xs font-semibold text-center transition-all ${
-                    ice === lvl
-                      ? 'bg-[#ebedff] border-[#0052cc] text-[#0052cc] font-bold shadow-xs'
-                      : 'bg-[#faf8ff] border-[#dce1ff] text-[#434654] hover:bg-[#ebedff]'
-                  }`}
-                >
-                  {lvl}
-                </button>
-              ))}
+        {(item.optionGroups ?? []).map((group, groupIndex) => {
+          const active = selection[group.id] ?? [];
+          return (
+            <div key={group.id} className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#071747]">
+                  {groupIndex + 1}. {group.name}
+                  {group.required && <span className="text-[#bb0016]"> *</span>}
+                </span>
+                <span className="text-xs text-[#737685]">
+                  {group.selection === 'single' ? 'Pilih satu' : 'Boleh lebih dari satu'}
+                </span>
+              </div>
+              <div className={`grid gap-2 ${group.options.length > 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                {group.options.map((option) => {
+                  const isActive = active.includes(option.id);
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => setSelection((current) => toggleOption(group, current, option.id))}
+                      className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 transition-all ${
+                        isActive
+                          ? 'bg-[#ebedff] border-[#0052cc] text-[#0052cc] font-bold shadow-xs'
+                          : 'bg-[#faf8ff] border-[#dce1ff] text-[#434654] hover:bg-[#ebedff]'
+                      }`}
+                    >
+                      <span>{option.name}</span>
+                      {option.priceDelta > 0 ? (
+                        <span className="text-xs">+{formatRupiah(option.priceDelta)}</span>
+                      ) : group.selection === 'multiple' ? (
+                        <span className="material-symbols-outlined text-[16px]">
+                          {isActive ? 'check_box' : 'check_box_outline_blank'}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
-
-        {/* Sugar Level */}
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-bold text-[#071747]">3. Tingkat Kemanisan:</span>
-          <div className="grid grid-cols-3 gap-2">
-            {(['Normal', 'Kurang Manis', 'Tanpa Gula'] as const).map((lvl) => (
-              <button
-                key={lvl}
-                type="button"
-                onClick={() => setSugar(lvl)}
-                className={`py-2 px-2 rounded-xl border text-xs font-semibold text-center transition-all ${
-                  sugar === lvl
-                    ? 'bg-[#ebedff] border-[#0052cc] text-[#0052cc] font-bold shadow-xs'
-                    : 'bg-[#faf8ff] border-[#dce1ff] text-[#434654] hover:bg-[#ebedff]'
-                }`}
-              >
-                {lvl}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Optional Toppings */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#071747]">4. Tambahan Topping (Opsional):</span>
-            <span className="text-[11px] text-[#737685]">+Rp3.000 / topping</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { id: 'Cincau', name: 'Cincau Hitam Segar' },
-              { id: 'Jelly', name: 'Jelly Mutiara' },
-            ].map((top) => {
-              const active = toppings.includes(top.name);
-              return (
-                <button
-                  key={top.id}
-                  type="button"
-                  onClick={() => toggleTopping(top.name)}
-                  className={`p-2.5 rounded-xl border text-xs flex items-center justify-between transition-all ${
-                    active
-                      ? 'bg-[#ebedff] border-[#0052cc] text-[#0052cc] font-bold shadow-xs'
-                      : 'bg-[#faf8ff] border-[#dce1ff] text-[#434654] hover:bg-[#ebedff]'
-                  }`}
-                >
-                  <span>{top.name}</span>
-                  <span className="material-symbols-outlined text-[16px]">
-                    {active ? 'check_box' : 'check_box_outline_blank'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+          );
+        })}
 
         {/* Quantity Stepper & Add Button */}
         <div className="flex items-center justify-between pt-4 border-t border-[#ebedff]">
@@ -200,7 +134,12 @@ export const CustomizeModal: React.FC = () => {
           <button
             type="button"
             onClick={handleConfirm}
-            className="flex items-center gap-2 bg-[#bb0016] hover:bg-[#e32128] text-white px-5 py-2.5 rounded-full text-xs md:text-sm font-bold shadow-md active:scale-95 transition-all cursor-pointer"
+            disabled={!canConfirm}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs md:text-sm font-bold shadow-md active:scale-95 transition-all ${
+              canConfirm
+                ? 'bg-[#bb0016] hover:bg-[#e32128] text-white cursor-pointer'
+                : 'bg-[#e5e7ef] text-[#9aa0b4] cursor-not-allowed'
+            }`}
           >
             <span>Tambah</span>
             <span>•</span>

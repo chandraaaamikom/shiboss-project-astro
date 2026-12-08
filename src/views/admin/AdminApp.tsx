@@ -29,7 +29,7 @@ export const AdminApp: React.FC = () => {
         <div className="max-w-md rounded-2xl border border-rose-200 bg-white p-8 shadow-sm">
           <h1 className="text-xl font-bold text-slate-900">Akses admin ditolak</h1>
           <p className="mt-2 text-sm text-slate-600">Akun ini tidak terdaftar sebagai admin Shiboss.</p>
-          <a className="mt-5 inline-flex rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white" href="/admin/login">Kembali ke login</a>
+          <a className="mt-5 inline-flex rounded-xl bg-[#003d9b] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0052cc]" href="/admin/login">Kembali ke login</a>
         </div>
       </main>
     );
@@ -42,7 +42,7 @@ export const AdminApp: React.FC = () => {
         {adminToast && (
           <div className="fixed bottom-5 right-5 z-50 animate-in slide-in-from-bottom-5">
             <div
-              className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold ${
+              className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-[13px] font-semibold ${
                 adminToast.type === 'error'
                   ? 'bg-rose-50 text-rose-900 border-rose-200'
                   : adminToast.type === 'info'
@@ -94,7 +94,7 @@ export const AdminApp: React.FC = () => {
       {adminToast && (
         <div className="fixed bottom-5 right-5 z-50 animate-in slide-in-from-bottom-5">
           <div
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold ${
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-[13px] font-semibold ${
               adminToast.type === 'error'
                 ? 'bg-rose-50 text-rose-900 border-rose-200'
                 : adminToast.type === 'info'

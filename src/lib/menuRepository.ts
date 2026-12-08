@@ -1,6 +1,20 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AdminMenuItem, ShibossCategory } from '../types/admin';
-import type { MenuItem } from '../types';
+import type { ShibossCategory, AdminMenuItem } from '../types/admin';
+import type { MenuItem, MenuOptionGroup } from '../types';
+
+export interface MenuOptionRow {
+  id: string;
+  name: string;
+  price_delta: number;
+}
+
+export interface MenuOptionGroupRow {
+  id: string;
+  name: string;
+  selection: 'single' | 'multiple';
+  required: boolean;
+  options: MenuOptionRow[];
+}
 
 export interface MenuRow {
   id: string;
@@ -15,7 +29,41 @@ export interface MenuRow {
   is_popular: boolean;
   is_bestseller: boolean;
   badge: string | null;
+  option_groups?: MenuOptionGroupRow[] | null;
   updated_at: string;
+}
+
+export function mapOptionGroups(rows: MenuOptionGroupRow[] | null | undefined): MenuOptionGroup[] {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter((group) => group && typeof group.id === 'string' && Array.isArray(group.options))
+    .map((group) => ({
+      id: group.id,
+      name: group.name,
+      selection: group.selection === 'multiple' ? 'multiple' : 'single',
+      required: Boolean(group.required),
+      options: group.options
+        .filter((option) => option && typeof option.id === 'string')
+        .map((option) => ({
+          id: option.id,
+          name: option.name,
+          priceDelta: Number(option.price_delta) || 0,
+        })),
+    }));
+}
+
+export function toOptionGroupRows(groups: MenuOptionGroup[] | undefined): MenuOptionGroupRow[] {
+  return (groups ?? []).map((group) => ({
+    id: group.id,
+    name: group.name,
+    selection: group.selection,
+    required: group.required,
+    options: group.options.map((option) => ({
+      id: option.id,
+      name: option.name,
+      price_delta: option.priceDelta,
+    })),
+  }));
 }
 
 export function mapAdminMenuItem(row: MenuRow): AdminMenuItem {
@@ -32,6 +80,7 @@ export function mapAdminMenuItem(row: MenuRow): AdminMenuItem {
     isPopular: row.is_popular,
     isBestseller: row.is_bestseller,
     badge: row.badge ?? undefined,
+    optionGroups: mapOptionGroups(row.option_groups),
     updatedAt: row.updated_at,
   };
 }
@@ -39,7 +88,7 @@ export function mapAdminMenuItem(row: MenuRow): AdminMenuItem {
 export function mapCustomerMenuItem(row: MenuRow): MenuItem {
   const category = row.category === 'Food'
     ? 'makanan'
-    : ['Snack', 'Tambahan', 'Varian Telur'].includes(row.category)
+    : row.category === 'Snack'
       ? 'snack'
       : 'minuman';
   return {
@@ -52,6 +101,7 @@ export function mapCustomerMenuItem(row: MenuRow): MenuItem {
     badge: row.badge ?? undefined,
     isPopular: row.is_popular,
     isBestseller: row.is_bestseller,
+    optionGroups: mapOptionGroups(row.option_groups),
   };
 }
 
@@ -85,6 +135,7 @@ export async function upsertMenuItem(client: SupabaseClient, item: AdminMenuItem
     is_popular: Boolean(item.isPopular),
     is_bestseller: Boolean(item.isBestseller),
     badge: item.badge ?? null,
+    option_groups: toOptionGroupRows(item.optionGroups),
     updated_at: new Date().toISOString(),
   });
   if (error) throw error;
@@ -98,4 +149,26 @@ export async function removeMenuItem(client: SupabaseClient, id: string): Promis
 export async function setMenuAvailability(client: SupabaseClient, id: string, isAvailable: boolean): Promise<void> {
   const { error } = await client.from('menu_items').update({ is_available: isAvailable, updated_at: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
+}
+
+export const MENU_IMAGE_BUCKET = 'menu-images';
+export const MENU_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const MENU_IMAGE_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+export async function uploadMenuImage(client: SupabaseClient, file: File): Promise<string> {
+  const extension = MENU_IMAGE_EXTENSIONS[file.type];
+  if (!extension) throw new Error('Format foto harus JPG, PNG, atau WEBP.');
+  if (file.size > MENU_IMAGE_MAX_BYTES) throw new Error('Ukuran foto maksimal 5 MB.');
+  const path = `${crypto.randomUUID()}.${extension}`;
+  const { error } = await client.storage.from(MENU_IMAGE_BUCKET).upload(path, file, {
+    contentType: file.type,
+    cacheControl: '31536000',
+    upsert: false,
+  });
+  if (error) throw error;
+  return client.storage.from(MENU_IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
 }

@@ -67,7 +67,7 @@ export function buildCreateOrderParams(input: CreateOrderInput): CreateOrderPara
 
 const customerCategory = (category: string): MenuItem['category'] => category === 'Food'
   ? 'makanan'
-  : ['Snack', 'Tambahan', 'Varian Telur'].includes(category)
+  : category === 'Snack'
     ? 'snack'
     : 'minuman';
 
@@ -170,6 +170,23 @@ export async function uploadCustomerProof(
   return path;
 }
 
+/**
+ * Signed URL for a private `transfer-proofs` object. Admins can create these
+ * because the storage SELECT policy allows `public.is_admin()`; customers get
+ * `undefined`, which keeps the bucket private. URLs live for 10 minutes, and the
+ * admin screens reload every 15 seconds.
+ */
+async function signedProofUrl(client: SupabaseClient, path: string | null): Promise<string | undefined> {
+  if (!path) return undefined;
+  try {
+    const { data, error } = await client.storage.from('transfer-proofs').createSignedUrl(path, 600);
+    if (error) return undefined;
+    return data?.signedUrl ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 interface AdminOrderRow {
   id: string;
   order_number: string;
@@ -193,7 +210,7 @@ interface AdminOrderRow {
 export async function loadAdminOrders(client: SupabaseClient): Promise<AdminOrder[]> {
   const { data, error } = await client.from('orders').select('*, order_items(*)').order('created_at', { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((raw) => {
+  return Promise.all((data ?? []).map(async (raw) => {
     const row = raw as unknown as AdminOrderRow;
     return {
       id: row.order_number,
@@ -221,10 +238,10 @@ export async function loadAdminOrders(client: SupabaseClient): Promise<AdminOrde
       cancellationReason: row.cancellation_reason ?? undefined,
       verifiedBy: row.verified_by ?? undefined,
       verifiedAt: row.verified_at ?? undefined,
-      transferProofImage: undefined,
+      transferProofImage: await signedProofUrl(client, row.transfer_proof_path),
       transferProofPath: row.transfer_proof_path ?? undefined,
     };
-  });
+  }));
 }
 
 interface PaymentRow {
@@ -252,11 +269,6 @@ export async function loadQrisTransactions(client: SupabaseClient): Promise<Qris
   if (error) throw error;
   return Promise.all((data ?? []).map(async (raw) => {
     const row = raw as unknown as PaymentRow;
-    let transferProofImage: string | undefined;
-    if (row.transfer_proof_path) {
-      const { data: signed } = await client.storage.from('transfer-proofs').createSignedUrl(row.transfer_proof_path, 600);
-      transferProofImage = signed?.signedUrl;
-    }
     return {
       id: row.id,
       databaseOrderId: row.order_id,
@@ -272,7 +284,7 @@ export async function loadQrisTransactions(client: SupabaseClient): Promise<Qris
       verifiedBy: row.verified_by ?? undefined,
       verifiedAt: row.verified_at ?? undefined,
       rejectionReason: row.rejection_reason ?? undefined,
-      transferProofImage,
+      transferProofImage: await signedProofUrl(client, row.transfer_proof_path),
     };
   }));
 }
