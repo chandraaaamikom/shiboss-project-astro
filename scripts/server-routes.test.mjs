@@ -67,3 +67,57 @@ test('Express keeps the health endpoint and returns 404 for unknown paths', asyn
   assert.equal(await health.text(), 'OK');
   assert.equal((await fetch(`${baseUrl}/not-a-route`)).status, 404);
 });
+
+test('Customer pages ship favicon and Open Graph preview assets', async () => {
+  const html = await (await fetch(`${baseUrl}/`)).text();
+  for (const snippet of [
+    '<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">',
+    '<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png">',
+    '<meta property="og:image" content="/assets/og-shiboss.jpg">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta name="twitter:card" content="summary_large_image">',
+  ]) {
+    assert.ok(html.includes(snippet), `home page should include ${snippet}`);
+  }
+
+  const preview = await fetch(`${baseUrl}/assets/og-shiboss.jpg`);
+  assert.equal(preview.status, 200);
+  assert.equal(preview.headers.get('content-type'), 'image/jpeg');
+
+  const favicon = await fetch(`${baseUrl}/assets/favicon-32.png`);
+  assert.equal(favicon.status, 200);
+  assert.equal(favicon.headers.get('content-type'), 'image/png');
+});
+
+test('Admin pages use the square logo mark instead of the full lockup', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const file of [
+    'src/layouts/AdminLayout.astro',
+    'src/components/admin/AdminSidebar.tsx',
+    'src/views/admin/LoginView.tsx',
+  ]) {
+    const source = readFileSync(file, 'utf8');
+    assert.ok(source.includes('MASCOT_MARK_URL'), `${file} should import the square mark`);
+    assert.ok(!source.includes('MASCOT_LOGO_URL'), `${file} should not use the wide customer logo`);
+  }
+});
+
+test('PUBLIC_SITE_URL produces absolute canonical and Open Graph URLs', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { readFileSync } = await import('node:fs');
+  execFileSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], {
+    cwd: process.cwd(),
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', PUBLIC_SITE_URL: 'https://shiboss.example' },
+    stdio: 'ignore',
+  });
+  const html = readFileSync('dist/menu/index.html', 'utf8');
+  assert.ok(html.includes('<link rel="canonical" href="https://shiboss.example/menu">'));
+  assert.ok(html.includes('<meta property="og:image" content="https://shiboss.example/assets/og-shiboss.jpg">'));
+
+  // Rebuild without the env var so later tests and local preview keep relative URLs.
+  execFileSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], {
+    cwd: process.cwd(),
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+    stdio: 'ignore',
+  });
+});

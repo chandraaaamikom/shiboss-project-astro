@@ -39,6 +39,16 @@ For Astro's local static preview instead of Express:
 npm run preview
 ```
 
+## Brand assets
+
+The logo, favicon set (`32/180/192/512`), square mark, and 1200×630 Open Graph card live in `public/assets/`. They are generated from `public/assets/logo-shiboss-2026.jpg`:
+
+```sh
+powershell -ExecutionPolicy Bypass -File scripts/generate-brand-assets.ps1
+```
+
+Set `PUBLIC_SITE_URL` in production (for example `https://shiboss.id`) so `<link rel="canonical">` and the `og:image` URL are absolute. WhatsApp and other chat apps cannot reliably resolve relative preview images.
+
 ## Checks
 
 ```sh

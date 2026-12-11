@@ -12,7 +12,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
-import { MASCOT_LOGO_URL } from '../../lib/brand';
+import { MASCOT_MARK_URL } from '../../lib/brand';
 import { initials } from '../../lib/format';
 import { AdminModal } from './AdminModal';
 
@@ -94,7 +94,7 @@ export const AdminSidebar: React.FC = () => {
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center p-1 overflow-hidden shrink-0">
                 <img
-                  src={MASCOT_LOGO_URL}
+                  src={MASCOT_MARK_URL}
                   alt="Logo Shiboss"
                   className="w-full h-full object-contain"
                   referrerPolicy="no-referrer"

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Lock, Mail, ShieldAlert, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
-import { MASCOT_LOGO_URL } from '../../lib/brand';
+import { MASCOT_MARK_URL } from '../../lib/brand';
 
 export const LoginView: React.FC = () => {
   const { login, isLoginLoading, loginError } = useAdmin();
@@ -43,7 +43,7 @@ export const LoginView: React.FC = () => {
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-sm border border-blue-100 p-2 mb-3">
             <img
-              src={MASCOT_LOGO_URL}
+              src={MASCOT_MARK_URL}
               alt="Logo Shiboss"
               className="w-full h-full object-contain"
               referrerPolicy="no-referrer"

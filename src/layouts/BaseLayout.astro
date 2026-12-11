@@ -9,6 +9,16 @@ interface Props {
 const { title, description, includeSchema = true } = Astro.props;
 import '../index.css';
 import { BUSINESS } from '../lib/business';
+import { OG_IMAGE_PATH } from '../lib/brand';
+
+// Set PUBLIC_SITE_URL in production so link previews get absolute image URLs
+// (WhatsApp/Facebook/Twitter do not reliably resolve relative og:image paths).
+const configuredSite = (import.meta.env.PUBLIC_SITE_URL as string | undefined)?.replace(/\/+$/, '');
+const absoluteUrl = (path: string) => (configuredSite ? new URL(path, configuredSite).toString() : path);
+const canonicalUrl = configuredSite
+  ? absoluteUrl(Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, ''))
+  : undefined;
+const ogImageUrl = absoluteUrl(OG_IMAGE_PATH);
 
 const restaurantSchema = {
   '@context': 'https://schema.org',
@@ -60,12 +70,22 @@ const restaurantSchemaJson = JSON.stringify(restaurantSchema);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#003d9b" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={BUSINESS.name} />
     <meta property="og:locale" content="id_ID" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo Kedai Susu Segar Shi Boss, Condongcatur" />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />

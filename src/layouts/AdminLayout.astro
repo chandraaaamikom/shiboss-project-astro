@@ -1,7 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import AdminNavigation from '../components/astro/AdminNavigation.astro';
-import { MASCOT_LOGO_URL } from '../lib/brand';
+import { MASCOT_MARK_URL } from '../lib/brand';
 
 const { title = 'Dashboard Admin Shiboss', description = 'Dashboard administrasi Kedai Susu Segar Shi Boss.' } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/admin';
@@ -15,7 +15,7 @@ const isLogin = currentPath === '/admin/login';
         <a href="/admin" class="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
           <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-blue-100 bg-blue-50 p-1">
             <img
-              src={MASCOT_LOGO_URL}
+              src={MASCOT_MARK_URL}
               alt="Logo Shiboss"
               class="h-full w-full object-contain"
               referrerpolicy="no-referrer"
