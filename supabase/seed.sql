@@ -98,7 +98,7 @@ on conflict (id) do update set
   category = excluded.category,
   price = excluded.price,
   description = excluded.description,
-  image_url = excluded.image_url,
+  image_url = coalesce(nullif(public.menu_items.image_url, ''), excluded.image_url),
   is_available = excluded.is_available,
   is_customer_visible = excluded.is_customer_visible,
   is_popular = excluded.is_popular,

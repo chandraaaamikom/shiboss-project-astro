@@ -104,6 +104,15 @@ test('catalog seed replaces the published catalog with the PDF menu and prices',
   assert.doesNotMatch(sql, /Cincau|Jelly|Chicken Katsu|Rice Bowl/i);
 });
 
+test('re-running the seed keeps photos uploaded through the admin menu editor', async () => {
+  const sql = await seed();
+  assert.match(
+    sql,
+    /image_url\s*=\s*coalesce\(nullif\(public\.menu_items\.image_url,\s*''\),\s*excluded\.image_url\)/i,
+    'seed must not overwrite an existing image_url with an empty value',
+  );
+});
+
 test('menu image migration creates a public admin-uploaded bucket', async () => {
   const sql = await imagesMigration();
   assert.match(sql, /insert into storage\.buckets[\s\S]*'menu-images'[\s\S]*true/i);

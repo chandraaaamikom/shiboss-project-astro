@@ -29,7 +29,8 @@ async function main() {
   check(menu.length === 87, `expected 87 items, got ${menu.length}`);
   check(menu.every((item) => item.is_customer_visible), 'some items are not customer visible');
   check(menu.every((item) => item.is_available), 'some items are unavailable');
-  check(menu.every((item) => !item.image_url), 'seed still contains photo URLs');
+  const hotlinked = menu.filter((item) => /googleusercontent|lh3\.google/i.test(item.image_url || ''));
+  check(hotlinked.length === 0, `menu still hotlinks photos: ${hotlinked.map((item) => item.name).join(', ')}`);
   check(new Set(menu.map((item) => item.id)).size === menu.length, 'duplicate ids');
   check(new Set(menu.map((item) => item.code)).size === menu.length, 'duplicate codes');
 

@@ -20,7 +20,7 @@ Apply the migrations in order using the Supabase CLI (`supabase db push`) or the
 3. `supabase/migrations/202612060002_menu_images.sql` — public `menu-images` storage bucket with public read and admin-only writes.
 4. `supabase/migrations/202612060003_dining_tables.sql` — `dining_tables` availability table for the dine-in table picker, seeded with Meja #01–#15.
 
-Then run `supabase/seed.sql` once in the SQL Editor. It replaces the published catalog with the current PDF menu (87 items) and uses `ON CONFLICT (id) DO UPDATE`, so re-running it refreshes names, prices, visibility, and option groups.
+Then run `supabase/seed.sql` once in the SQL Editor. It replaces the published catalog with the current PDF menu (87 items) and uses `ON CONFLICT (id) DO UPDATE`, so re-running it refreshes names, prices, visibility, and option groups while keeping photos uploaded through the admin editor.
 
 > The first migration is re-runnable (policies are dropped before creation), but its `create_dine_in_order` is the legacy v1 version. If you re-run it on a v2 database, re-run `202612060001_menu_catalog_v2.sql` afterwards, otherwise per-item option prices stop being validated server-side.
 
