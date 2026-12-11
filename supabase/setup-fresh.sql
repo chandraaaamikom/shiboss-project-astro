@@ -163,28 +163,39 @@ alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.payments enable row level security;
 
+drop policy if exists "admin users can read own authorization" on public.admin_users;
 create policy "admin users can read own authorization" on public.admin_users
   for select to authenticated using (user_id = (select auth.uid()));
 
+drop policy if exists "public can read available customer menu" on public.menu_items;
 create policy "public can read available customer menu" on public.menu_items
   for select to anon, authenticated using (is_customer_visible and is_available);
+drop policy if exists "admins can read full menu" on public.menu_items;
 create policy "admins can read full menu" on public.menu_items
   for select to authenticated using (public.is_admin());
+drop policy if exists "admins can insert menu" on public.menu_items;
 create policy "admins can insert menu" on public.menu_items
   for insert to authenticated with check (public.is_admin());
+drop policy if exists "admins can update menu" on public.menu_items;
 create policy "admins can update menu" on public.menu_items
   for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admins can delete menu" on public.menu_items;
 create policy "admins can delete menu" on public.menu_items
   for delete to authenticated using (public.is_admin());
 
+drop policy if exists "admins can read orders" on public.orders;
 create policy "admins can read orders" on public.orders
   for select to authenticated using (public.is_admin());
+drop policy if exists "admins can update orders" on public.orders;
 create policy "admins can update orders" on public.orders
   for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admins can read order items" on public.order_items;
 create policy "admins can read order items" on public.order_items
   for select to authenticated using (public.is_admin());
+drop policy if exists "admins can read payments" on public.payments;
 create policy "admins can read payments" on public.payments
   for select to authenticated using (public.is_admin());
+drop policy if exists "admins can update payments" on public.payments;
 create policy "admins can update payments" on public.payments
   for update to authenticated using (public.is_admin()) with check (public.is_admin());
 
@@ -485,13 +496,16 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('transfer-proofs', 'transfer-proofs', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update set public = false, file_size_limit = 5242880, allowed_mime_types = excluded.allowed_mime_types;
 
+drop policy if exists "customers can upload proof to an order path" on storage.objects;
 create policy "customers can upload proof to an order path" on storage.objects
   for insert to anon, authenticated with check (
     bucket_id = 'transfer-proofs'
     and public.can_upload_transfer_proof(name)
   );
+drop policy if exists "admins can read transfer proofs" on storage.objects;
 create policy "admins can read transfer proofs" on storage.objects
   for select to authenticated using (bucket_id = 'transfer-proofs' and public.is_admin());
+drop policy if exists "admins can manage transfer proofs" on storage.objects;
 create policy "admins can manage transfer proofs" on storage.objects
   for delete to authenticated using (bucket_id = 'transfer-proofs' and public.is_admin());
 
@@ -706,19 +720,23 @@ on conflict (id) do update
       allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "public can read menu images" on storage.objects;
+drop policy if exists "public can read menu images" on storage.objects;
 create policy "public can read menu images" on storage.objects
   for select using (bucket_id = 'menu-images');
 
 drop policy if exists "admins can upload menu images" on storage.objects;
+drop policy if exists "admins can upload menu images" on storage.objects;
 create policy "admins can upload menu images" on storage.objects
   for insert to authenticated with check (bucket_id = 'menu-images' and public.is_admin());
 
+drop policy if exists "admins can update menu images" on storage.objects;
 drop policy if exists "admins can update menu images" on storage.objects;
 create policy "admins can update menu images" on storage.objects
   for update to authenticated
   using (bucket_id = 'menu-images' and public.is_admin())
   with check (bucket_id = 'menu-images' and public.is_admin());
 
+drop policy if exists "admins can delete menu images" on storage.objects;
 drop policy if exists "admins can delete menu images" on storage.objects;
 create policy "admins can delete menu images" on storage.objects
   for delete to authenticated using (bucket_id = 'menu-images' and public.is_admin());
@@ -771,14 +789,19 @@ drop policy if exists "admins can insert tables" on public.dining_tables;
 drop policy if exists "admins can update tables" on public.dining_tables;
 drop policy if exists "admins can delete tables" on public.dining_tables;
 
+drop policy if exists "public can read active tables" on public.dining_tables;
 create policy "public can read active tables" on public.dining_tables
   for select to anon, authenticated using (is_active);
+drop policy if exists "admins can read all tables" on public.dining_tables;
 create policy "admins can read all tables" on public.dining_tables
   for select to authenticated using (public.is_admin());
+drop policy if exists "admins can insert tables" on public.dining_tables;
 create policy "admins can insert tables" on public.dining_tables
   for insert to authenticated with check (public.is_admin());
+drop policy if exists "admins can update tables" on public.dining_tables;
 create policy "admins can update tables" on public.dining_tables
   for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admins can delete tables" on public.dining_tables;
 create policy "admins can delete tables" on public.dining_tables
   for delete to authenticated using (public.is_admin());
 

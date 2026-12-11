@@ -4,6 +4,7 @@ import { formatRupiah } from '../lib/format';
 import { MenuThumb } from '../components/MenuThumb';
 import { MenuCategory, MenuItem } from '../types';
 import { MENU_SECTIONS } from '../data/menuCategories';
+import { filterMenuBySearch } from '../lib/menuSearch';
 
 const TONE_CLASSES = {
   blue: 'bg-[#dae2ff] text-[#003d9b]',
@@ -33,15 +34,7 @@ export const MenuView: React.FC = () => {
 
   // Filter & sort
   const filteredItems = useMemo(() => {
-    let result = [...menuItems];
-
-    // Search query filter
-    if (searchQuery.trim().length > 0) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (item) => item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q)
-      );
-    }
+    let result = filterMenuBySearch(menuItems, searchQuery);
 
     // Category filter
     if (activeCategory !== 'all') {

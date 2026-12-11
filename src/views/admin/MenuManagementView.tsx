@@ -47,8 +47,7 @@ export const MenuManagementView: React.FC = () => {
     return menuItems.filter((item) => {
       const matchSearch =
         item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchQuery.toLowerCase());
+        item.code.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchCategory =
         selectedCategory === 'Semua' || item.category === selectedCategory;

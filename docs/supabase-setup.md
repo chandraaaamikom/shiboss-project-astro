@@ -22,13 +22,26 @@ Apply the migrations in order using the Supabase CLI (`supabase db push`) or the
 
 Then run `supabase/seed.sql` once in the SQL Editor. It replaces the published catalog with the current PDF menu (87 items) and uses `ON CONFLICT (id) DO UPDATE`, so re-running it refreshes names, prices, visibility, and option groups.
 
+> The first migration is re-runnable (policies are dropped before creation), but its `create_dine_in_order` is the legacy v1 version. If you re-run it on a v2 database, re-run `202612060001_menu_catalog_v2.sql` afterwards, otherwise per-item option prices stop being validated server-side.
+
 > The seed deletes every `menu_items` row whose ID is not in the list. It is a full catalog sync: re-running it after adding items through the admin UI removes those custom items. Order history stays intact because `order_items.menu_item_id` is `on delete set null` and item names/prices are snapshotted.
 
 The initial migration creates RLS-protected tables and a `create_dine_in_order` RPC. The v2 migration replaces that RPC so option prices (Roti Kapal, Indomie add-ons) are looked up from `menu_items.option_groups` instead of trusted from the browser. Anonymous customers can read only available, customer-visible menu rows and submit orders through the RPC; they cannot read private orders or write menu/payment state. Authorized staff are represented by `admin_users` rows.
 
+## Verify the live database
+
+With `.env.local` filled in, run:
+
+```bash
+node scripts/audit-live-db.cjs
+```
+
+It checks the 87-item catalog, per-category counts, visibility/availability, that the seed no longer hotlinks photos, the Roti Kapal +2.000 rule, the STM warm-only items, Milkshake Regal's price, legacy items, the 15 active tables, and that order RPCs reject invalid requests. It prints `ANOMALIES: 0` when everything matches the menu spec.
+
 ## Menu catalog and customization
 
-- Categories stored in the database: `Special Susu`, `Milkshake`, `Minuman Lainnya`, `Varian Telur`, `Snack`, `Food`. The customer UI collapses these into three tabs: `minuman` (all drink categories, including `Varian Telur`), `snack`, and `makanan` (`Food`).
+- Categories stored in the database are exactly the customer categories: `Special Susu`, `Milkshake`, `Minuman Lainnya`, `Varian Telur`, `Snack`, `Food`. The customer UI renders one tab and one section per category (no collapsing), driven by `src/data/menuCategories.ts`.
+- Customer search matches menu names only, so searching "susu" never returns items that merely mention susu in the description.
 - Each row may carry `option_groups`, an array of `{ id, name, selection: 'single' | 'multiple', required, options: [{ id, name, price_delta }] }`.
 - The customer app renders only the groups stored on the item. Items with no `option_groups` are added to the cart directly, without the customization modal.
 - Supported option groups in the current menu: `suhu` (Es/Panas), `metode` (Bakar/Kukus, Rebus/Goreng), `isi` (Smoke Beef/Telur), and paid `tambahan` (Roti Kapal +2.000, Indomie Telur/Kornet +4.000, Keju +2.000).
