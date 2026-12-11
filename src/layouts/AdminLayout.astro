@@ -8,7 +8,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/admin';
 const isLogin = currentPath === '/admin/login';
 ---
 
-<BaseLayout title={title} description={description} includeSchema={false}>
+<BaseLayout title={title} description={description} includeSchema={false} noindex>
   <div class="min-h-screen bg-cream-canvas font-sans text-heading-charcoal">
     {!isLogin && (
       <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 bg-white lg:flex lg:flex-col">

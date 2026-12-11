@@ -1,0 +1,36 @@
+---
+import CustomerLayout from '../layouts/CustomerLayout.astro';
+import { BUSINESS } from '../lib/business';
+---
+
+<CustomerLayout
+  title="Halaman tidak ditemukan - Kedai Susu Segar Shi Boss"
+  description="Halaman yang kamu cari tidak ada. Buka menu Kedai Susu Segar Shi Boss di Condongcatur."
+>
+  <section class="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-16 text-center sm:py-24">
+    <p class="text-xs font-bold uppercase tracking-[0.28em] text-[#bb0016]">Error 404</p>
+    <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-[#071747] sm:text-4xl">
+      Halaman tidak ditemukan
+    </h1>
+    <p class="mt-3 max-w-md text-sm leading-relaxed text-[#434654]">
+      Link-nya mungkin sudah berubah atau salah ketik. Kamu bisa langsung lihat menu, atau hubungi
+      kedai lewat WhatsApp di <span class="font-semibold text-[#071747]">{BUSINESS.phoneDisplay}</span>.
+    </p>
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/menu"
+        class="inline-flex items-center gap-2 rounded-full bg-[#003d9b] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#002f78]"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restaurant_menu</span>
+        Lihat Menu
+      </a>
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 rounded-full border border-[#c3c6d6] px-5 py-2.5 text-sm font-bold text-[#071747] transition-colors hover:border-[#003d9b] hover:text-[#003d9b]"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+        Ke Beranda
+      </a>
+    </div>
+  </section>
+</CustomerLayout>

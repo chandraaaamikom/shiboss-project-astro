@@ -4,18 +4,20 @@ interface Props {
   description: string;
   /** Restaurant structured data is only useful on customer-facing pages. */
   includeSchema?: boolean;
+  /** Admin and utility pages should stay out of search results. */
+  noindex?: boolean;
 }
 
-const { title, description, includeSchema = true } = Astro.props;
+const { title, description, includeSchema = true, noindex = false } = Astro.props;
 import '../index.css';
 import { BUSINESS } from '../lib/business';
 import { OG_IMAGE_PATH } from '../lib/brand';
 
-// Set PUBLIC_SITE_URL in production so link previews get absolute image URLs
-// (WhatsApp/Facebook/Twitter do not reliably resolve relative og:image paths).
-const configuredSite = (import.meta.env.PUBLIC_SITE_URL as string | undefined)?.replace(/\/+$/, '');
-const absoluteUrl = (path: string) => (configuredSite ? new URL(path, configuredSite).toString() : path);
-const canonicalUrl = configuredSite
+// Canonical origin comes from the `site` config (astro.config.mjs), which can be
+// overridden with PUBLIC_SITE_URL in production.
+const siteOrigin = (import.meta.env.PUBLIC_SITE_URL ?? Astro.site?.toString() ?? '').replace(/\/+$/, '');
+const absoluteUrl = (path: string) => (siteOrigin ? new URL(path, siteOrigin).toString() : path);
+const canonicalUrl = siteOrigin
   ? absoluteUrl(Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, ''))
   : undefined;
 const ogImageUrl = absoluteUrl(OG_IMAGE_PATH);
@@ -70,6 +72,7 @@ const restaurantSchemaJson = JSON.stringify(restaurantSchema);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#003d9b" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />

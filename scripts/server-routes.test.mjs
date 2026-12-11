@@ -61,11 +61,20 @@ test('Express serves Astro customer and admin route documents', async () => {
   }
 });
 
-test('Express keeps the health endpoint and returns 404 for unknown paths', async () => {
+test('Express keeps the health endpoint and serves the branded 404 page', async () => {
   const health = await fetch(`${baseUrl}/healthz`);
   assert.equal(health.status, 200);
   assert.equal(await health.text(), 'OK');
-  assert.equal((await fetch(`${baseUrl}/not-a-route`)).status, 404);
+  const missing = await fetch(`${baseUrl}/not-a-route`);
+  assert.equal(missing.status, 404);
+  assert.ok((await missing.text()).includes('Halaman tidak ditemukan'));
+});
+
+test('robots.txt keeps the admin dashboard out of search engines', async () => {
+  const response = await fetch(`${baseUrl}/robots.txt`);
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.ok(body.includes('Disallow: /admin'));
 });
 
 test('Customer pages ship favicon and Open Graph preview assets', async () => {
@@ -73,9 +82,10 @@ test('Customer pages ship favicon and Open Graph preview assets', async () => {
   for (const snippet of [
     '<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">',
     '<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png">',
-    '<meta property="og:image" content="/assets/og-shiboss.jpg">',
+    '<meta property="og:image" content="https://shiboss-project-astro.pages.dev/assets/og-shiboss.jpg">',
     '<meta property="og:image:width" content="1200">',
     '<meta name="twitter:card" content="summary_large_image">',
+    '<link rel="canonical" href="https://shiboss-project-astro.pages.dev/">',
   ]) {
     assert.ok(html.includes(snippet), `home page should include ${snippet}`);
   }
@@ -102,6 +112,13 @@ test('Admin pages use the square logo mark instead of the full lockup', async ()
   }
 });
 
+test('Admin pages carry noindex while customer pages stay indexable', async () => {
+  const admin = await (await fetch(`${baseUrl}/admin/login`)).text();
+  assert.ok(admin.includes('<meta name="robots" content="noindex, nofollow">'));
+  const home = await (await fetch(`${baseUrl}/`)).text();
+  assert.ok(!home.includes('content="noindex'));
+});
+
 test('PUBLIC_SITE_URL produces absolute canonical and Open Graph URLs', async () => {
   const { execFileSync } = await import('node:child_process');
   const { readFileSync } = await import('node:fs');
@@ -114,7 +131,8 @@ test('PUBLIC_SITE_URL produces absolute canonical and Open Graph URLs', async ()
   assert.ok(html.includes('<link rel="canonical" href="https://shiboss.example/menu">'));
   assert.ok(html.includes('<meta property="og:image" content="https://shiboss.example/assets/og-shiboss.jpg">'));
 
-  // Rebuild without the env var so later tests and local preview keep relative URLs.
+  // Rebuild without the env var so later tests and local preview use the default
+  // production origin from astro.config.mjs.
   execFileSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], {
     cwd: process.cwd(),
     env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
