@@ -21,6 +21,9 @@ test('business links point at the real outlet, not placeholders', () => {
   assert.match(BUSINESS.socials.tiktok, /tiktok\.com\/@sususegar_shiboss/);
   assert.match(waLink('Halo'), /^https:\/\/wa\.me\/6285292443234\?text=Halo$/);
   assert.match(BUSINESS.directionsUrl, /destination=-7\.7678427,110\.396656/);
+  assert.match(BUSINESS.delivery.grab, /^https:\/\/food\.grab\.com\//);
+  assert.match(BUSINESS.delivery.gofood, /^https:\/\/gofood\.link\//);
+  assert.match(BUSINESS.delivery.shopeefood, /^https:\/\/shopee\.co\.id\//);
 });
 
 test('public copy uses the verified address, rating and hours', () => {

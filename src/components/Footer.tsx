@@ -104,7 +104,7 @@ export const Footer: React.FC = () => {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 bg-[#ebedff] px-3 py-1.5 rounded-lg text-[#003d9b] text-xs font-bold transition-colors hover:bg-[#dce1ff]"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">chat</span>
+              <img src="/assets/brands/whatsapp.svg" alt="" className="h-4 w-4" />
               <span>WhatsApp: {BUSINESS.phone}</span>
             </a>
             <button
@@ -114,45 +114,70 @@ export const Footer: React.FC = () => {
               Panggil Crew
             </button>
           </div>
-          <div className="flex items-center gap-2 mt-2">
+          <div className="mt-3 flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#737685]">Ikuti kami</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={BUSINESS.socials.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ebedff] px-2.5 py-1.5 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dce1ff]"
+                >
+                  <img src="/assets/brands/instagram.svg" alt="" className="h-3.5 w-3.5" />
+                  Instagram
+                </a>
+                <a
+                  href={BUSINESS.socials.tiktok}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ebedff] px-2.5 py-1.5 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dce1ff]"
+                >
+                  <img src="/assets/brands/tiktok.svg" alt="" className="h-3.5 w-3.5" />
+                  TikTok
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#737685]">Pesan antar</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={BUSINESS.delivery.grab}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ebedff] px-2.5 py-1.5 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dce1ff]"
+                >
+                  <img src="/assets/brands/grab.svg" alt="" className="h-3.5 w-3.5" />
+                  GrabFood
+                </a>
+                <a
+                  href={BUSINESS.delivery.gofood}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ebedff] px-2.5 py-1.5 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dce1ff]"
+                >
+                  <img src="/assets/brands/gojek.svg" alt="" className="h-3.5 w-3.5" />
+                  GoFood
+                </a>
+                <a
+                  href={BUSINESS.delivery.shopeefood}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ebedff] px-2.5 py-1.5 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dce1ff]"
+                >
+                  <img src="/assets/brands/shopee.svg" alt="" className="h-3.5 w-3.5" />
+                  ShopeeFood
+                </a>
+              </div>
+            </div>
+
             <a
-              aria-label="Instagram Susu Segar Shi Boss"
-              href={BUSINESS.socials.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="w-8 h-8 rounded-full bg-[#e4e7ff] flex items-center justify-center text-[#003d9b] hover:bg-[#003d9b] hover:text-white transition-colors"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">photo_camera</span>
-            </a>
-            <a
-              aria-label="TikTok Susu Segar Shi Boss"
-              href={BUSINESS.socials.tiktok}
-              target="_blank"
-              rel="noreferrer"
-              className="w-8 h-8 rounded-full bg-[#e4e7ff] flex items-center justify-center text-[#003d9b] hover:bg-[#003d9b] hover:text-white transition-colors"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">music_note</span>
-            </a>
-            <button
-              aria-label="Bagikan"
-              onClick={() => {
-                if (navigator.share) {
-                  navigator.share({ title: BUSINESS.name, url: window.location.href });
-                } else {
-                  navigator.clipboard.writeText(window.location.href);
-                  alert('Tautan kedai disalin ke clipboard!');
-                }
-              }}
-              className="w-8 h-8 rounded-full bg-[#e4e7ff] flex items-center justify-center text-[#003d9b] hover:bg-[#003d9b] hover:text-white transition-colors cursor-pointer"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">share</span>
-            </button>
-            <a
-              aria-label={`Telepon ${BUSINESS.phone}`}
               href={BUSINESS.phoneHref}
-              className="w-8 h-8 rounded-full bg-[#e4e7ff] flex items-center justify-center text-[#003d9b] hover:bg-[#003d9b] hover:text-white transition-colors"
+              className="mt-0.5 inline-flex w-max items-center gap-1 text-[11px] font-semibold text-[#434654] transition-colors hover:text-[#003d9b]"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">call</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[14px]">call</span>
+              Telepon {BUSINESS.phone}
             </a>
           </div>
         </div>

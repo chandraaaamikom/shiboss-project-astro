@@ -46,6 +46,13 @@ export const BUSINESS = {
     linktree: 'https://linktr.ee/sususegarshiboss',
   },
 
+  /** Official delivery channels listed on the outlet's Linktree. */
+  delivery: {
+    grab: 'https://food.grab.com/id/id/restaurant/susu-segar-shi-boss---condongcatur/6-CZNXMFWGEP5XVA',
+    gofood: 'https://gofood.link/a/ywTuB1q',
+    shopeefood: 'https://shopee.co.id/universal-link/now-food/shop/20879792',
+  },
+
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Susu%20Segar%20Shi%20Boss%20Condongcatur',
   directionsUrl:

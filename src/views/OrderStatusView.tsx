@@ -418,7 +418,7 @@ export const OrderStatusView: React.FC = () => {
               <div>
                 <h2 className="text-[13px] font-bold text-[#071747]">WiFi gratis</h2>
                 <p className="mt-0.5 text-xs leading-relaxed text-[#434654]">
-                  SSID: <strong>ShiBoss_Guest</strong> · Sandi: <strong>sususegarjuara</strong>
+                  SSID: <strong>shiboss</strong> · Sandi: <strong>susumurni</strong>
                 </p>
               </div>
             </div>
