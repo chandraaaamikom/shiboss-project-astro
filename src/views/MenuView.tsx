@@ -3,6 +3,15 @@ import { useOrder } from '../context/OrderContext';
 import { formatRupiah } from '../lib/format';
 import { MenuThumb } from '../components/MenuThumb';
 import { MenuCategory, MenuItem } from '../types';
+import { MENU_SECTIONS } from '../data/menuCategories';
+
+const TONE_CLASSES = {
+  blue: 'bg-[#dae2ff] text-[#003d9b]',
+  red: 'bg-[#ffdad6] text-[#bb0016]',
+  amber: 'bg-[#fff2d1] text-[#8a5300]',
+  violet: 'bg-[#f0e4ff] text-[#5b2a86]',
+  green: 'bg-[#d9f5ef] text-[#00695c]',
+} as const;
 
 export const MenuView: React.FC = () => {
   const {
@@ -15,9 +24,11 @@ export const MenuView: React.FC = () => {
     setSearchQuery,
     menuItems,
     menuLoadStatus,
+    menuCategory,
+    setMenuCategory,
   } = useOrder();
 
-  const [activeCategory, setActiveCategory] = useState<MenuCategory>('all');
+  const activeCategory = menuCategory;
   const [sortBy, setSortBy] = useState<'populer' | 'termurah' | 'termahal'>('populer');
 
   // Filter & sort
@@ -50,10 +61,15 @@ export const MenuView: React.FC = () => {
     return result;
   }, [menuItems, searchQuery, activeCategory, sortBy]);
 
-  // Group items by category if 'all' is active
-  const minumanItems = useMemo(() => filteredItems.filter((i) => i.category === 'minuman'), [filteredItems]);
-  const snackItems = useMemo(() => filteredItems.filter((i) => i.category === 'snack'), [filteredItems]);
-  const makananItems = useMemo(() => filteredItems.filter((i) => i.category === 'makanan'), [filteredItems]);
+  // Group items by category when "all" is active; sections follow the catalog order.
+  const groupedSections = useMemo(
+    () =>
+      MENU_SECTIONS.map((section) => ({
+        ...section,
+        count: filteredItems.filter((item) => item.category === section.category).length,
+      })).filter((section) => section.count > 0),
+    [filteredItems],
+  );
 
   // Helper to find total count of a menu item in cart
   const getItemCartQuantity = (itemId: string) => {
@@ -217,7 +233,8 @@ export const MenuView: React.FC = () => {
           {/* Category Filter Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 no-scrollbar">
             <button
-              onClick={() => setActiveCategory('all')}
+              onClick={() => setMenuCategory('all')}
+              aria-pressed={activeCategory === 'all'}
               className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs md:text-sm font-bold transition-all cursor-pointer ${
                 activeCategory === 'all'
                   ? 'bg-[#003d9b] text-white shadow-sm'
@@ -234,65 +251,31 @@ export const MenuView: React.FC = () => {
               </span>
             </button>
 
-            <button
-              onClick={() => setActiveCategory('minuman')}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs md:text-sm font-bold transition-all cursor-pointer ${
-                activeCategory === 'minuman'
-                  ? 'bg-[#003d9b] text-white shadow-sm'
-                  : 'bg-white text-[#071747] hover:bg-[#e4e7ff] border border-[#D0E2FF]'
-              }`}
-            >
-              <span>Minuman Susu</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                  activeCategory === 'minuman'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[#ebedff] text-[#003d9b]'
-                }`}
-              >
-                {menuItems.filter((i) => i.category === 'minuman').length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveCategory('snack')}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs md:text-sm font-bold transition-all cursor-pointer ${
-                activeCategory === 'snack'
-                  ? 'bg-[#003d9b] text-white shadow-sm'
-                  : 'bg-white text-[#071747] hover:bg-[#e4e7ff] border border-[#D0E2FF]'
-              }`}
-            >
-              <span>Snack &amp; Camilan</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                  activeCategory === 'snack'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[#ebedff] text-[#003d9b]'
-                }`}
-              >
-                {menuItems.filter((i) => i.category === 'snack').length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveCategory('makanan')}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs md:text-sm font-bold transition-all cursor-pointer ${
-                activeCategory === 'makanan'
-                  ? 'bg-[#003d9b] text-white shadow-sm'
-                  : 'bg-white text-[#071747] hover:bg-[#e4e7ff] border border-[#D0E2FF]'
-              }`}
-            >
-              <span>Makanan Berat</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                  activeCategory === 'makanan'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[#ebedff] text-[#003d9b]'
-                }`}
-              >
-                {menuItems.filter((i) => i.category === 'makanan').length}
-              </span>
-            </button>
+            {MENU_SECTIONS.map((section) => {
+              const isActive = activeCategory === section.category;
+              const count = menuItems.filter((item) => item.category === section.category).length;
+              return (
+                <button
+                  key={section.category}
+                  onClick={() => setMenuCategory(section.category)}
+                  aria-pressed={isActive}
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs md:text-sm font-bold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#003d9b] text-white shadow-sm'
+                      : 'bg-white text-[#071747] hover:bg-[#e4e7ff] border border-[#D0E2FF]'
+                  }`}
+                >
+                  <span>{section.title}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-[#ebedff] text-[#003d9b]'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -310,78 +293,34 @@ export const MenuView: React.FC = () => {
         {/* If searching or category is active, display filtered or sectioned view */}
         {menuLoadStatus === 'ready' && activeCategory === 'all' && !searchQuery ? (
           <>
-            {/* Section 1: MINUMAN SUSU SEGAR */}
-            <section className="flex flex-col gap-4">
-              <div className="flex items-center justify-between pb-1 border-b border-[#ebedff]">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#dae2ff] flex items-center justify-center text-[#003d9b]">
-                    <span className="material-symbols-outlined text-[18px]">local_cafe</span>
+            {groupedSections.map((section) => (
+              <section key={section.category} className="flex flex-col gap-4">
+                <div className="flex items-center justify-between pb-1 border-b border-[#ebedff]">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${TONE_CLASSES[section.tone]}`}>
+                      <span className="material-symbols-outlined text-[18px]">{section.icon}</span>
+                    </div>
+                    <div>
+                      <h2 className="font-bold text-lg md:text-xl text-[#071747]">{section.title}</h2>
+                      <p className="text-xs text-[#434654]">{section.description}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="font-bold text-lg md:text-xl text-[#071747]">
-                      Minuman Susu Segar
-                    </h2>
-                    <p className="text-xs text-[#434654]">
-                      Susu sapi murni dingin atau hangat langsung dari peternakan lokal
-                    </p>
-                  </div>
+                  <span className="text-xs text-[#003d9b] font-bold hidden sm:inline-block">
+                    {section.count} {section.unit}
+                  </span>
                 </div>
-                <span className="text-xs text-[#003d9b] font-bold hidden sm:inline-block">
-                  {minumanItems.length} Varian Pilihan
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {minumanItems.map(renderCard)}
-              </div>
-            </section>
-
-            {/* Section 2: SNACK & CAMILAN */}
-            <section className="flex flex-col gap-4 pt-4">
-              <div className="flex items-center justify-between pb-1 border-b border-[#ebedff]">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#ffdad6] flex items-center justify-center text-[#bb0016]">
-                    <span className="material-symbols-outlined text-[18px]">bakery_dining</span>
-                  </div>
-                  <div>
-                    <h2 className="font-bold text-lg md:text-xl text-[#071747]">
-                      Snack &amp; Camilan
-                    </h2>
-                    <p className="text-xs text-[#434654]">
-                      Kudapan hangat renyah dan roti bakar lezat pendamping susu
-                    </p>
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {filteredItems
+                    .filter((item) => item.category === section.category)
+                    .map(renderCard)}
                 </div>
-                <span className="text-xs text-[#bb0016] font-bold hidden sm:inline-block">
-                  {snackItems.length} Menu Gurih &amp; Manis
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {snackItems.map(renderCard)}
-              </div>
-            </section>
-
-            {/* Section 3: MAKANAN BERAT */}
-            <section className="flex flex-col gap-4 pt-4">
-              <div className="flex items-center justify-between pb-1 border-b border-[#ebedff]">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#dce1ff] flex items-center justify-center text-[#003d9b]">
-                    <span className="material-symbols-outlined text-[18px]">dinner_dining</span>
-                  </div>
-                  <div>
-                    <h2 className="font-bold text-lg md:text-xl text-[#071747]">Makanan Berat</h2>
-                    <p className="text-xs text-[#434654]">
-                      Menu santap kenyang nasi dan mie dengan racikan khas Shi Boss
-                    </p>
-                  </div>
-                </div>
-                <span className="text-xs text-[#003d9b] font-bold hidden sm:inline-block">
-                  {makananItems.length} Menu Utama
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {makananItems.map(renderCard)}
-              </div>
-            </section>
+              </section>
+            ))}
+            {groupedSections.length === 0 && (
+              <p className="rounded-2xl border border-[#D0E2FF] bg-white p-6 text-center text-sm text-[#434654]">
+                Menu belum tersedia. Silakan muat ulang halaman.
+              </p>
+            )}
           </>
         ) : menuLoadStatus === 'ready' ? (
           <div className="flex flex-col gap-4">
@@ -407,7 +346,7 @@ export const MenuView: React.FC = () => {
                 <button
                   onClick={() => {
                     setSearchQuery('');
-                    setActiveCategory('all');
+                    setMenuCategory('all');
                   }}
                   className="mt-4 px-4 py-2 rounded-full bg-[#003d9b] text-white text-xs font-bold"
                 >

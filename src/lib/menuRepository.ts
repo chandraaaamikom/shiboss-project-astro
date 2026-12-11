@@ -86,15 +86,10 @@ export function mapAdminMenuItem(row: MenuRow): AdminMenuItem {
 }
 
 export function mapCustomerMenuItem(row: MenuRow): MenuItem {
-  const category = row.category === 'Food'
-    ? 'makanan'
-    : row.category === 'Snack'
-      ? 'snack'
-      : 'minuman';
   return {
     id: row.id,
     name: row.name,
-    category,
+    category: row.category,
     price: row.price,
     description: row.description,
     image: row.image_url,

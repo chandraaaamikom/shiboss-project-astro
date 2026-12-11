@@ -28,6 +28,18 @@ export function tableNumberFromRow(code: string, label: string): string | null {
   return String(value).padStart(2, '0');
 }
 
+/**
+ * Normalizes a table number from a QR link (`/menu?table=8` or `?table=08`)
+ * into the zero-padded value stored in orders, or "" when it is not a number.
+ */
+export function normalizeTableNumber(value: string | null | undefined): string {
+  const trimmed = (value ?? '').trim();
+  if (!/^\d{1,3}$/.test(trimmed)) return '';
+  const number = Number(trimmed);
+  if (!Number.isInteger(number) || number < 1 || number > 999) return '';
+  return String(number).padStart(2, '0');
+}
+
 export function mapDiningTable(row: DiningTableRow): DiningTable | null {
   if (!row || typeof row.id !== 'string') return null;
   const number = tableNumberFromRow(row.code ?? '', row.label ?? '');

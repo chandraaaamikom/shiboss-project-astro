@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ActiveOrder, CartItem, ItemModifier, MenuItem } from '../types';
+import type { ActiveOrder, CartItem, ItemModifier, MenuItem, ShibossCategory } from '../types';
 import type { AdminOrder, AdminOrderItem, OrderStatus, QrisTransaction } from '../types/admin';
+import { SHIBOSS_CATEGORIES } from '../data/menuCategories';
 
 export interface CreateOrderInput {
   tableNumber: string;
@@ -65,11 +66,11 @@ export function buildCreateOrderParams(input: CreateOrderInput): CreateOrderPara
   };
 }
 
-const customerCategory = (category: string): MenuItem['category'] => category === 'Food'
-  ? 'makanan'
-  : category === 'Snack'
-    ? 'snack'
-    : 'minuman';
+const customerCategory = (category: string): MenuItem['category'] => (
+  SHIBOSS_CATEGORIES.includes(category as ShibossCategory) && category !== 'Semua'
+    ? (category as ShibossCategory)
+    : 'Special Susu'
+);
 
 export function mapCreatedOrder(row: CreatedOrderRow, input: Omit<CreateOrderInput, 'requestId'>): ActiveOrder {
   const originalItems = new Map(input.cartItems.map((item) => [item.item.id, item.item]));

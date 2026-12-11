@@ -1,3 +1,4 @@
+/** Canonical customer-facing catalog categories, matching the database check constraint. */
 export const SHIBOSS_CATEGORIES = [
   'Semua',
   'Special Susu',
@@ -7,3 +8,70 @@ export const SHIBOSS_CATEGORIES = [
   'Snack',
   'Food',
 ] as const;
+
+export type ShibossCategory = Exclude<(typeof SHIBOSS_CATEGORIES)[number], 'Semua'>;
+
+export interface MenuSectionMeta {
+  category: ShibossCategory;
+  title: string;
+  description: string;
+  icon: string;
+  tone: 'blue' | 'red' | 'amber' | 'violet' | 'green';
+  unit: string;
+}
+
+/** Single source for the customer menu tabs, home shortcuts and section headers. */
+export const MENU_SECTIONS: MenuSectionMeta[] = [
+  {
+    category: 'Special Susu',
+    title: 'Special Susu',
+    description: 'Susu sapi segar dengan racikan rasa legendaris, tersedia es atau panas.',
+    icon: 'local_drink',
+    tone: 'blue',
+    unit: 'varian',
+  },
+  {
+    category: 'Milkshake',
+    title: 'Milkshake',
+    description: 'Milkshake kental dan creamy dengan topping favorit sepanjang masa.',
+    icon: 'blender',
+    tone: 'violet',
+    unit: 'varian',
+  },
+  {
+    category: 'Minuman Lainnya',
+    title: 'Minuman Lainnya',
+    description: 'Kopi, teh, es teler, dan minuman segar pendamping santap santai.',
+    icon: 'local_cafe',
+    tone: 'green',
+    unit: 'pilihan',
+  },
+  {
+    category: 'Varian Telur',
+    title: 'Varian Telur',
+    description: 'Roti bakar telur gurih hangat dengan isian melimpah.',
+    icon: 'egg',
+    tone: 'amber',
+    unit: 'pilihan',
+  },
+  {
+    category: 'Snack',
+    title: 'Snack & Camilan',
+    description: 'Kentang goreng renyah, sosis, dan camilan hangat pendamping susu.',
+    icon: 'bakery_dining',
+    tone: 'red',
+    unit: 'menu',
+  },
+  {
+    category: 'Food',
+    title: 'Food',
+    description: 'Menu santap kenyang: nasi ayam, katsu, dan rice bowl khas Shi Boss.',
+    icon: 'dinner_dining',
+    tone: 'blue',
+    unit: 'menu',
+  },
+];
+
+export const MENU_SECTION_BY_CATEGORY = Object.fromEntries(
+  MENU_SECTIONS.map((section) => [section.category, section]),
+) as Record<ShibossCategory, MenuSectionMeta>;

@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 const cartItem = {
   cartItemId: 'cart-1',
-  item: { id: 'susu-original', name: 'Susu Original', category: 'minuman' as const, price: 10000, description: 'Susu', image: '' },
+  item: { id: 'susu-original', name: 'Susu Original', category: 'Special Susu' as const, price: 10000, description: 'Susu', image: '' },
   quantity: 2,
   modifier: {
     selections: [

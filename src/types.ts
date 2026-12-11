@@ -1,4 +1,8 @@
-export type MenuCategory = 'all' | 'minuman' | 'snack' | 'makanan';
+import type { ShibossCategory } from './data/menuCategories';
+
+export type { ShibossCategory };
+
+export type MenuCategory = 'all' | ShibossCategory;
 
 export interface MenuOption {
   id: string;
@@ -17,7 +21,7 @@ export interface MenuOptionGroup {
 export interface MenuItem {
   id: string;
   name: string;
-  category: 'minuman' | 'snack' | 'makanan';
+  category: ShibossCategory;
   price: number;
   originalPrice?: number;
   description: string;

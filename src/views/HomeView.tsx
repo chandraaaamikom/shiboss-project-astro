@@ -3,9 +3,18 @@ import { useOrder } from '../context/OrderContext';
 import { formatRupiah } from '../lib/format';
 import { MenuThumb } from '../components/MenuThumb';
 import { BUSINESS, HOURS_LABEL, isOpenNow, ratingLabel, waLink } from '../lib/business';
+import { MENU_SECTIONS } from '../data/menuCategories';
+
+const TONE_STYLES = {
+  blue: { icon: 'bg-[#dae2ff] text-[#003d9b]', hover: 'group-hover:text-[#003d9b]', count: 'text-[#003d9b]' },
+  red: { icon: 'bg-[#ffdad6] text-[#bb0016]', hover: 'group-hover:text-[#bb0016]', count: 'text-[#bb0016]' },
+  amber: { icon: 'bg-[#fff2d1] text-[#8a5300]', hover: 'group-hover:text-[#8a5300]', count: 'text-[#8a5300]' },
+  violet: { icon: 'bg-[#f0e4ff] text-[#5b2a86]', hover: 'group-hover:text-[#5b2a86]', count: 'text-[#5b2a86]' },
+  green: { icon: 'bg-[#d9f5ef] text-[#00695c]', hover: 'group-hover:text-[#00695c]', count: 'text-[#00695c]' },
+} as const;
 
 export const HomeView: React.FC = () => {
-  const { setCurrentView, tableLabel, addToCart, setCustomizeModalItem, menuItems, menuLoadStatus } = useOrder();
+  const { setCurrentView, tableLabel, addToCart, setCustomizeModalItem, menuItems, menuLoadStatus, setMenuCategory } = useOrder();
   const open = isOpenNow();
 
   const popularItems = menuItems.filter((item) => item.isPopular);
@@ -21,32 +30,15 @@ export const HomeView: React.FC = () => {
   ).slice(0, 3);
 
   const favoriteItems = (popularItems.length > 0 ? popularItems : menuItems).slice(0, 6);
-  const categoryCards = [
-    {
-      title: 'Minuman Susu Segar',
-      description: 'Susu murni aneka rasa lezat, es cokelat pekat, & es teh wangi.',
-      icon: 'local_cafe',
-      count: menuItems.filter((item) => item.category === 'minuman').length,
-      unit: 'varian',
-      tone: 'blue' as const,
-    },
-    {
-      title: 'Snack & Camilan',
-      description: 'Kentang goreng renyah, roti bakar lumer gurih, sosis, & cireng salju.',
-      icon: 'bakery_dining',
-      count: menuItems.filter((item) => item.category === 'snack').length,
-      unit: 'pilihan',
-      tone: 'red' as const,
-    },
-    {
-      title: 'Makanan Berat',
-      description: 'Nasi ayam crispy pedas gurih, chicken katsu, & rice bowl mantap.',
-      icon: 'dinner_dining',
-      count: menuItems.filter((item) => item.category === 'makanan').length,
-      unit: 'menu',
-      tone: 'blue' as const,
-    },
-  ];
+  const categoryCards = MENU_SECTIONS.map((section) => ({
+    category: section.category,
+    title: section.title,
+    description: section.description,
+    icon: section.icon,
+    count: menuItems.filter((item) => item.category === section.category).length,
+    unit: section.unit,
+    tone: section.tone,
+  }));
   const isTableChosen = tableLabel !== '—';
 
   return (
@@ -158,32 +150,32 @@ export const HomeView: React.FC = () => {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {categoryCards.map((category) => {
-            const isRed = category.tone === 'red';
-            const iconTone = isRed ? 'bg-[#ffdad6] text-[#bb0016]' : 'bg-[#dae2ff] text-[#003d9b]';
-            const textTone = isRed ? 'group-hover:text-[#bb0016]' : 'group-hover:text-[#003d9b]';
-            const countTone = isRed ? 'text-[#bb0016]' : 'text-[#003d9b]';
+            const tone = TONE_STYLES[category.tone];
 
             return (
               <button
                 key={category.title}
                 type="button"
-                onClick={() => setCurrentView('menu')}
+                onClick={() => {
+                  setMenuCategory(category.category);
+                  setCurrentView('menu');
+                }}
                 className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#D0E2FF] bg-white p-5 text-left shadow-sm transition-colors hover:border-[#c3c6d6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] cursor-pointer"
               >
                 <div className="flex flex-col">
-                  <span className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${iconTone}`}>
+                  <span className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${tone.icon}`}>
                     <span className="material-symbols-outlined text-[24px]">{category.icon}</span>
                   </span>
-                  <span className={`text-[15px] font-bold text-[#071747] transition-colors ${textTone}`}>
+                  <span className={`text-[15px] font-bold text-[#071747] transition-colors ${tone.hover}`}>
                     {category.title}
                   </span>
                   <p className="mt-1 text-[13px] leading-relaxed text-[#434654]">{category.description}</p>
                 </div>
                 <div className="-mx-5 -mb-5 mt-4 flex items-center justify-between bg-[#f8f7ff] px-5 py-2.5">
-                  <span className={`text-xs font-bold ${countTone}`}>
+                  <span className={`text-xs font-bold ${tone.count}`}>
                     {category.count > 0 ? `${category.count} ${category.unit}` : 'Lihat pilihan'}
                   </span>
-                  <span className={`material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5 ${countTone}`}>
+                  <span className={`material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5 ${tone.count}`}>
                     arrow_forward
                   </span>
                 </div>

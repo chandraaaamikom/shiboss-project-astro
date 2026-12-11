@@ -53,9 +53,13 @@ const CustomerRouteContent: React.FC<{ initialView: ViewType }> = ({ initialView
   );
 };
 
-export const CustomerRouteIsland: React.FC<{ view: ViewType; searchQuery?: string }> = ({ view, searchQuery = '' }) => (
+export const CustomerRouteIsland: React.FC<{ view: ViewType; searchQuery?: string; tableNumber?: string }> = ({
+  view,
+  searchQuery = '',
+  tableNumber = '',
+}) => (
   <AdminProvider>
-    <OrderProvider initialView={view} initialSearchQuery={searchQuery}>
+    <OrderProvider initialView={view} initialSearchQuery={searchQuery} initialTableNumber={tableNumber}>
       <CustomerRouteContent initialView={view} />
     </OrderProvider>
   </AdminProvider>

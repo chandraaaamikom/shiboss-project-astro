@@ -11,9 +11,9 @@ const row = {
   updated_at: '2026-11-12T10:00:00Z',
 };
 
-test('customer menu mapping preserves live fields and maps drink category', () => {
+test('customer menu mapping preserves live fields and keeps the catalog category', () => {
   assert.deepEqual(mapCustomerMenuItem(row), {
-    id: 'menu-1', name: 'Susu Segar', category: 'minuman', price: 10000,
+    id: 'menu-1', name: 'Susu Segar', category: 'Special Susu', price: 10000,
     description: 'Susu segar', image: 'https://example.test/susu.jpg', badge: 'Favorit',
     isPopular: true, isBestseller: false, optionGroups: [],
   });
@@ -52,9 +52,10 @@ test('option groups map database rows into typed customer options', () => {
   ]);
 });
 
-test('food and snack database categories map to customer-facing sections', () => {
-  assert.equal(mapCustomerMenuItem({ ...row, category: 'Food' }).category, 'makanan');
-  assert.equal(mapCustomerMenuItem({ ...row, category: 'Snack' }).category, 'snack');
+test('every database category survives the customer mapping without collapsing', () => {
+  for (const category of ['Special Susu', 'Milkshake', 'Minuman Lainnya', 'Varian Telur', 'Snack', 'Food'] as const) {
+    assert.equal(mapCustomerMenuItem({ ...row, category }).category, category);
+  }
 });
 
 test('admin photo upload stores the file in the public menu bucket and returns its URL', async () => {

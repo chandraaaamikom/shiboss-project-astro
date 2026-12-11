@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mapDiningTable, tableNumberFromRow } from './tableRepository.ts';
+import { mapDiningTable, normalizeTableNumber, tableNumberFromRow } from './tableRepository.ts';
 
 test('table number is read from the configured code', () => {
   assert.equal(tableNumberFromRow('meja-08', 'Meja #08'), '08');
@@ -17,6 +17,15 @@ test('rows without a usable table number are rejected', () => {
   assert.equal(tableNumberFromRow('meja-vip', 'Meja VIP'), null);
   assert.equal(tableNumberFromRow('', ''), null);
   assert.equal(tableNumberFromRow('meja-0000', ''), null);
+});
+
+test('QR table links accept both padded and unpadded numbers', () => {
+  assert.equal(normalizeTableNumber('8'), '08');
+  assert.equal(normalizeTableNumber('08'), '08');
+  assert.equal(normalizeTableNumber(' 12 '), '12');
+  assert.equal(normalizeTableNumber('0'), '');
+  assert.equal(normalizeTableNumber('meja-8'), '');
+  assert.equal(normalizeTableNumber(null), '');
 });
 
 test('dining table mapping keeps the numeric value and a readable label', () => {

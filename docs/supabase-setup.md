@@ -36,7 +36,7 @@ The initial migration creates RLS-protected tables and a `create_dine_in_order` 
 
 ## Menu photos
 
-Admins upload photos from **Admin → Menu → Edit/Tambah Menu**. The browser uploads the file to the public `menu-images` bucket and stores the returned public URL in `menu_items.image_url`. Accepted formats: JPG, PNG, WEBP, max 5 MB. A manual URL can still be pasted instead. Items without a photo fall back to `public/assets/menu-placeholder.svg`.
+Admins upload photos from **Admin → Menu → Edit/Tambah Menu**. The browser uploads the file to the public `menu-images` bucket and stores the returned public URL in `menu_items.image_url`. Accepted formats: JPG, PNG, WEBP, max 5 MB. A manual URL can still be pasted instead. Items without a photo fall back to a branded tile built from the item category and monogram (`src/components/MenuThumb.tsx`). `supabase/seed.sql` deliberately ships without photo URLs, so the admin uploads real product photos after seeding.
 
 ## Table availability
 
@@ -54,6 +54,8 @@ insert into public.dining_tables (code, label) values ('meja-16', 'Meja #16');
 ```
 
 `orders.table_number` stores the two-digit number derived from `code` (`meja-08` → `08`), so keep the digits at the end of `code`.
+
+QR codes at each table can open `/menu?table=8` (or `?table=08`). The customer app normalizes the value, keeps it in session storage, and clears it if the table is not active in `dining_tables`. Without the query parameter the customer still picks a table at checkout.
 
 ## Provision the first admin
 

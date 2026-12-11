@@ -15,7 +15,7 @@ import type { MenuItem } from '../types.ts';
 const item: MenuItem = {
   id: 'susu-murni',
   name: 'Susu Murni',
-  category: 'minuman',
+  category: 'Special Susu',
   price: 9000,
   description: '',
   image: '',

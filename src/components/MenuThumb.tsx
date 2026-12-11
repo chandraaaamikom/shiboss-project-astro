@@ -1,11 +1,15 @@
 import React from 'react';
+import type { ShibossCategory } from '../data/menuCategories';
 
-type ThumbCategory = 'minuman' | 'snack' | 'makanan';
+type ThumbStyle = { icon: string; ink: string; surface: string; edge: string };
 
-const CATEGORY_STYLE: Record<ThumbCategory, { icon: string; ink: string; surface: string; edge: string }> = {
-  minuman: { icon: 'local_cafe', ink: '#003d9b', surface: '#eef2ff', edge: '#dbe3ff' },
-  snack: { icon: 'bakery_dining', ink: '#bb0016', surface: '#fff2ee', edge: '#ffdcd3' },
-  makanan: { icon: 'dinner_dining', ink: '#003d9b', surface: '#eef2ff', edge: '#dbe3ff' },
+const CATEGORY_STYLE: Record<ShibossCategory, ThumbStyle> = {
+  'Special Susu': { icon: 'local_drink', ink: '#003d9b', surface: '#eef2ff', edge: '#dbe3ff' },
+  Milkshake: { icon: 'blender', ink: '#5b2a86', surface: '#f6eeff', edge: '#e6d5ff' },
+  'Minuman Lainnya': { icon: 'local_cafe', ink: '#00695c', surface: '#e8f7f4', edge: '#c8ebe4' },
+  'Varian Telur': { icon: 'egg', ink: '#8a5300', surface: '#fff6e5', edge: '#ffe3b0' },
+  Snack: { icon: 'bakery_dining', ink: '#bb0016', surface: '#fff2ee', edge: '#ffdcd3' },
+  Food: { icon: 'dinner_dining', ink: '#003d9b', surface: '#eef2ff', edge: '#dbe3ff' },
 };
 
 /** "Susu Murni" -> "SM", "Es Teh" -> "ET", "Milkshake" -> "MI". */
@@ -18,7 +22,7 @@ function monogram(name: string): string {
 
 interface MenuThumbProps {
   name: string;
-  category: ThumbCategory;
+  category: ShibossCategory;
   image?: string;
   /** Sizing, radius, and aspect ratio classes, e.g. "aspect-[4/3] rounded-xl". */
   className?: string;
@@ -46,7 +50,7 @@ export const MenuThumb: React.FC<MenuThumbProps> = ({ name, category, image, cla
     );
   }
 
-  const style = CATEGORY_STYLE[category] ?? CATEGORY_STYLE.minuman;
+  const style = CATEGORY_STYLE[category] ?? CATEGORY_STYLE['Special Susu'];
 
   return (
     <div

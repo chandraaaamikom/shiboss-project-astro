@@ -1,12 +1,6 @@
-import type { ItemModifier, MenuOptionGroup } from '../types';
+import type { ItemModifier, MenuOptionGroup, ShibossCategory } from '../types';
 
-export type ShibossCategory =
-  | 'Special Susu'
-  | 'Milkshake'
-  | 'Minuman Lainnya'
-  | 'Varian Telur'
-  | 'Snack'
-  | 'Food';
+export type { ShibossCategory };
 
 export type OrderStatus =
   | 'menunggu'

@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react';
-import { MenuItem, CartItem, ItemModifier, ActiveOrder } from '../types';
+import { MenuItem, CartItem, ItemModifier, ActiveOrder, MenuCategory } from '../types';
 import { readSessionState, writeSessionState } from '../lib/sessionState';
 import { loadCustomerMenu } from '../lib/menuRepository';
-import { loadActiveDiningTables, type DiningTable } from '../lib/tableRepository';
+import { loadActiveDiningTables, normalizeTableNumber, type DiningTable } from '../lib/tableRepository';
 import { supabase } from '../lib/supabase';
 import { createDineInOrder, fetchCustomerOrder, uploadCustomerProof } from '../lib/orderRepository';
 import { modifierKey, modifierPriceDelta, modifierSummary } from '../lib/menuOptions';
@@ -49,6 +49,9 @@ interface OrderContextType {
   setCustomizeModalItem: (item: MenuItem | null) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  /** Category tab shared between the home shortcuts and the menu page. */
+  menuCategory: MenuCategory;
+  setMenuCategory: (category: MenuCategory) => void;
   menuItems: MenuItem[];
   menuLoadStatus: 'loading' | 'ready' | 'error' | 'unavailable';
 }
@@ -59,15 +62,18 @@ interface OrderProviderProps {
   children: React.ReactNode;
   initialView?: ViewType;
   initialSearchQuery?: string;
+  /** Table number from a QR link such as /menu?table=8. */
+  initialTableNumber?: string;
 }
 
 export const OrderProvider: React.FC<OrderProviderProps> = ({
   children,
   initialView = 'beranda',
   initialSearchQuery = '',
+  initialTableNumber = '',
 }) => {
   const [currentView, setCurrentView] = useState<ViewType>(initialView);
-  const [tableNumber, setTableNumber] = useState('');
+  const [tableNumber, setTableNumber] = useState(() => normalizeTableNumber(initialTableNumber));
   const [diningTables, setDiningTables] = useState<DiningTable[]>([]);
   const [tablesLoadStatus, setTablesLoadStatus] = useState<'loading' | 'ready' | 'error' | 'unavailable'>('loading');
   const [customerName, setCustomerName] = useState('');
@@ -78,6 +84,7 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
   const [customizeModalItem, setCustomizeModalItem] = useState<MenuItem | null>(null);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+  const [menuCategory, setMenuCategory] = useState<MenuCategory>('all');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [menuLoadStatus, setMenuLoadStatus] = useState<'loading' | 'ready' | 'error' | 'unavailable'>('loading');
   const [sessionRestored, setSessionRestored] = useState(false);
@@ -126,7 +133,7 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
   useEffect(() => {
     const snapshot = typeof window === 'undefined' ? null : readSessionState(window.sessionStorage)?.customer;
     if (snapshot) {
-      if (typeof snapshot.tableNumber === 'string') setTableNumber(snapshot.tableNumber);
+      if (!initialTableNumber && typeof snapshot.tableNumber === 'string') setTableNumber(snapshot.tableNumber);
       if (typeof snapshot.customerName === 'string') setCustomerName(snapshot.customerName);
       if (typeof snapshot.kitchenNotes === 'string') setKitchenNotes(snapshot.kitchenNotes);
       if (Array.isArray(snapshot.cartItems)) setCartItems(snapshot.cartItems as CartItem[]);
@@ -381,6 +388,8 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
         setCustomizeModalItem,
         searchQuery,
         setSearchQuery,
+        menuCategory,
+        setMenuCategory,
         menuItems,
         menuLoadStatus,
       }}
