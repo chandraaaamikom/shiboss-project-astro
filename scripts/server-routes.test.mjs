@@ -43,8 +43,8 @@ after(async () => {
 
 test('Express serves Astro customer and admin route documents', async () => {
   for (const [route, title] of [
-    ['/', 'Pemesanan - Kedai Susu Segar Shi Boss'],
-    ['/menu', 'Menu - Kedai Susu Segar Shi Boss'],
+    ['/', 'Susu Segar Shi Boss - Kedai Susu Segar dan Camilan di Condongcatur'],
+    ['/menu', 'Menu - Susu Segar Shi Boss Condongcatur'],
     ['/cart', 'Keranjang - Kedai Susu Segar Shi Boss'],
     ['/checkout', 'Checkout - Kedai Susu Segar Shi Boss'],
     ['/payment', 'Pembayaran - Kedai Susu Segar Shi Boss'],

@@ -3,6 +3,9 @@ import CustomerLayout from '../layouts/CustomerLayout.astro';
 import { CustomerRouteIsland } from '../islands/CustomerRouteIsland';
 ---
 
-<CustomerLayout title="Pemesanan - Kedai Susu Segar Shi Boss">
+<CustomerLayout
+  title="Susu Segar Shi Boss - Kedai Susu Segar dan Camilan di Condongcatur"
+  description="Susu segar, milkshake, roti, dan camilan di Jl. Selokan Mataram Cepit Baru No. 401, Condongcatur, Sleman. Buka setiap hari 17.00–01.30 WIB. Pesan langsung dari meja."
+>
   <CustomerRouteIsland client:only="react" view="beranda" />
 </CustomerLayout>

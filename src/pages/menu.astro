@@ -4,6 +4,9 @@ import { CustomerRouteIsland } from '../islands/CustomerRouteIsland';
 const searchQuery = Astro.url.searchParams.get('q') ?? '';
 ---
 
-<CustomerLayout title="Menu - Kedai Susu Segar Shi Boss">
+<CustomerLayout
+  title="Menu - Susu Segar Shi Boss Condongcatur"
+  description="Lihat menu lengkap Susu Segar Shi Boss: special susu, milkshake, varian telur, snack, dan food. Harga mulai Rp 5.000, buka 17.00–01.30 WIB."
+>
   <CustomerRouteIsland client:only="react" view="menu" searchQuery={searchQuery} />
 </CustomerLayout>

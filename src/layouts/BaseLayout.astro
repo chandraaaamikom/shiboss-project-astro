@@ -2,10 +2,54 @@
 interface Props {
   title: string;
   description: string;
+  /** Restaurant structured data is only useful on customer-facing pages. */
+  includeSchema?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, includeSchema = true } = Astro.props;
 import '../index.css';
+import { BUSINESS } from '../lib/business';
+
+const restaurantSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: BUSINESS.name,
+  description: 'Kedai susu segar, milkshake, dan camilan di Condongcatur, Sleman, Yogyakarta.',
+  servesCuisine: ['Minuman', 'Susu segar', 'Camilan'],
+  priceRange: BUSINESS.priceRange,
+  telephone: BUSINESS.phoneE164,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: BUSINESS.address.street,
+    addressLocality: 'Condongcatur, Depok',
+    addressRegion: 'Daerah Istimewa Yogyakarta',
+    postalCode: '55283',
+    addressCountry: 'ID',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: BUSINESS.coordinates.latitude,
+    longitude: BUSINESS.coordinates.longitude,
+  },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '17:00',
+      closes: '01:30',
+    },
+  ],
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: BUSINESS.rating,
+    reviewCount: BUSINESS.reviewCount,
+    bestRating: 5,
+    worstRating: 1,
+  },
+  sameAs: [BUSINESS.socials.instagram, BUSINESS.socials.tiktok, BUSINESS.socials.linktree],
+  hasMap: BUSINESS.mapsUrl,
+};
+const restaurantSchemaJson = JSON.stringify(restaurantSchema);
 ---
 
 <!doctype html>
@@ -15,14 +59,18 @@ import '../index.css';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#003d9b" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={BUSINESS.name} />
+    <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    {includeSchema && <script type="application/ld+json" set:html={restaurantSchemaJson} />}
   </head>
   <body class="bg-cream-canvas text-heading-charcoal antialiased">
     <slot />
