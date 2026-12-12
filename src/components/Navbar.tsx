@@ -27,18 +27,18 @@ export const Navbar: React.FC = () => {
         {/* Brand Lockup */}
         <button
           onClick={() => setCurrentView('beranda')}
-          className="flex items-center gap-3 shrink-0 text-left cursor-pointer hover:opacity-90 transition-opacity"
+          className="flex min-w-0 items-center gap-2.5 sm:gap-3 shrink text-left cursor-pointer hover:opacity-90 transition-opacity"
         >
           <img
             alt="Shi Boss Mascot Logo"
-            className="h-8 md:h-9 w-auto object-contain"
+            className="h-8 md:h-9 w-auto shrink-0 object-contain"
             src={MASCOT_LOGO_URL}
           />
-          <div className="flex flex-col">
-            <span className="font-bold text-[#003d9b] text-base md:text-lg leading-tight tracking-tight">
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate font-bold text-[#003d9b] text-[13px] leading-tight tracking-tight sm:text-base md:text-lg">
               Kedai Susu Segar Shi Boss
             </span>
-            <span className="text-xs text-[#bb0016] tracking-wide uppercase font-bold">
+            <span className="truncate text-[10px] md:text-xs text-[#bb0016] tracking-wide uppercase font-bold">
               Susu Segar, Rasa Juara!
             </span>
           </div>

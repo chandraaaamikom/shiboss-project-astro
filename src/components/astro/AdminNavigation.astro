@@ -24,30 +24,33 @@ const iconPaths: Record<string, string> = {
 {mobile ? (
   <nav
     aria-label="Navigasi admin mobile"
-    class="flex items-center gap-2 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2.5 lg:hidden"
+    class="flex items-center gap-2 overflow-hidden border-b border-slate-200 bg-white px-3 py-2.5 lg:hidden"
   >
-    {navItems.map((item) => {
-      const active = currentPath === item.href;
-      return (
-        <a
-          href={item.href}
-          aria-current={active ? 'page' : undefined}
-          class:list={[
-            'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
-            active
-              ? 'border-[#003d9b] bg-[#003d9b] text-white'
-              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
-          ]}
-        >
-          {item.short}
-        </a>
-      );
-    })}
+    <div class="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto no-scrollbar">
+      {navItems.map((item) => {
+        const active = currentPath === item.href;
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+              active
+                ? 'border-[#003d9b] bg-[#003d9b] text-white'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
+            ]}
+          >
+            {item.short}
+          </a>
+        );
+      })}
+    </div>
     <a
       href="/"
-      class="ml-auto shrink-0 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-[#003d9b]"
+      aria-label="Buka web pesanan pelanggan"
+      class="shrink-0 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#003d9b]"
     >
-      Web Pelanggan
+      Web
     </a>
   </nav>
 ) : (
