@@ -8,6 +8,7 @@ export const MENU_PHOTOS: Readonly<Record<string, string>> = {
   'americano-peach': '/assets/menu/americano-peach.webp',
   'americano': '/assets/menu/americano.webp',
   'creamy-jasuke': '/assets/menu/creamy-jasuke.webp',
+  'dimsum-ayam': '/assets/menu/dimsum-ayam.webp',
   'es-teler': '/assets/menu/es-teler.webp',
   'french-fries': '/assets/menu/french-fries.webp',
   'indomie-carbonara': '/assets/menu/indomie-carbonara.webp',

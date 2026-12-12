@@ -155,13 +155,60 @@ export const MENU_IMAGE_EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
 };
 
+const MENU_IMAGE_TARGET_SIZE = 800;
+const MENU_IMAGE_QUALITY = 0.8;
+
+/**
+ * Phone photos are routinely 3-8 MB, while a menu card only needs ~30 KB. Uploads
+ * are cropped to a centred 800x800 square and re-encoded as WebP in the browser so
+ * the bucket never fills up with files the menu cannot use. Anything that cannot be
+ * decoded (or would not get smaller) is uploaded untouched.
+ */
+export async function compressMenuImage(file: File): Promise<File> {
+  if (typeof document === 'undefined' || typeof createImageBitmap !== 'function') return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const side = Math.min(bitmap.width, bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = MENU_IMAGE_TARGET_SIZE;
+    canvas.height = MENU_IMAGE_TARGET_SIZE;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      bitmap.close?.();
+      return file;
+    }
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(
+      bitmap,
+      (bitmap.width - side) / 2,
+      (bitmap.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      MENU_IMAGE_TARGET_SIZE,
+      MENU_IMAGE_TARGET_SIZE,
+    );
+    bitmap.close?.();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', MENU_IMAGE_QUALITY));
+    if (!blob || blob.size === 0 || blob.size >= file.size) return file;
+    const base = file.name.replace(/\.[^.]+$/, '') || 'menu';
+    return new File([blob], `${base}.webp`, { type: 'image/webp', lastModified: Date.now() });
+  } catch {
+    return file;
+  }
+}
+
 export async function uploadMenuImage(client: SupabaseClient, file: File): Promise<string> {
-  const extension = MENU_IMAGE_EXTENSIONS[file.type];
-  if (!extension) throw new Error('Format foto harus JPG, PNG, atau WEBP.');
+  const originalExtension = MENU_IMAGE_EXTENSIONS[file.type];
+  if (!originalExtension) throw new Error('Format foto harus JPG, PNG, atau WEBP.');
   if (file.size > MENU_IMAGE_MAX_BYTES) throw new Error('Ukuran foto maksimal 5 MB.');
+  const upload = await compressMenuImage(file);
+  const extension = MENU_IMAGE_EXTENSIONS[upload.type] ?? originalExtension;
   const path = `${crypto.randomUUID()}.${extension}`;
-  const { error } = await client.storage.from(MENU_IMAGE_BUCKET).upload(path, file, {
-    contentType: file.type,
+  const { error } = await client.storage.from(MENU_IMAGE_BUCKET).upload(path, upload, {
+    contentType: upload.type,
     cacheControl: '31536000',
     upsert: false,
   });

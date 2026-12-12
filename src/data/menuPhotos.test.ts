@@ -33,10 +33,9 @@ test('bundled photos cover the catalog and only use real menu ids', () => {
   const unknown = photoIds.filter((id) => !seedIds.includes(id));
   assert.deepEqual(unknown, [], 'every photo must belong to a menu item');
 
-  // Dimsum Ayam had no photo in the shoot; the branded tile covers it.
   const missing = seedIds.filter((id) => !MENU_PHOTOS[id]);
-  assert.deepEqual(missing, ['dimsum-ayam']);
-  assert.ok(photoIds.length >= 85);
+  assert.deepEqual(missing, [], 'all 87 items should have a bundled photo');
+  assert.equal(photoIds.length, 87);
 });
 
 test('every bundled photo exists as a small WebP file', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { mapCustomerMenuItem, mapAdminMenuItem, uploadMenuImage, MENU_IMAGE_BUCKET } from './menuRepository.ts';
+import { mapCustomerMenuItem, mapAdminMenuItem, uploadMenuImage, compressMenuImage, MENU_IMAGE_BUCKET } from './menuRepository.ts';
 
 const row = {
   id: 'menu-1', code: 'SHB-M01', name: 'Susu Segar', category: 'Special Susu' as const, price: 10000,
@@ -94,4 +94,9 @@ test('admin photo upload rejects unsupported formats and oversized files', async
     uploadMenuImage(client, new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'besar.jpg', { type: 'image/jpeg' })),
     /maksimal 5 MB/,
   );
+});
+
+test('image compression is skipped outside the browser, so tests and SSR keep the original bytes', async () => {
+  const file = new File([new Uint8Array([1, 2, 3])], 'foto.jpg', { type: 'image/jpeg' });
+  assert.equal(await compressMenuImage(file), file);
 });

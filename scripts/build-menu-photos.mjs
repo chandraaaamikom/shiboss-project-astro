@@ -38,9 +38,14 @@ async function download(entry) {
 
 let total = 0;
 for (const entry of sources) {
+  const destination = join(outDir, `${entry.menuId}.webp`);
+  // Photos uploaded through the admin dashboard have no Drive source.
+  if (!entry.driveId) {
+    console.log(`skip ${entry.menuId}: admin upload, keeping existing bundled file`);
+    continue;
+  }
   let file = findCached(entry.driveId);
   if (!file) file = await download(entry);
-  const destination = join(outDir, `${entry.menuId}.webp`);
   await sharp(join(cache, file))
     .rotate()
     .resize(800, 800, { fit: 'cover', position: 'centre' })
