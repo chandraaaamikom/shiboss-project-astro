@@ -43,7 +43,10 @@ export const MenuThumb: React.FC<MenuThumbProps> = ({ name, category, image, cla
         <img
           src={src}
           alt={name}
+          width={800}
+          height={800}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
