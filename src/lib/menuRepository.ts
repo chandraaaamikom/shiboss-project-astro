@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ShibossCategory, AdminMenuItem } from '../types/admin';
 import type { MenuItem, MenuOptionGroup } from '../types';
+import { menuPhotoFor } from '../data/menuPhotos';
 
 export interface MenuOptionRow {
   id: string;
@@ -74,7 +75,7 @@ export function mapAdminMenuItem(row: MenuRow): AdminMenuItem {
     category: row.category,
     price: row.price,
     description: row.description,
-    image: row.image_url,
+    image: row.image_url?.trim() || menuPhotoFor(row.id) || '',
     isAvailable: row.is_available,
     isCustomerVisible: row.is_customer_visible,
     isPopular: row.is_popular,
@@ -92,7 +93,7 @@ export function mapCustomerMenuItem(row: MenuRow): MenuItem {
     category: row.category,
     price: row.price,
     description: row.description,
-    image: row.image_url,
+    image: row.image_url?.trim() || menuPhotoFor(row.id) || '',
     badge: row.badge ?? undefined,
     isPopular: row.is_popular,
     isBestseller: row.is_bestseller,

@@ -47,6 +47,12 @@ The logo, favicon set (`32/180/192/512`), square mark, and 1200×630 Open Graph 
 powershell -ExecutionPolicy Bypass -File scripts/generate-brand-assets.ps1
 ```
 
+Menu photos live in `public/assets/menu/` (800×800 WebP) and are mapped by `src/data/menuPhotos.ts`. Admin uploads from the dashboard override them per item. To rebuild the bundled set from the Drive shoot:
+
+```sh
+node scripts/build-menu-photos.mjs
+```
+
 Set `PUBLIC_SITE_URL` in production (for example `https://shiboss.id`) so `<link rel="canonical">` and the `og:image` URL are absolute. WhatsApp and other chat apps cannot reliably resolve relative preview images.
 
 ## Checks

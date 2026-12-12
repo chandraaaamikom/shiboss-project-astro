@@ -1,0 +1,432 @@
+[
+  {
+    "menuId": "americano",
+    "driveId": "1WhefEHdCFfKO4AV2WiSSrzHtb6ZOoq5L",
+    "sourceName": "Americano.jpeg"
+  },
+  {
+    "menuId": "americano-honey-berry",
+    "driveId": "1FufRhzjWVGDMO2ClQWUtj9nJQSW6uqTS",
+    "sourceName": "Americano Honey Berry.jpeg"
+  },
+  {
+    "menuId": "americano-peach",
+    "driveId": "1nr7vUxK8J4nJE5WR_JWHUa5IuiUvMO6X",
+    "sourceName": "Americano Peach.jpeg"
+  },
+  {
+    "menuId": "creamy-jasuke",
+    "driveId": "1jN4dl4jMOXMDRlEL4HZ-EWNx4vRw4JMZ",
+    "sourceName": "jasuke.jpeg"
+  },
+  {
+    "menuId": "es-teler",
+    "driveId": "1JStQuGjHyRoLAcAva9z1c31UQL_PLHM8",
+    "sourceName": "Es Teler.jpeg"
+  },
+  {
+    "menuId": "french-fries",
+    "driveId": "11GsrZepFEh_vhS6DMYreeOpJWuS--MR3",
+    "sourceName": "french fries.jpeg"
+  },
+  {
+    "menuId": "indomie-carbonara",
+    "driveId": "1jftpWQd_Zq_e-dBCESHsNDc5_hvzneBr",
+    "sourceName": "indomie carbonara.jpeg"
+  },
+  {
+    "menuId": "indomie-kuah-pedas",
+    "driveId": "1ASD_0gqHRiq4wjxVeIx45717kI4TwDcn",
+    "sourceName": "indomie kuah pedas.jpeg"
+  },
+  {
+    "menuId": "indomie-kuah-susu",
+    "driveId": "1m_b8yMd_o5lI0xprsavTVA2_1BoTQQX_",
+    "sourceName": "indomie rebus2.jpeg"
+  },
+  {
+    "menuId": "indomie-rebus-goreng",
+    "driveId": "1YhJTXfzW8pe2HX--GPjpNZudalhPl_cI",
+    "sourceName": "indomie goreng2.jpeg"
+  },
+  {
+    "menuId": "jeruk",
+    "driveId": "1taXxqz1wDTWfrq_gx5-d1E5BU0Z1k7Q3",
+    "sourceName": "Jeruk.jpeg"
+  },
+  {
+    "menuId": "le-minerale",
+    "driveId": "1knmMVs38RhB-a7ghMOSVFq-5bmiVFwRG",
+    "sourceName": "Le Minerale.jpeg"
+  },
+  {
+    "menuId": "mendoan",
+    "driveId": "1caOni7Ofrk-ANaHKYyj2DGvx0zz8KPJt",
+    "sourceName": "tempe mendoan.jpeg"
+  },
+  {
+    "menuId": "milk-bath-kukus",
+    "driveId": "1v1fNN8RcqCZ9A-n7TJaPWs6QLexaHmrw",
+    "sourceName": "milk bath kukus2.jpeg"
+  },
+  {
+    "menuId": "milkshake-coklat",
+    "driveId": "1SRW0s9iuFG1ETY_apOVs1H_VeIyiGPrQ",
+    "sourceName": "Milkshake Coklat.jpeg"
+  },
+  {
+    "menuId": "milkshake-durian",
+    "driveId": "1MBjbU_oV1k1DAOPspHgKWXFJ3b2W4tZq",
+    "sourceName": "Milkshake Durian.jpeg"
+  },
+  {
+    "menuId": "milkshake-greentea",
+    "driveId": "13P7m4auJr4ImcPbQiKO6FcYbg1yIU_36",
+    "sourceName": "Milkshake Greentea.jpeg"
+  },
+  {
+    "menuId": "milkshake-hazelnut",
+    "driveId": "1BIctfEtVCCLTEmoBS3L8EBDQyQe5FB8g",
+    "sourceName": "Milkshake Hazelnut.jpeg"
+  },
+  {
+    "menuId": "milkshake-kopi",
+    "driveId": "1-VFSwXJoZx3SmsYAa9Pe5jRmPN80_HcA",
+    "sourceName": "Milkshake Kopi.jpeg"
+  },
+  {
+    "menuId": "milkshake-mangga",
+    "driveId": "1LZwRAQxVhj_LLKw0hfl3Y5FjfWSe_G4a",
+    "sourceName": "Milkshake Mangga.jpeg"
+  },
+  {
+    "menuId": "milkshake-melon",
+    "driveId": "1bhsJC_2LJu9QFCvQVgucM2mJxvKxIwfg",
+    "sourceName": "Milkshake Melon.jpeg"
+  },
+  {
+    "menuId": "milkshake-mocca",
+    "driveId": "1YY1ePZPsV7g_exucURie_Vgyp7Qsqjpw",
+    "sourceName": "Milkshake Mocca.jpeg"
+  },
+  {
+    "menuId": "milkshake-murni",
+    "driveId": "1ljfmWfwuroUPW3XksFTWr717iZvYp9Ux",
+    "sourceName": "Milkshake Murni.jpeg"
+  },
+  {
+    "menuId": "milkshake-oreo",
+    "driveId": "1ItQ67hn0d3LKBEb2peBr38nyvPYh5UUx",
+    "sourceName": "Milkshake Oreo.jpeg"
+  },
+  {
+    "menuId": "milkshake-pandan",
+    "driveId": "1Gh9KfGEgHaIK1VO5M43nU9eQKHLKr8ST",
+    "sourceName": "Milkshake Pandan.jpeg"
+  },
+  {
+    "menuId": "milkshake-pisang",
+    "driveId": "1TtlVzltafO3bJjG65nMWk4CxeGhirV0r",
+    "sourceName": "Milkshake Pisang.jpeg"
+  },
+  {
+    "menuId": "milkshake-redvelvet",
+    "driveId": "1JcAsjViAHZ7MA91PBxiQW1Nv-7HNiDuI",
+    "sourceName": "Milkshake Redvelvet.jpeg"
+  },
+  {
+    "menuId": "milkshake-regal",
+    "driveId": "1rIG9G7Pk_FLNXmugemHna0yaj_VJI5xn",
+    "sourceName": "Milkshake Regal.jpeg"
+  },
+  {
+    "menuId": "milkshake-strawberry",
+    "driveId": "1ZYcmr5spueL3dgpVuvXc6lSMZ24RuhUx",
+    "sourceName": "Milkshake Strawberry.jpeg"
+  },
+  {
+    "menuId": "milkshake-taro",
+    "driveId": "1FqPdQKS7py5mSvDXjkpReQe5dTNgEqRl",
+    "sourceName": "Milkshake Taro.jpeg"
+  },
+  {
+    "menuId": "milkshake-vanilla",
+    "driveId": "1jgqxM4f4duY8H8TyEIsKwJm7_12cvRpZ",
+    "sourceName": "Milkshake Vanilla.jpeg"
+  },
+  {
+    "menuId": "mix-platter",
+    "driveId": "1zHfAQyEXoR08FPNPvG8-ulU05k2NNL-i",
+    "sourceName": "mix platterr.jpeg"
+  },
+  {
+    "menuId": "nasi-goreng-putih",
+    "driveId": "1XF0jssMUoYyBx1nZFdrxtn38v7_5m11C",
+    "sourceName": "nasi goreng putih.jpeg"
+  },
+  {
+    "menuId": "nasi-telur-nori",
+    "driveId": "1HqG2QylfQuDXQIcwPbdIWU9ZFy4CLtlF",
+    "sourceName": "01832aa1-8228-4ade-ad27-f5fb3d3849ec.jpg"
+  },
+  {
+    "menuId": "nasi-telur-usus",
+    "driveId": "15Ylbp1FP8akPZ1T1lcTzZR-zUyU76Eyl",
+    "sourceName": "nasi telur usus2.jpeg"
+  },
+  {
+    "menuId": "nasi-teri-bawang",
+    "driveId": "1EZScYWPc_odKeuNkiZoIX1jG4_9RjZG-",
+    "sourceName": "nasi teri.jpeg"
+  },
+  {
+    "menuId": "nugget",
+    "driveId": "12ZVnK1lhNaSnWCyrHBhrMpvX2vVeZbFk",
+    "sourceName": "nugget.jpeg"
+  },
+  {
+    "menuId": "otak-otak",
+    "driveId": "1tR2-5K_6uj97wxeYX3OXVhlibmIjy96b",
+    "sourceName": "otak otak.jpeg"
+  },
+  {
+    "menuId": "pentol-kriwil",
+    "driveId": "1YMRiH2_XJC6G56HiW73imxLwDZ56M3P6",
+    "sourceName": "pentol kriwil.jpeg"
+  },
+  {
+    "menuId": "pisang-bakar",
+    "driveId": "1Gt2XBsyvuBmD6-_YhrX_E6KwTxolqPC6",
+    "sourceName": "pisang bakar.jpeg"
+  },
+  {
+    "menuId": "pisang-goreng",
+    "driveId": "1ji-0aJIF_u3zhUz6x9dYYkRg4IGdV-LI",
+    "sourceName": "pisang goreng.jpeg"
+  },
+  {
+    "menuId": "risol-smoke-beef",
+    "driveId": "1maM-Bn-5dIEiHTdZhK9jLhaZXCSrN3O6",
+    "sourceName": "risol smoke beef.jpeg"
+  },
+  {
+    "menuId": "roti-blueberry",
+    "driveId": "10TKzjlHmWIo8TASITHziZpD3wSEHvAvX",
+    "sourceName": "roti blueberry.jpeg"
+  },
+  {
+    "menuId": "roti-coklat",
+    "driveId": "1dIbo8irOhJpgcWImGnQW6ZqQnOq6jT9V",
+    "sourceName": "roti coklat.jpeg"
+  },
+  {
+    "menuId": "roti-coklat-keju",
+    "driveId": "1TRL6pEjRXIqvLT1fdlxT67jZF_DBRlSa",
+    "sourceName": "roti coklat keju.jpg"
+  },
+  {
+    "menuId": "roti-coklat-madu",
+    "driveId": "1Urp-XF7ggXGwfMHd0pZ0cIGTDn3_x7fs",
+    "sourceName": "roti coklat madu.jpeg"
+  },
+  {
+    "menuId": "roti-keju",
+    "driveId": "1_dwhLN1BPAsGjna-uu-HdN912ERNS8jX",
+    "sourceName": "roti keju.jpeg"
+  },
+  {
+    "menuId": "roti-madu",
+    "driveId": "1wUgieKzuOf0JHyDu7PVPuRHTuaL9ZtuE",
+    "sourceName": "roti madu.jpeg"
+  },
+  {
+    "menuId": "roti-smoke-beef-telur",
+    "driveId": "1ctmrgel9Pe4dbI851YzBkXahsEI8zCRO",
+    "sourceName": "roti smoke beef telur.jpeg"
+  },
+  {
+    "menuId": "roti-srikaya",
+    "driveId": "1SnrWTD2HZhciftBlgDNluK-NDy4y_PdN",
+    "sourceName": "roti srikaya.jpeg"
+  },
+  {
+    "menuId": "roti-strawberry",
+    "driveId": "1xR-_QFQBgaU_-3O-gwp3-Z_6oJra866Q",
+    "sourceName": "roti strawberry.jpeg"
+  },
+  {
+    "menuId": "sempol",
+    "driveId": "1xk249W0Z6TIBbV0HK6jUHzAEoTAj4Fy0",
+    "sourceName": "sempol ayam.jpeg"
+  },
+  {
+    "menuId": "singkong-goreng",
+    "driveId": "1XnoSPgjGflw0jrPaJHrMxu2P38K7j3YI",
+    "sourceName": "singkong goreng.jpeg"
+  },
+  {
+    "menuId": "soda-gembira",
+    "driveId": "1iqUbG-oblPGUaY9c12FVOIgQpN7rEZoF",
+    "sourceName": "Es Soda Gembira.jpeg"
+  },
+  {
+    "menuId": "sosis-ayam",
+    "driveId": "1-rwG6FX0zNqwoAYIykaxpVPK99fdRJUt",
+    "sourceName": "sosis ayam.jpeg"
+  },
+  {
+    "menuId": "stm-coklat",
+    "driveId": "1GcGNmKieug0fBbJs5SLXQIe_LC3qvF6E",
+    "sourceName": "STM Coklat.jpeg"
+  },
+  {
+    "menuId": "stm-jahe",
+    "driveId": "1C06itgHPtmYVwa9X2TONjBre_hqF-zD3",
+    "sourceName": "STM Jahe.jpeg"
+  },
+  {
+    "menuId": "stm-kopi",
+    "driveId": "1wqxLbtUrNf5sdi6OElupdsAp6WGLCRot",
+    "sourceName": "STM Kopi.jpeg"
+  },
+  {
+    "menuId": "susu-coklat",
+    "driveId": "1inDQ7SpiTddsG-DV8Qpn7BaAMphoToS0",
+    "sourceName": "Susu Coklat.jpeg"
+  },
+  {
+    "menuId": "susu-durian",
+    "driveId": "1TuXRnBh3jwycYri4y-tgXmAk8wgDf9LL",
+    "sourceName": "Susu Durian.jpeg"
+  },
+  {
+    "menuId": "susu-greentea",
+    "driveId": "1D3FeM-l6iCRWHax7A7m1dKewIwdhHH-I",
+    "sourceName": "Susu Greentea.jpeg"
+  },
+  {
+    "menuId": "susu-hazelnut",
+    "driveId": "1YoZTzb3V61IbbajNIgDGbxK05Ll3OhO2",
+    "sourceName": "Susu Hazelnut.jpeg"
+  },
+  {
+    "menuId": "susu-jahe-gepuk",
+    "driveId": "1SNwuljPpmSq_9HdMOuaarlCvESCBSFd5",
+    "sourceName": "Susu Jahe Gepuk.jpeg"
+  },
+  {
+    "menuId": "susu-kopi",
+    "driveId": "1gfZPCvcnCA7XbT1o5QG1y79zlymMsupf",
+    "sourceName": "Susu Kopi.jpeg"
+  },
+  {
+    "menuId": "susu-madu",
+    "driveId": "1KmePSUg7Z3JyzvPk8KmNReNmPLcD-bm3",
+    "sourceName": "Susu Madu.jpeg"
+  },
+  {
+    "menuId": "susu-madu-jahe",
+    "driveId": "1cgh-tj2u9zVY9cwx_kAZQQO_kVbRhVUP",
+    "sourceName": "Susu Madu Jahe.jpeg"
+  },
+  {
+    "menuId": "susu-mangga",
+    "driveId": "1oVrL1EDH8ZDfTnhdqzuXRIlumZuJjsze",
+    "sourceName": "Susu Mangga.jpeg"
+  },
+  {
+    "menuId": "susu-melon",
+    "driveId": "1fP7DKfxTCiiVQvYCVJWVmsEFd8jjJ-Mo",
+    "sourceName": "Susu Melon.jpeg"
+  },
+  {
+    "menuId": "susu-mocca",
+    "driveId": "1A2ScGHIlVROPNPaOaJXfT_eWJ8ejzQaQ",
+    "sourceName": "Susu Mocca.jpeg"
+  },
+  {
+    "menuId": "susu-murni",
+    "driveId": "1jwAQaQD2lxetigYhBJ-bJVHbVwe6Cuyo",
+    "sourceName": "Susu Murni.jpeg"
+  },
+  {
+    "menuId": "susu-oreo",
+    "driveId": "1AvNF_e2tjU1T1MualLHWsuCzjcBbplHu",
+    "sourceName": "Susu Oreo.jpeg"
+  },
+  {
+    "menuId": "susu-pandan",
+    "driveId": "1RZHrZT8EvkpJtSyNvTOtZvVfMcfCcLe-",
+    "sourceName": "Susu Pandan.jpeg"
+  },
+  {
+    "menuId": "susu-pisang",
+    "driveId": "1Y4fbOqYXizcY2ql8FpjVZd413kH2T1aS",
+    "sourceName": "Susu Pisang.jpeg"
+  },
+  {
+    "menuId": "susu-redvelvet",
+    "driveId": "1PK-SVHi6u2eSk5dcWf8dHFtLw3EnmTpM",
+    "sourceName": "Susu Redvelvet.jpeg"
+  },
+  {
+    "menuId": "susu-strawberry",
+    "driveId": "1AhfwQx3hm6HytVSRof9l6CrUB82Ln4Dv",
+    "sourceName": "Susu Strawberry.jpeg"
+  },
+  {
+    "menuId": "susu-tape-hijau",
+    "driveId": "1GVXhd7uSO1k3S4cNLwwfAxexhkNC-KDe",
+    "sourceName": "Susu Tape Hijau.jpeg"
+  },
+  {
+    "menuId": "susu-taro",
+    "driveId": "1qTSk1IYSXjgH7QPr9Dd0oU5Yq28OKGYd",
+    "sourceName": "Susu Taro.jpeg"
+  },
+  {
+    "menuId": "susu-telur",
+    "driveId": "1XbVvoX84dT5QqyfbYy1czcxKh1Lxw7hv",
+    "sourceName": "Susu Telur.jpeg"
+  },
+  {
+    "menuId": "susu-telur-madu",
+    "driveId": "1rNMdrxT_yxHW_h-GlyYGIKe2WYH7kBbQ",
+    "sourceName": "Susu Telur Madu.jpeg"
+  },
+  {
+    "menuId": "susu-vanilla",
+    "driveId": "1zSFj1fd-CgqdwBYkWOjBIl8atfxzznn_",
+    "sourceName": "Susu Vanilla.jpeg"
+  },
+  {
+    "menuId": "teh",
+    "driveId": "1vNW-P-XTixDDUj646Zo1eoKYD1aPuitl",
+    "sourceName": "Teh.jpeg"
+  },
+  {
+    "menuId": "teh-jahe",
+    "driveId": "1nXTLC_c1qViCvBD0LQGgGt49WZtei_FS",
+    "sourceName": "Teh Jahe.jpeg"
+  },
+  {
+    "menuId": "teh-kampul",
+    "driveId": "1xhQLKTAKSQNI-Oe27GTq31aaLnrRU5uh",
+    "sourceName": "Teh Kampul.jpeg"
+  },
+  {
+    "menuId": "teh-tarik",
+    "driveId": "1-l5T_BcNz_BKBg4waelL0gfNgV8YFdVR",
+    "sourceName": "Teh Tarik.jpeg"
+  },
+  {
+    "menuId": "telur-gulung",
+    "driveId": "1mLA2EFyuLtCncS_jP01GrM9wtUISUOy5",
+    "sourceName": "telur gulung.jpeg"
+  },
+  {
+    "menuId": "tempura",
+    "driveId": "1OxFsyuTYvXP6cGWcDIOkpevk9jFWJS2T",
+    "sourceName": "tempura.jpeg"
+  }
+]

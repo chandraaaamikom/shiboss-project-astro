@@ -35,6 +35,7 @@
     "autoprefixer": "^10.4.21",
     "cookie": "^2.0.2",
     "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
