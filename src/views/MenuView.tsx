@@ -217,6 +217,9 @@ export const MenuView: React.FC = () => {
       window.clearTimeout(searchBlurTimerRef.current);
       searchBlurTimerRef.current = null;
     }
+    // Suggestions should always return real results, even if a category chip
+    // would otherwise filter them out (e.g. Snack + "milkshake").
+    if (activeCategory !== 'all') setMenuCategory('all');
     setSearchQuery(term);
     setIsSearchFocused(false);
     searchInputRef.current?.blur();

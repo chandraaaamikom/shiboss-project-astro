@@ -32,6 +32,15 @@ export const CustomizeModal: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [customizeModalItem, setCustomizeModalItem]);
 
+  useEffect(() => {
+    if (!customizeModalItem) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [customizeModalItem]);
+
   if (!customizeModalItem) return null;
 
   const item = customizeModalItem;

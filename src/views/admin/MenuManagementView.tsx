@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   Search,
   Plus,
@@ -65,13 +65,19 @@ export const MenuManagementView: React.FC = () => {
 
   // Pagination Math
   const totalItems = filteredItems.length;
-  const totalPages = itemsPerPage === 0 ? 1 : Math.ceil(totalItems / itemsPerPage);
+  const totalPages = Math.max(1, itemsPerPage === 0 ? 1 : Math.ceil(totalItems / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+
+  // Keep the stored page in range when filtering or deleting shrinks the list.
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
   const paginatedItems = useMemo(() => {
     if (itemsPerPage === 0) return filteredItems;
-    const startIndex = (currentPage - 1) * itemsPerPage;
+    const startIndex = (safePage - 1) * itemsPerPage;
     return filteredItems.slice(startIndex, startIndex + itemsPerPage);
-  }, [filteredItems, currentPage, itemsPerPage]);
+  }, [filteredItems, safePage, itemsPerPage]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages) {
@@ -279,7 +285,7 @@ export const MenuManagementView: React.FC = () => {
                   <tbody className="divide-y divide-slate-100">
                     {paginatedItems.map((item, index) => {
                       const itemNumber =
-                        itemsPerPage === 0 ? index + 1 : (currentPage - 1) * itemsPerPage + index + 1;
+                        itemsPerPage === 0 ? index + 1 : (safePage - 1) * itemsPerPage + index + 1;
 
                       return (
                         <tr
@@ -404,11 +410,11 @@ export const MenuManagementView: React.FC = () => {
               <div className="p-4 bg-[#faf8ff] border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
                 <div className="flex items-center gap-2">
                   <span>
-                    Menampilkan <strong>{itemsPerPage === 0 ? 1 : (currentPage - 1) * itemsPerPage + 1}</strong> -{' '}
+                    Menampilkan <strong>{itemsPerPage === 0 ? 1 : (safePage - 1) * itemsPerPage + 1}</strong> -{' '}
                     <strong>
                       {itemsPerPage === 0
                         ? totalItems
-                        : Math.min(currentPage * itemsPerPage, totalItems)}
+                        : Math.min(safePage * itemsPerPage, totalItems)}
                     </strong>{' '}
                     dari <strong>{totalItems}</strong> menu
                   </span>
@@ -436,8 +442,8 @@ export const MenuManagementView: React.FC = () => {
                 {totalPages > 1 && (
                   <div className="flex items-center gap-1">
                     <button
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage === 1}
+                      onClick={() => handlePageChange(safePage - 1)}
+                      disabled={safePage === 1}
                       className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition-colors"
                       aria-label="Halaman sebelumnya"
                     >
@@ -445,12 +451,12 @@ export const MenuManagementView: React.FC = () => {
                     </button>
 
                     <span className="px-3 py-1 font-mono font-medium">
-                      {currentPage} / {totalPages}
+                      {safePage} / {totalPages}
                     </span>
 
                     <button
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={currentPage === totalPages}
+                      onClick={() => handlePageChange(safePage + 1)}
+                      disabled={safePage === totalPages}
                       className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition-colors"
                       aria-label="Halaman selanjutnya"
                     >

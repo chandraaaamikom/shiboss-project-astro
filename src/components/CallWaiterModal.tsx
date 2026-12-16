@@ -1,11 +1,46 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useOrder } from '../context/OrderContext';
+
+const DEFAULT_REASON = 'Sedotan & Tisu Ekstra';
 
 export const CallWaiterModal: React.FC = () => {
   const { isWaiterModalOpen, setIsWaiterModalOpen, tableLabel, showToast } = useOrder();
-  const [selectedReason, setSelectedReason] = useState('Sedotan & Tisu Ekstra');
+  const [selectedReason, setSelectedReason] = useState(DEFAULT_REASON);
   const [notes, setNotes] = useState('');
   const [isCalling, setIsCalling] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  const closeModal = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setIsCalling(false);
+    setIsWaiterModalOpen(false);
+  }, [setIsWaiterModalOpen]);
+
+  useEffect(() => {
+    if (!isWaiterModalOpen) return;
+    setSelectedReason(DEFAULT_REASON);
+    setNotes('');
+    setIsCalling(false);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeModal();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isWaiterModalOpen, closeModal]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   if (!isWaiterModalOpen) return null;
 
@@ -18,8 +53,10 @@ export const CallWaiterModal: React.FC = () => {
   ];
 
   const handleSendCall = () => {
+    if (isCalling) return;
     setIsCalling(true);
-    setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
       setIsCalling(false);
       setIsWaiterModalOpen(false);
       showToast(`Panggilan terkirim! Pramusaji sedang menuju Meja ${tableLabel}`);
@@ -32,7 +69,7 @@ export const CallWaiterModal: React.FC = () => {
       aria-modal="true"
       aria-labelledby="waiter-title"
       className="animate-fade-in fixed inset-0 z-[75] flex items-end justify-center bg-[#071747]/55 backdrop-blur-[2px] sm:items-center sm:p-4"
-      onClick={() => setIsWaiterModalOpen(false)}
+      onClick={closeModal}
     >
       <div
         className="animate-sheet-up flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:rounded-[28px]"
@@ -62,7 +99,7 @@ export const CallWaiterModal: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => setIsWaiterModalOpen(false)}
+              onClick={closeModal}
               aria-label="Tutup panggilan pelayan"
               className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#f2f5ff] text-[#5b6578] transition-colors hover:bg-[#e6ecfb] hover:text-[#071747]"
             >
@@ -121,7 +158,7 @@ export const CallWaiterModal: React.FC = () => {
         <div className="flex shrink-0 items-center gap-2.5 border-t border-[#edf1fb] bg-white px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:pb-4">
           <button
             type="button"
-            onClick={() => setIsWaiterModalOpen(false)}
+            onClick={closeModal}
             className="h-12 flex-1 cursor-pointer rounded-2xl border border-[#d6e1f6] bg-white px-4 text-[13px] font-bold text-[#434654] transition-colors hover:bg-[#f7f9ff]"
           >
             Tutup

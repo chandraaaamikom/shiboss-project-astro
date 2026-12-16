@@ -221,6 +221,15 @@ export const DashboardView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
+                {recentOrders.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-10 px-4 text-center text-xs text-slate-500">
+                      {ordersLoadStatus === 'loading'
+                        ? 'Memuat pesanan terbaru...'
+                        : 'Belum ada pesanan masuk.'}
+                    </td>
+                  </tr>
+                )}
                 {recentOrders.map((order) => (
                   <tr
                     key={order.id}
@@ -334,26 +343,40 @@ export const DashboardView: React.FC = () => {
                 <Activity className="w-4 h-4 text-[#003d9b]" />
                 <span>Aktivitas Staf & Dapur</span>
               </h3>
-              <span className="text-xs text-slate-400 font-mono">Live</span>
+              {activityLogs.length > 0 && (
+                <span className="text-xs text-slate-400 font-mono">Live</span>
+              )}
             </div>
 
-            <div className="space-y-3.5 relative before:absolute before:inset-0 before:left-3.5 before:w-0.5 before:bg-slate-100">
-              {activityLogs.slice(0, 5).map((log) => (
-                <div key={log.id} className="relative flex items-start gap-3 pl-1">
-                  <div className="w-5 h-5 rounded-full bg-blue-50 border-2 border-white text-[#003d9b] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs z-10">
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#003d9b]" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between text-xs gap-2">
-                      <span className="font-bold text-slate-800 truncate">{log.title}</span>
-                      <span className="text-slate-400 font-mono shrink-0">{log.timestamp}</span>
-                    </div>
-                    <p className="text-xs text-slate-600 mt-0.5 leading-snug">{log.description}</p>
-                    <span className="text-xs text-slate-400 mt-0.5 block">{log.actor}</span>
-                  </div>
+            {activityLogs.length === 0 ? (
+              <div className="py-6 text-center">
+                <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
+                  <Activity className="w-5 h-5" />
                 </div>
-              ))}
-            </div>
+                <p className="text-xs font-semibold text-slate-600">Belum ada aktivitas tercatat</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Riwayat perubahan status pesanan dan verifikasi akan tampil di sini.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3.5 relative before:absolute before:inset-0 before:left-3.5 before:w-0.5 before:bg-slate-100">
+                {activityLogs.slice(0, 5).map((log) => (
+                  <div key={log.id} className="relative flex items-start gap-3 pl-1">
+                    <div className="w-5 h-5 rounded-full bg-blue-50 border-2 border-white text-[#003d9b] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs z-10">
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#003d9b]" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between text-xs gap-2">
+                        <span className="font-bold text-slate-800 truncate">{log.title}</span>
+                        <span className="text-slate-400 font-mono shrink-0">{log.timestamp}</span>
+                      </div>
+                      <p className="text-xs text-slate-600 mt-0.5 leading-snug">{log.description}</p>
+                      <span className="text-xs text-slate-400 mt-0.5 block">{log.actor}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -85,6 +85,7 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'cash'>('qris');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
   const [customizeModalItem, setCustomizeModalItem] = useState<MenuItem | null>(null);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
@@ -184,10 +185,18 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setToastMessage(null);
     }, 2500);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const addToCart = (item: MenuItem, quantity = 1, modifier?: ItemModifier, customNotes?: string) => {
     setCartItems((prev) => {
@@ -327,7 +336,15 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
       await refreshActiveOrder();
       return true;
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Bukti pembayaran gagal dikirim.');
+      const validationMessage = error instanceof Error ? error.message : '';
+      const friendlyMessage = [
+        'Kunci akses pesanan tidak tersedia.',
+        'Format gambar tidak didukung.',
+        'Ukuran gambar maksimal 5 MB.',
+      ].includes(validationMessage)
+        ? validationMessage
+        : 'Bukti pembayaran gagal dikirim. Silakan coba lagi.';
+      showToast(friendlyMessage);
       return false;
     }
   };

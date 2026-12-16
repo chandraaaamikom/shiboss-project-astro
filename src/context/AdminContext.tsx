@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, useMemo } from 'react';
 import {
   AdminScreen,
   AdminUser,
@@ -122,6 +122,13 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
 
   // Toast
   const [adminToast, setAdminToast] = useState<AdminToast | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
   useEffect(() => {
     let active = true;
     const applySession = async (session: Session | null) => {
@@ -216,13 +223,21 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
   }, [authStatus]);
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
-    setAdminToast({ id: Date.now().toString(), message, type });
-    setTimeout(() => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    setAdminToast({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, message, type });
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
       setAdminToast(null);
     }, 3800);
   };
 
-  const hideToast = () => setAdminToast(null);
+  const hideToast = () => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setAdminToast(null);
+  };
 
   // Auth functions
   const login = async (email: string, pass: string): Promise<boolean> => {
@@ -274,6 +289,15 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
     void supabase?.auth.signOut();
     setAuthStatus('unauthenticated');
     setCurrentScreen('login');
+    setOrders([]);
+    setQrisTransactions([]);
+    setMenuItems([]);
+    setOrdersLoadStatus('loading');
+    setMenuLoadStatus('loading');
+    setSelectedOrder(null);
+    setSelectedQris(null);
+    setIsAddEditModalOpen(false);
+    setEditingItem(null);
     showToast('Sesi admin telah ditutup.', 'info');
   };
 

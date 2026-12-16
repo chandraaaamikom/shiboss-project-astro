@@ -30,16 +30,82 @@ export const PaymentView: React.FC = () => {
     setIsUploaded(Boolean(activeOrder?.transferProofPath || activeOrder?.transferProofImage));
   }, [activeOrder?.transferProofPath, activeOrder?.transferProofImage]);
 
+  const copiedTimerRef = useRef<number | null>(null);
+
+  // Restore the server-side proof preview after a reload or when the active
+  // order arrives asynchronously — unless the customer is currently holding a
+  // new local file that has not been submitted yet.
+  useEffect(() => {
+    if (proofFileRef.current) return;
+    const serverImage = activeOrder?.transferProofImage || null;
+    if (!serverImage) return;
+    setProofPreview(serverImage);
+    setProofFileName('');
+    setProofFileSize('');
+  }, [activeOrder?.transferProofImage]);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreenPreview) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFullscreenPreview(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [fullscreenPreview]);
+
   const orderId = activeOrder?.orderId;
   const totalAmount = activeOrder?.total ?? 0;
   const isPaid = activeOrder?.paymentStatus === 'terverifikasi' || activeOrder?.paymentStatus === 'tunai_lunas';
   const isRejected = activeOrder?.paymentStatus === 'ditolak';
 
-  const handleCopyAmount = () => {
-    navigator.clipboard.writeText(totalAmount.toString());
+  const handleCopyAmount = async () => {
+    const text = String(totalAmount);
+    let copiedOk = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copiedOk = true;
+      }
+    } catch {
+      copiedOk = false;
+    }
+    if (!copiedOk) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copiedOk = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copiedOk = false;
+      }
+    }
+    if (!copiedOk) {
+      showToast(`Gagal menyalin otomatis. Silakan salin manual: ${text}`);
+      return;
+    }
     setCopied(true);
     showToast(`Nominal ${totalAmount} berhasil disalin!`);
-    setTimeout(() => setCopied(false), 2000);
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copiedTimerRef.current = null;
+    }, 2000);
   };
 
   const handleCheckStatus = async () => {
@@ -76,6 +142,8 @@ export const PaymentView: React.FC = () => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Reset the input so picking the same file again still fires onChange.
+    e.target.value = '';
     if (file) handleProcessFile(file);
   };
 
@@ -97,12 +165,28 @@ export const PaymentView: React.FC = () => {
   };
 
   const handleRemoveProof = () => {
-    setProofPreview(null);
+    proofFileRef.current = null;
     setProofFileName('');
     setProofFileSize('');
-    setIsUploaded(false);
-    proofFileRef.current = null;
     if (fileInputRef.current) fileInputRef.current.value = '';
+    const serverImage = activeOrder?.transferProofImage || null;
+    if (serverImage) {
+      // Discard the local replacement and fall back to the proof already
+      // stored on the server.
+      setProofPreview(serverImage);
+      setIsUploaded(true);
+      return;
+    }
+    if (activeOrder?.transferProofPath) {
+      // The proof exists on the server but the private bucket does not allow
+      // customers to read it back after reload. Keep the uploaded state and
+      // show the generic "proof submitted" card.
+      setProofPreview(null);
+      setIsUploaded(true);
+      return;
+    }
+    setProofPreview(null);
+    setIsUploaded(false);
   };
 
   const handleSubmitProof = async () => {
@@ -114,7 +198,10 @@ export const PaymentView: React.FC = () => {
     setIsUploading(true);
     const uploaded = await uploadTransferProof(proofFileRef.current);
     setIsUploading(false);
-    if (uploaded) setIsUploaded(true);
+    if (uploaded) {
+      proofFileRef.current = null;
+      setIsUploaded(true);
+    }
   };
 
   if (!activeOrder || !orderId) {
@@ -270,7 +357,7 @@ export const PaymentView: React.FC = () => {
                         Kirim screenshot transaksi berhasil agar kasir dapat memverifikasi pesananmu.
                       </p>
                     </div>
-                    {isUploaded && (
+                    {isUploaded && !isRejected && (
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10.5px] font-bold text-emerald-700">
                         <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                           check_circle
@@ -288,7 +375,60 @@ export const PaymentView: React.FC = () => {
 
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
 
-                  {!proofPreview ? (
+                  {!proofPreview && isUploaded ? (
+                    <div
+                      className={`flex flex-col gap-3 rounded-2xl border p-4 ${
+                        isRejected ? 'border-rose-200 bg-rose-50/70' : 'border-emerald-200 bg-emerald-50/60'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <span
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                            isRejected ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          <span className="material-symbols-outlined text-[26px]">
+                            {isRejected ? 'error' : 'receipt_long'}
+                          </span>
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13px] font-bold text-[#071747]">
+                            {isRejected ? 'Bukti sebelumnya ditolak' : 'Bukti transfer terkirim'}
+                          </p>
+                          <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#5b6578]">
+                            {isRejected
+                              ? 'Silakan ganti foto dengan bukti transfer yang benar agar kasir dapat memverifikasi ulang.'
+                              : 'Foto bukti transfer sudah tersimpan dan sedang menunggu verifikasi kasir. Kamu bisa memantau status pesanan atau mengganti foto bila diperlukan.'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {!isRejected && (
+                          <a
+                            href="/order"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
+                          >
+                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                              check_circle
+                            </span>
+                            <span>Lihat Status Pesanan</span>
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className={`inline-flex h-9 cursor-pointer items-center rounded-full px-3.5 text-[11.5px] font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
+                            isRejected
+                              ? 'bg-rose-600 text-white hover:bg-rose-700'
+                              : 'bg-white text-[#003d9b] hover:bg-[#eef3ff]'
+                          }`}
+                        >
+                          {isRejected ? 'Unggah Bukti Baru' : 'Ganti Foto'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : !proofPreview ? (
                     <button
                       type="button"
                       onDragOver={handleDragOver}
@@ -373,17 +513,23 @@ export const PaymentView: React.FC = () => {
                             >
                               Ganti Foto
                             </button>
-                            <button
-                              type="button"
-                              onClick={handleRemoveProof}
-                              className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                              title="Hapus foto ini"
-                              aria-label="Hapus foto bukti transfer"
-                            >
-                              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                                delete
-                              </span>
-                            </button>
+                            {!isUploaded && (
+                              <button
+                                type="button"
+                                onClick={handleRemoveProof}
+                                className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                                title={
+                                  activeOrder.transferProofImage || activeOrder.transferProofPath
+                                    ? 'Batalkan foto pengganti'
+                                    : 'Hapus foto ini'
+                                }
+                                aria-label="Hapus foto bukti transfer"
+                              >
+                                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                  delete
+                                </span>
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>

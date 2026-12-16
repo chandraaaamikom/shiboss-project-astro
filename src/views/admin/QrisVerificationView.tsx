@@ -41,6 +41,19 @@ export const QrisVerificationView: React.FC = () => {
   const [transactionToReject, setTransactionToReject] = useState<QrisTransaction | null>(null);
   const [selectedReason, setSelectedReason] = useState<string>(REJECTION_REASONS[0]);
   const [customReason, setCustomReason] = useState<string>('');
+  const [rejectError, setRejectError] = useState<string | null>(null);
+
+  const openRejectDialog = (transaction: QrisTransaction) => {
+    setSelectedReason(REJECTION_REASONS[0]);
+    setCustomReason('');
+    setRejectError(null);
+    setTransactionToReject(transaction);
+  };
+
+  const closeRejectDialog = () => {
+    setTransactionToReject(null);
+    setRejectError(null);
+  };
 
   // Transfer Proof Modal Zoom State
   const [previewProofModal, setPreviewProofModal] = useState<string | null>(null);
@@ -56,21 +69,27 @@ export const QrisVerificationView: React.FC = () => {
 
   const activeList = activeTab === 'pending' ? pendingTransactions : historyTransactions;
 
-  // Selected Transaction for right panel
+  // Selected Transaction for right panel — always resolve within the active
+  // tab's list so a verified/rejected transaction never stays pinned while the
+  // pending tab is open.
   const activeTransaction = useMemo(() => {
     if (selectedTransactionId) {
-      return qrisTransactions.find((t) => t.id === selectedTransactionId);
+      const selected = activeList.find((t) => t.id === selectedTransactionId);
+      if (selected) return selected;
     }
     return activeList[0] || null;
-  }, [selectedTransactionId, qrisTransactions, activeList]);
+  }, [selectedTransactionId, activeList]);
 
   const handleConfirmReject = () => {
     if (!transactionToReject) return;
     const finalReason = selectedReason === 'Lainnya' ? customReason.trim() : selectedReason;
-    if (!finalReason) return;
-
+    if (!finalReason) {
+      setRejectError('Tuliskan keterangan alasan penolakan terlebih dahulu.');
+      return;
+    }
+    setRejectError(null);
     rejectQrisPayment(transactionToReject.id, finalReason);
-    setTransactionToReject(null);
+    closeRejectDialog();
   };
 
   return (
@@ -373,7 +392,7 @@ export const QrisVerificationView: React.FC = () => {
                     </button>
 
                     <button
-                      onClick={() => setTransactionToReject(activeTransaction)}
+                      onClick={() => openRejectDialog(activeTransaction)}
                       className="w-full sm:w-auto py-2.5 px-4 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-bold text-[13px] rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <XCircle className="w-4 h-4" />
@@ -398,7 +417,7 @@ export const QrisVerificationView: React.FC = () => {
       {/* Reject Payment Dialog with Required Reason Field */}
       <AdminModal
         isOpen={!!transactionToReject}
-        onClose={() => setTransactionToReject(null)}
+        onClose={closeRejectDialog}
         title="Tolak Pembayaran QRIS"
         description={`Pesanan ${transactionToReject?.orderId} (${transactionToReject?.tableNumber})`}
         maxWidth="md"
@@ -426,7 +445,10 @@ export const QrisVerificationView: React.FC = () => {
                     type="radio"
                     name="rejection-reason"
                     checked={selectedReason === reason}
-                    onChange={() => setSelectedReason(reason)}
+                    onChange={() => {
+                      setSelectedReason(reason);
+                      setRejectError(null);
+                    }}
                     className="mt-0.5 text-[#003d9b]"
                   />
                   <span>{reason}</span>
@@ -444,7 +466,10 @@ export const QrisVerificationView: React.FC = () => {
                   type="radio"
                   name="rejection-reason"
                   checked={selectedReason === 'Lainnya'}
-                  onChange={() => setSelectedReason('Lainnya')}
+                  onChange={() => {
+                    setSelectedReason('Lainnya');
+                    setRejectError(null);
+                  }}
                   className="mt-0.5 text-[#003d9b]"
                 />
                 <span>Alasan Lainnya (Ketik sendiri)</span>
@@ -461,16 +486,30 @@ export const QrisVerificationView: React.FC = () => {
                 id="custom-reason"
                 rows={2}
                 value={customReason}
-                onChange={(e) => setCustomReason(e.target.value)}
+                onChange={(e) => {
+                  setCustomReason(e.target.value);
+                  if (e.target.value.trim()) setRejectError(null);
+                }}
                 placeholder="Tuliskan alasan penolakan secara spesifik..."
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-rose-500"
+                aria-invalid={!!rejectError}
+                aria-describedby={rejectError ? 'custom-reason-error' : undefined}
+                className={`w-full px-3 py-2 text-xs border rounded-xl focus:outline-none ${
+                  rejectError
+                    ? 'border-rose-400 focus:border-rose-500'
+                    : 'border-slate-300 focus:border-rose-500'
+                }`}
               />
+              {rejectError && (
+                <p id="custom-reason-error" role="alert" className="mt-1.5 text-xs text-rose-600 font-medium">
+                  {rejectError}
+                </p>
+              )}
             </div>
           )}
 
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
             <button
-              onClick={() => setTransactionToReject(null)}
+              onClick={closeRejectDialog}
               className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               Batal
