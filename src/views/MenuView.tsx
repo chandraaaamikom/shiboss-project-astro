@@ -5,6 +5,7 @@ import { MenuThumb } from '../components/MenuThumb';
 import { MenuCategory, MenuItem } from '../types';
 import { MENU_SECTIONS, MENU_SECTION_BY_CATEGORY } from '../data/menuCategories';
 import { filterMenuBySearch } from '../lib/menuSearch';
+import { ShibossCategory } from '../data/menuCategories';
 
 type SortKey = 'populer' | 'termurah' | 'termahal';
 
@@ -13,6 +14,8 @@ const SORT_OPTIONS: Array<{ key: SortKey; label: string; hint: string }> = [
   { key: 'termurah', label: 'Termurah', hint: 'Harga terendah dulu' },
   { key: 'termahal', label: 'Termahal', hint: 'Harga tertinggi dulu' },
 ];
+
+const SEARCH_SUGGESTIONS = ['susu', 'coklat', 'milkshake', 'dimsum', 'roti', 'telur'];
 
 const TONE_CLASSES = {
   blue: 'bg-[#e8efff] text-[#003d9b]',
@@ -39,8 +42,16 @@ export const MenuView: React.FC = () => {
   const activeCategory: MenuCategory = menuCategory;
   const [sortBy, setSortBy] = useState<SortKey>('populer');
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [spyCategory, setSpyCategory] = useState<ShibossCategory | null>(null);
   const sortMenuRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchBlurTimerRef = useRef<number | null>(null);
+  const tablistRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const activeSort = SORT_OPTIONS.find((option) => option.key === sortBy) ?? SORT_OPTIONS[0];
+  const trimmedQuery = searchQuery.trim();
 
   useEffect(() => {
     if (!isSortMenuOpen) return;
@@ -61,6 +72,72 @@ export const MenuView: React.FC = () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isSortMenuOpen]);
+
+  // Keep the selected category chip centered in its horizontal strip.
+  useEffect(() => {
+    const tablist = tablistRef.current;
+    if (!tablist || menuLoadStatus !== 'ready') return;
+    const frame = window.requestAnimationFrame(() => {
+      const tab = tablist.querySelector<HTMLElement>(
+        `[data-category-tab="${activeCategory.replace(/"/g, '\\"')}"]`,
+      );
+      if (!tab) return;
+      const tabRect = tab.getBoundingClientRect();
+      const listRect = tablist.getBoundingClientRect();
+      const target =
+        tablist.scrollLeft + (tabRect.left - listRect.left) - (listRect.width - tabRect.width) / 2;
+      tablist.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeCategory, menuLoadStatus]);
+
+  // Back-to-top visibility + scrollspy for the category chips in "Semua" mode.
+  useEffect(() => {
+    let frame: number | null = null;
+
+    const updateOnScroll = () => {
+      frame = null;
+      setShowBackToTop(window.scrollY > 560);
+
+      if (activeCategory !== 'all' || trimmedQuery || menuLoadStatus !== 'ready') {
+        setSpyCategory(null);
+        return;
+      }
+
+      const toolbarBottom =
+        toolbarRef.current?.getBoundingClientRect().bottom ??
+        (window.innerWidth >= 1024 ? 72 : 56) + 113;
+      const threshold = toolbarBottom + 32;
+      let current: ShibossCategory | null = null;
+      for (const section of MENU_SECTIONS) {
+        const element = document.getElementById(`section-${section.category}`);
+        if (element && element.getBoundingClientRect().top <= threshold) {
+          current = section.category;
+        }
+      }
+      setSpyCategory(current ?? MENU_SECTIONS[0]?.category ?? null);
+    };
+
+    const requestUpdate = () => {
+      if (frame === null) frame = window.requestAnimationFrame(updateOnScroll);
+    };
+
+    requestUpdate();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    return () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', requestUpdate);
+      window.removeEventListener('resize', requestUpdate);
+    };
+  }, [activeCategory, trimmedQuery, menuLoadStatus, sortBy]);
+
+  useEffect(
+    () => () => {
+      if (searchBlurTimerRef.current !== null) window.clearTimeout(searchBlurTimerRef.current);
+    },
+    [],
+  );
 
   // Always work on a copy: filterMenuBySearch returns the same array when the
   // query is empty and sorting must never mutate the catalog order.
@@ -118,6 +195,35 @@ export const MenuView: React.FC = () => {
   const handleResetFilters = () => {
     setSearchQuery('');
     setMenuCategory('all');
+  };
+
+  const handleSearchFocus = () => {
+    if (searchBlurTimerRef.current !== null) {
+      window.clearTimeout(searchBlurTimerRef.current);
+      searchBlurTimerRef.current = null;
+    }
+    setIsSearchFocused(true);
+  };
+
+  const handleSearchBlur = () => {
+    searchBlurTimerRef.current = window.setTimeout(() => {
+      setIsSearchFocused(false);
+      searchBlurTimerRef.current = null;
+    }, 120);
+  };
+
+  const handlePickSuggestion = (term: string) => {
+    if (searchBlurTimerRef.current !== null) {
+      window.clearTimeout(searchBlurTimerRef.current);
+      searchBlurTimerRef.current = null;
+    }
+    setSearchQuery(term);
+    setIsSearchFocused(false);
+    searchInputRef.current?.blur();
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleRowTap = (item: MenuItem) => {
@@ -234,8 +340,9 @@ export const MenuView: React.FC = () => {
   };
 
   const activeSection = activeCategory === 'all' ? null : MENU_SECTION_BY_CATEGORY[activeCategory];
-  const trimmedQuery = searchQuery.trim();
   const isFlatResult = activeCategory !== 'all' || trimmedQuery.length > 0;
+  const showSearchSuggestions =
+    isSearchFocused && trimmedQuery.length === 0 && menuLoadStatus === 'ready';
 
   return (
     <div className="flex w-full flex-col">
@@ -265,21 +372,27 @@ export const MenuView: React.FC = () => {
       </section>
 
       {/* Sticky toolbar: search + sort pill, then category chips */}
-      <div className="sticky top-14 z-30 border-b border-[#e9eefb] bg-[#fcfbff]/95 px-4 pb-2.5 pt-2 backdrop-blur-md lg:top-[72px] lg:px-6 lg:pb-3">
+      <div
+        ref={toolbarRef}
+        className="sticky top-14 z-30 border-b border-[#e9eefb] bg-[#fcfbff]/95 px-4 pb-2.5 pt-2 backdrop-blur-md lg:top-[72px] lg:px-6 lg:pb-3"
+      >
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2.5">
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <div className="flex w-full items-center gap-2 sm:gap-3">
             <div
               role="search"
-              className="flex h-12 w-full items-center gap-1 rounded-full border border-[#dfe7fb] bg-white pl-4 pr-1.5 shadow-[0_4px_16px_rgba(7,23,71,0.05)] transition-colors focus-within:border-[#003d9b] lg:max-w-xl"
+              className="flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full border border-[#dfe7fb] bg-white pl-4 pr-1.5 shadow-[0_4px_16px_rgba(7,23,71,0.05)] transition-colors focus-within:border-[#003d9b] lg:max-w-xl"
             >
               <span className="material-symbols-outlined shrink-0 text-[20px] text-[#6b7488]" aria-hidden="true">
                 search
               </span>
               <input
+                ref={searchInputRef}
                 type="text"
                 inputMode="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={handleSearchFocus}
+                onBlur={handleSearchBlur}
                 placeholder="Cari susu coklat, jasuke, indomie..."
                 aria-label="Cari menu"
                 className="h-full w-full min-w-0 flex-1 border-none bg-transparent px-2 text-[13px] text-[#071747] outline-none placeholder:text-[#8a93a6]"
@@ -366,9 +479,47 @@ export const MenuView: React.FC = () => {
                 )}
               </div>
             </div>
+
+            {showBackToTop && (
+              <button
+                type="button"
+                onClick={scrollToTop}
+                aria-label="Kembali ke atas"
+                title="Kembali ke atas"
+                className="animate-fade-in flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#dfe7fb] bg-white text-[#003d9b] shadow-[0_4px_16px_rgba(7,23,71,0.05)] transition-colors hover:border-[#003d9b] hover:bg-[#f1f5ff] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+              >
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                  arrow_upward
+                </span>
+              </button>
+            )}
           </div>
 
+          {showSearchSuggestions && (
+            <div
+              className="animate-fade-in no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+              aria-label="Saran pencarian"
+            >
+              <span className="material-symbols-outlined shrink-0 text-[15px] text-[#7b8499]" aria-hidden="true">
+                bolt
+              </span>
+              <span className="shrink-0 pr-0.5 text-[11px] font-semibold text-[#7b8499]">Coba cari:</span>
+              {SEARCH_SUGGESTIONS.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handlePickSuggestion(term)}
+                  className="h-8 shrink-0 cursor-pointer rounded-full border border-[#dfe7fb] bg-white px-3 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:border-[#003d9b] hover:bg-[#f1f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                >
+                  {term}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div
+            ref={tablistRef}
             role="tablist"
             aria-label="Kategori menu"
             className="no-scrollbar flex items-center gap-2 overflow-x-auto"
@@ -376,6 +527,7 @@ export const MenuView: React.FC = () => {
             <button
               type="button"
               role="tab"
+              data-category-tab="all"
               aria-selected={activeCategory === 'all'}
               onClick={() => handleSelectCategory('all')}
               className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
@@ -389,18 +541,22 @@ export const MenuView: React.FC = () => {
 
             {MENU_SECTIONS.map((section) => {
               const isActive = activeCategory === section.category;
+              const isSpyActive = !isActive && spyCategory === section.category;
               const count = menuItems.filter((item) => item.category === section.category).length;
               return (
                 <button
                   key={section.category}
                   type="button"
                   role="tab"
+                  data-category-tab={section.category}
                   aria-selected={isActive}
                   onClick={() => handleSelectCategory(section.category)}
                   className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
                     isActive
                       ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
-                      : 'border-[#dfe6f6] bg-white text-[#1f2a44] hover:border-[#b9cdf7] hover:text-[#003d9b]'
+                      : isSpyActive
+                        ? 'border-[#003d9b] bg-[#eaf2ff] text-[#003d9b]'
+                        : 'border-[#dfe6f6] bg-white text-[#1f2a44] hover:border-[#b9cdf7] hover:text-[#003d9b]'
                   }`}
                 >
                   {section.category} ({count})
@@ -520,6 +676,19 @@ export const MenuView: React.FC = () => {
                 <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#6b7488]">
                   Coba kata kunci lain atau pilih kategori Semua untuk melihat pilihan menu lengkap Shi Boss.
                 </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-[#7b8499]">Coba cari:</span>
+                  {SEARCH_SUGGESTIONS.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => handlePickSuggestion(term)}
+                      className="h-8 cursor-pointer rounded-full border border-[#dfe7fb] bg-white px-3 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:border-[#003d9b] hover:bg-[#f1f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
                 <button
                   type="button"
                   onClick={handleResetFilters}
