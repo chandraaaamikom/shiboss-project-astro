@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useOrder } from '../context/OrderContext';
 import { formatRupiah } from '../lib/format';
 import { MenuThumb } from '../components/MenuThumb';
@@ -8,10 +8,10 @@ import { filterMenuBySearch } from '../lib/menuSearch';
 
 type SortKey = 'populer' | 'termurah' | 'termahal';
 
-const SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
-  { key: 'populer', label: 'Terpopuler' },
-  { key: 'termurah', label: 'Termurah' },
-  { key: 'termahal', label: 'Termahal' },
+const SORT_OPTIONS: Array<{ key: SortKey; label: string; hint: string }> = [
+  { key: 'populer', label: 'Populer', hint: 'Rekomendasi & favorit' },
+  { key: 'termurah', label: 'Termurah', hint: 'Harga terendah dulu' },
+  { key: 'termahal', label: 'Termahal', hint: 'Harga tertinggi dulu' },
 ];
 
 const TONE_CLASSES = {
@@ -38,6 +38,29 @@ export const MenuView: React.FC = () => {
 
   const activeCategory: MenuCategory = menuCategory;
   const [sortBy, setSortBy] = useState<SortKey>('populer');
+  const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
+  const sortMenuRef = useRef<HTMLDivElement>(null);
+  const activeSort = SORT_OPTIONS.find((option) => option.key === sortBy) ?? SORT_OPTIONS[0];
+
+  useEffect(() => {
+    if (!isSortMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(event.target as Node)) {
+        setIsSortMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsSortMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSortMenuOpen]);
 
   // Always work on a copy: filterMenuBySearch returns the same array when the
   // query is empty and sorting must never mutate the catalog order.
@@ -216,117 +239,152 @@ export const MenuView: React.FC = () => {
 
   return (
     <div className="flex w-full flex-col">
-      {/* Header: title, search, sort pills */}
-      <section className="w-full border-b border-[#edf1fb] bg-gradient-to-b from-[#f4f8ff] via-[#fafbff] to-[#fcfbff] px-4 pb-4 pt-4 lg:px-6 lg:pb-5 lg:pt-8">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3.5">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
-                Katalog Resmi Shi Boss
-              </span>
-              <h1 className="mt-0.5 font-display text-[26px] font-extrabold leading-tight tracking-tight text-[#071747] lg:text-4xl">
-                Menu Lengkap
-              </h1>
-              <p className="mt-1 text-xs font-medium text-[#6b7488] lg:text-sm">
-                {menuLoadStatus === 'ready'
-                  ? `${menuItems.length} item tersedia · pilih favoritmu, bayar QRIS`
-                  : 'Memuat katalog menu Shi Boss...'}
-              </p>
-            </div>
-            <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-[#dce6fb] bg-white px-3 py-1.5 text-[11px] font-bold text-[#003d9b] shadow-sm sm:inline-flex">
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                qr_code_2
-              </span>
-              QRIS / E-Wallet
+      {/* Page intro (scrolls away) */}
+      <section className="w-full bg-gradient-to-b from-[#f4f8ff] via-[#fafbff] to-[#fcfbff] px-4 pb-3 pt-4 lg:px-6 lg:pb-4 lg:pt-8">
+        <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-3">
+          <div className="min-w-0">
+            <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
+              Katalog Resmi Shi Boss
             </span>
+            <h1 className="mt-0.5 font-display text-[26px] font-extrabold leading-tight tracking-tight text-[#071747] lg:text-4xl">
+              Menu Lengkap
+            </h1>
+            <p className="mt-1 text-xs font-medium text-[#6b7488] lg:text-sm">
+              {menuLoadStatus === 'ready'
+                ? `${menuItems.length} item tersedia · pilih favoritmu, bayar QRIS`
+                : 'Memuat katalog menu Shi Boss...'}
+            </p>
           </div>
-
-          <div
-            role="search"
-            className="flex w-full items-center gap-2 rounded-2xl border border-[#dfe7fb] bg-white px-3.5 py-1 shadow-[0_4px_16px_rgba(7,23,71,0.04)] transition-colors focus-within:border-[#003d9b] lg:max-w-xl"
-          >
-            <span className="material-symbols-outlined text-[20px] text-[#8a93a6]" aria-hidden="true">
-              search
+          <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-[#dce6fb] bg-white px-3 py-1.5 text-[11px] font-bold text-[#003d9b] shadow-sm sm:inline-flex">
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              qr_code_2
             </span>
-            <input
-              type="text"
-              inputMode="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari menu favoritmu (susu, cokelat, roti, ayam)..."
-              aria-label="Cari menu"
-              className="h-10 w-full min-w-0 border-none bg-transparent text-[13px] text-[#071747] outline-none placeholder:text-[#8a93a6]"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Hapus pencarian"
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6b7488] transition-colors hover:bg-[#f1f4ff] hover:text-[#071747]"
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  close
-                </span>
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar" role="group" aria-label="Urutkan menu">
-            <span className="hidden shrink-0 items-center gap-1 pr-1 text-[11px] font-semibold text-[#7b8499] sm:inline-flex">
-              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                swap_vert
-              </span>
-              Urutkan
-            </span>
-            {SORT_OPTIONS.map((option) => {
-              const active = sortBy === option.key;
-              return (
-                <button
-                  key={option.key}
-                  type="button"
-                  onClick={() => setSortBy(option.key)}
-                  aria-pressed={active}
-                  className={`inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-[11.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
-                    active
-                      ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
-                      : 'border-[#e1e8f8] bg-white text-[#4b5565] hover:border-[#b9cdf7] hover:text-[#003d9b]'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+            QRIS / E-Wallet
+          </span>
         </div>
       </section>
 
-      {/* Sticky category tabs */}
-      <div className="sticky top-14 z-30 border-b border-[#e9eefb] bg-[#fcfbff]/95 backdrop-blur-md lg:top-[72px]">
-        <div className="mx-auto w-full max-w-7xl px-4 lg:px-6">
+      {/* Sticky toolbar: search + sort pill, then category chips */}
+      <div className="sticky top-14 z-30 border-b border-[#e9eefb] bg-[#fcfbff]/95 px-4 pb-2.5 pt-2 backdrop-blur-md lg:top-[72px] lg:px-6 lg:pb-3">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2.5">
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <div
+              role="search"
+              className="flex h-12 w-full items-center gap-1 rounded-full border border-[#dfe7fb] bg-white pl-4 pr-1.5 shadow-[0_4px_16px_rgba(7,23,71,0.05)] transition-colors focus-within:border-[#003d9b] lg:max-w-xl"
+            >
+              <span className="material-symbols-outlined shrink-0 text-[20px] text-[#6b7488]" aria-hidden="true">
+                search
+              </span>
+              <input
+                type="text"
+                inputMode="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari susu coklat, jasuke, indomie..."
+                aria-label="Cari menu"
+                className="h-full w-full min-w-0 flex-1 border-none bg-transparent px-2 text-[13px] text-[#071747] outline-none placeholder:text-[#8a93a6]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Hapus pencarian"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6b7488] transition-colors hover:bg-[#f1f4ff] hover:text-[#071747] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    close
+                  </span>
+                </button>
+              )}
+
+              <span className="mx-1 h-6 w-px shrink-0 bg-[#e3e9f8]" aria-hidden="true" />
+
+              <div ref={sortMenuRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsSortMenuOpen((open) => !open)}
+                  aria-haspopup="listbox"
+                  aria-expanded={isSortMenuOpen}
+                  aria-controls="menu-sort-menu"
+                  aria-label={`Urutkan menu: ${activeSort.label}`}
+                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
+                    isSortMenuOpen
+                      ? 'bg-[#e8efff] text-[#003d9b]'
+                      : 'text-[#003d9b] hover:bg-[#f1f5ff]'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                    sort
+                  </span>
+                  <span>{activeSort.label}</span>
+                </button>
+
+                {isSortMenuOpen && (
+                  <div
+                    id="menu-sort-menu"
+                    role="listbox"
+                    aria-label="Urutkan menu"
+                    className="animate-rise absolute right-0 top-[calc(100%+10px)] z-40 w-52 overflow-hidden rounded-2xl border border-[#dfe7fb] bg-white p-1.5 shadow-[0_16px_40px_rgba(7,23,71,0.16)]"
+                  >
+                    {SORT_OPTIONS.map((option) => {
+                      const selected = sortBy === option.key;
+                      return (
+                        <button
+                          key={option.key}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          onClick={() => {
+                            setSortBy(option.key);
+                            setIsSortMenuOpen(false);
+                          }}
+                          className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
+                            selected ? 'bg-[#f0f5ff]' : 'hover:bg-[#f7f9ff]'
+                          }`}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span
+                              className={`block text-[12.5px] font-bold ${
+                                selected ? 'text-[#003d9b]' : 'text-[#071747]'
+                              }`}
+                            >
+                              {option.label}
+                            </span>
+                            <span className="block text-[10.5px] leading-snug text-[#7b8499]">
+                              {option.hint}
+                            </span>
+                          </span>
+                          {selected && (
+                            <span className="material-symbols-outlined shrink-0 text-[18px] text-[#003d9b]" aria-hidden="true">
+                              check_circle
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div
             role="tablist"
             aria-label="Kategori menu"
-            className="no-scrollbar flex h-[52px] items-center gap-2 overflow-x-auto"
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeCategory === 'all'}
               onClick={() => handleSelectCategory('all')}
-              className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
+              className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
                 activeCategory === 'all'
                   ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
-                  : 'border-[#e3e9f8] bg-white text-[#3f4a60] hover:border-[#b9cdf7] hover:text-[#003d9b]'
+                  : 'border-[#dfe6f6] bg-white text-[#1f2a44] hover:border-[#b9cdf7] hover:text-[#003d9b]'
               }`}
             >
-              <span>Semua</span>
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
-                  activeCategory === 'all' ? 'bg-white/20 text-white' : 'bg-[#f1f4ff] text-[#003d9b]'
-                }`}
-              >
-                {menuItems.length}
-              </span>
+              Semua ({menuItems.length})
             </button>
 
             {MENU_SECTIONS.map((section) => {
@@ -339,20 +397,13 @@ export const MenuView: React.FC = () => {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleSelectCategory(section.category)}
-                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
+                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
                     isActive
                       ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
-                      : 'border-[#e3e9f8] bg-white text-[#3f4a60] hover:border-[#b9cdf7] hover:text-[#003d9b]'
+                      : 'border-[#dfe6f6] bg-white text-[#1f2a44] hover:border-[#b9cdf7] hover:text-[#003d9b]'
                   }`}
                 >
-                  <span>{section.shortLabel}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-[#f1f4ff] text-[#003d9b]'
-                    }`}
-                  >
-                    {count}
-                  </span>
+                  {section.category} ({count})
                 </button>
               );
             })}
