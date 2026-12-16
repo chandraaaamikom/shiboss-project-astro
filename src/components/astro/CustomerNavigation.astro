@@ -172,8 +172,21 @@ const isActive = (key: (typeof navItems)[number]['key']) => {
     });
   };
 
+  const syncHeaderSearch = () => {
+    const input = document.querySelector<HTMLInputElement>('header form[role="search"] input[name="q"]');
+    if (!input) return;
+    input.value = new URLSearchParams(window.location.search).get('q') ?? '';
+  };
+
   updateCustomerShell();
+  syncHeaderSearch();
   window.addEventListener('shiboss:session-state', updateCustomerShell);
-  window.addEventListener('pageshow', updateCustomerShell);
-  document.addEventListener('astro:page-load', updateCustomerShell);
+  window.addEventListener('pageshow', () => {
+    updateCustomerShell();
+    syncHeaderSearch();
+  });
+  document.addEventListener('astro:page-load', () => {
+    updateCustomerShell();
+    syncHeaderSearch();
+  });
 </script>
