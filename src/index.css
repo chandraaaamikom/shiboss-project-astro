@@ -29,7 +29,13 @@
   --spacing-margin: 1rem;
 
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+
+  --color-brand-blue: #003d9b;
+  --color-brand-red: #bb0016;
+  --color-ink-deep: #071747;
+  --color-app-canvas: #fcfbff;
+  --color-app-border: #e6ecfa;
 }
 
 @layer base {
@@ -73,4 +79,62 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Material Symbols rendered solid for the active bottom-nav tab. */
+.material-symbols-outlined.is-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Bottom sheet + toast motion, kept small and GPU friendly. */
+@keyframes sheet-up {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease-out;
+}
+
+.animate-rise-in {
+  animation: rise-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Leave room for the fixed mobile bottom navigation. */
+.pb-safe-nav {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .pb-safe-nav {
+    padding-bottom: 0;
+  }
 }

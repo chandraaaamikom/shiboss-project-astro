@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useOrder } from '../context/OrderContext';
 import { formatRupiah } from '../lib/format';
 import { modifierSummary } from '../lib/menuOptions';
@@ -6,18 +6,29 @@ import { MenuThumb } from '../components/MenuThumb';
 
 export const CartView: React.FC = () => {
   const {
-    setCurrentView,
+    tableNumber,
+    setTableNumber,
     tableLabel,
+    diningTables,
+    tablesLoadStatus,
+    customerName,
+    setCustomerName,
+    kitchenNotes,
+    setKitchenNotes,
     cartItems,
+    cartCount,
+    cartTotal,
     updateCartQuantity,
     removeFromCart,
     clearCart,
-    cartTotal,
-    cartCount,
-    kitchenNotes,
-    setKitchenNotes,
+    setPaymentMethod,
+    placeOrder,
     showToast,
   } = useOrder();
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [nameError, setNameError] = useState(false);
+  const [showTablePicker, setShowTablePicker] = useState(() => !tableNumber);
 
   const handleAppendNote = (snippet: string) => {
     if (kitchenNotes.trim().length > 0) {
@@ -37,297 +48,484 @@ export const CartView: React.FC = () => {
     }
   };
 
+  const handleSelectTable = (number: string) => {
+    setTableNumber(number);
+    setShowTablePicker(false);
+  };
+
+  const handleConfirmOrder = async () => {
+    if (!tableNumber.trim()) {
+      setShowTablePicker(true);
+      showToast('Pilih nomor meja Anda dari daftar meja yang tersedia.');
+      return;
+    }
+    if (!customerName.trim()) {
+      setNameError(true);
+      showToast('Nama pemesan wajib diisi sebelum lanjut bayar.');
+      document.getElementById('name-input')?.focus();
+      return;
+    }
+
+    setIsSubmitting(true);
+    setPaymentMethod('qris');
+    await placeOrder('qris');
+    setIsSubmitting(false);
+  };
+
   if (cartItems.length === 0) {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-4 py-16 text-center md:px-6">
-        <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#e4e7ff] text-[#003d9b]">
-          <span className="material-symbols-outlined text-[40px]">shopping_cart_off</span>
+      <div className="mx-auto flex w-full max-w-md flex-col items-center justify-center px-4 py-14 text-center lg:py-20">
+        <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-[26px] bg-[#eef3ff] text-[#003d9b]">
+          <span className="material-symbols-outlined text-[40px]" aria-hidden="true">
+            shopping_bag
+          </span>
         </div>
-        <h1 className="text-xl font-bold text-[#071747] md:text-2xl">Keranjangmu Masih Kosong</h1>
-        <p className="mt-1 mb-6 max-w-md text-[13px] leading-relaxed text-[#434654] md:text-sm">
-          Belum ada susu segar atau camilan gurih yang kamu pilih untuk Meja {tableLabel}. Yuk, intip menu racikan juara kami!
+        <h1 className="font-display text-xl font-extrabold tracking-tight text-[#071747] md:text-2xl">
+          Keranjangmu Masih Kosong
+        </h1>
+        <p className="mt-1.5 mb-6 max-w-sm text-[13px] leading-relaxed text-[#6b7488]">
+          Belum ada susu segar atau camilan gurih yang kamu pilih. Yuk, intip menu racikan juara Shi Boss!
         </p>
-        <button
-          onClick={() => setCurrentView('menu')}
-          className="inline-flex items-center gap-2 rounded-full bg-[#003d9b] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2 cursor-pointer"
+        <a
+          href="/menu"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-6 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
         >
-          <span className="material-symbols-outlined text-[20px]">local_cafe</span>
-          <span>Lihat Menu Shi Boss Sekarang</span>
-        </button>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+            restaurant_menu
+          </span>
+          <span>Lihat Menu Shi Boss</span>
+        </a>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6">
-      {/* Header Block */}
-      <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#dae2ff] px-3 py-1 text-xs font-bold text-[#001848]">
-            <span className="material-symbols-outlined text-[16px]">table_restaurant</span>
-            <span>Meja {tableLabel} · Santap di Kedai</span>
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#071747] md:text-4xl">
-            Keranjang Pesanan
-          </h1>
-          <p className="max-w-2xl text-[13px] text-[#434654] md:text-sm">
-            Periksa kembali pesananmu sebelum lanjut. Pesanan diracik setelah kamu konfirmasi dan diantar langsung ke meja.
-          </p>
-        </div>
+    <div className="mx-auto w-full max-w-7xl px-4 pb-6 pt-4 lg:px-6 lg:py-8">
+      {/* Page heading */}
+      <div className="mb-4 flex flex-col gap-1 lg:mb-6">
+        <span className="text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
+          Satu langkah lagi sebelum diracik
+        </span>
+        <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight text-[#071747] lg:text-4xl">
+          Keranjang
+        </h1>
+        <p className="max-w-xl text-[12.5px] leading-relaxed text-[#6b7488] lg:text-sm">
+          Periksa pesananmu, isi nama pemesan, lalu lanjut bayar dengan QRIS atau e-wallet.
+        </p>
       </div>
 
-      {/* Main Two-Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* LEFT COLUMN: Cart Items & Custom Note (7 cols on lg) */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          {/* Cart Items Container */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between pb-1">
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold text-[#071747]">Daftar Menu Santap</span>
-                <span className="bg-[#dce1ff] text-[#003d9b] text-xs px-2 py-0.5 rounded-full font-bold">
-                  {cartCount} Menu
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-8">
+        {/* LEFT: table, items, customer form */}
+        <div className="flex flex-col gap-4 lg:col-span-7 lg:gap-5">
+          {/* Table card */}
+          <section
+            aria-label="Nomor meja"
+            className="rounded-2xl border border-[#dbe5fb] bg-white p-3.5 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-4"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                    tableNumber ? 'bg-[#003d9b] text-white' : 'bg-[#fff0ee] text-[#bb0016]'
+                  }`}
+                  aria-hidden="true"
+                >
+                  <span className="material-symbols-outlined text-[22px]">table_restaurant</span>
                 </span>
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7b8499]">
+                    Meja Kamu
+                  </span>
+                  <span className="block truncate text-[14px] font-extrabold text-[#071747]">
+                    {tableNumber ? `Meja ${tableLabel} · Dine In` : 'Pilih nomor meja'}
+                  </span>
+                  <span className="block truncate text-[11px] text-[#7b8499]">
+                    {tableNumber
+                      ? 'Pramusaji antar langsung ke meja'
+                      : 'Wajib dipilih sesuai stiker meja'}
+                  </span>
+                </div>
               </div>
+
               <button
-                onClick={handleClearCartConfirm}
-                className="text-[#bb0016] hover:text-[#e32128] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                type="button"
+                onClick={() => setShowTablePicker((open) => !open)}
+                aria-expanded={showTablePicker}
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#cfddf7] bg-white px-3.5 text-xs font-bold text-[#003d9b] transition-colors hover:bg-[#f1f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
               >
-                <span className="material-symbols-outlined text-[16px]">delete_sweep</span>
-                Kosongkan Keranjang
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                  edit
+                </span>
+                <span>{showTablePicker ? 'Tutup' : tableNumber ? 'Ubah' : 'Pilih'}</span>
               </button>
             </div>
 
-            {/* List of Cart Items */}
-            {cartItems.map((ci) => (
-              <div
-                key={ci.cartItemId}
-                className="group relative flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#D0E2FF] bg-white p-4 shadow-sm transition-colors hover:border-[#c3c6d6] sm:flex-row sm:items-center"
+            {showTablePicker && (
+              <div className="mt-3 border-t border-[#edf1fb] pt-3">
+                {tablesLoadStatus === 'ready' && diningTables.length > 0 ? (
+                  <div
+                    role="radiogroup"
+                    aria-label="Pilih nomor meja"
+                    className="grid grid-cols-5 gap-2 sm:grid-cols-8"
+                  >
+                    {diningTables.map((table) => {
+                      const isSelected = table.number === tableNumber;
+                      return (
+                        <button
+                          key={table.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => handleSelectTable(table.number)}
+                          className={`flex h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-bold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
+                            isSelected
+                              ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
+                              : 'border-[#d6e1f6] bg-[#f7f9ff] text-[#003d9b] hover:border-[#003d9b] hover:bg-white'
+                          }`}
+                        >
+                          {table.number}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div
+                    role={tablesLoadStatus === 'loading' ? 'status' : 'alert'}
+                    className="rounded-xl border border-dashed border-[#cfd9ee] bg-[#f8faff] px-4 py-3 text-[12.5px] text-[#5b6578]"
+                  >
+                    {tablesLoadStatus === 'loading' && 'Memuat daftar meja…'}
+                    {tablesLoadStatus === 'error' &&
+                      'Daftar meja gagal dimuat. Muat ulang halaman lalu pilih meja sesuai stiker di meja Anda.'}
+                    {tablesLoadStatus === 'unavailable' &&
+                      'Daftar meja belum tersedia. Hubungi kru kedai untuk bantuan.'}
+                    {tablesLoadStatus === 'ready' && 'Belum ada meja aktif di database. Hubungi kru kedai.'}
+                  </div>
+                )}
+                <p className="mt-2 text-[11px] leading-relaxed text-[#7b8499]">
+                  Pilih sesuai nomor pada stiker di meja Anda. Daftar meja mengikuti data meja aktif di kedai.
+                </p>
+              </div>
+            )}
+          </section>
+
+          {/* Item list */}
+          <section className="flex flex-col gap-2.5" aria-label="Daftar pesanan">
+            <div className="flex items-center justify-between gap-3 px-0.5">
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-[15.5px] font-extrabold tracking-tight text-[#071747]">
+                  Daftar Pesanan
+                </h2>
+                <span className="rounded-full bg-[#eef3ff] px-2.5 py-0.5 text-[11px] font-extrabold text-[#003d9b]">
+                  {cartCount} item
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleClearCartConfirm}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-bold text-[#bb0016] transition-colors hover:bg-[#fff0ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
               >
-                <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  delete_sweep
+                </span>
+                <span>Kosongkan</span>
+              </button>
+            </div>
+
+            {cartItems.map((ci) => {
+              const summary = modifierSummary(ci.modifier);
+              const extraNote = ci.notes && ci.notes !== summary ? ci.notes : '';
+              return (
+                <article
+                  key={ci.cartItemId}
+                  className="flex items-start gap-3 rounded-2xl border border-[#e6ecfa] bg-white p-2.5 shadow-[0_2px_10px_rgba(7,23,71,0.035)]"
+                >
                   <MenuThumb
                     name={ci.item.name}
                     category={ci.item.category}
                     image={ci.item.image}
-                    className="h-20 w-20 shrink-0 rounded-xl sm:h-24 sm:w-24"
+                    className="h-[68px] w-[68px] shrink-0 rounded-xl"
                   />
-
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    {ci.item.badge && (
-                      <span className="w-max rounded-full bg-[#ebedff] px-2 py-0.5 text-xs font-semibold text-[#003d9b]">
-                        {ci.item.badge}
-                      </span>
-                    )}
-                    <h2 className="truncate text-sm font-bold text-[#071747] md:text-base">
-                      {ci.item.name}
-                    </h2>
-                    {modifierSummary(ci.modifier) && (
-                      <p className="line-clamp-1 text-xs font-medium text-[#003d9b]">
-                        {modifierSummary(ci.modifier)}
-                      </p>
-                    )}
-                    {ci.notes && (
-                      <p className="flex items-center gap-1 text-xs text-[#434654] line-clamp-1">
-                        <span className="material-symbols-outlined text-[14px] text-[#003d9b]">
-                          edit_note
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        {ci.item.badge && (
+                          <span className="mb-0.5 inline-flex rounded-full bg-[#fff0ee] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#bb0016]">
+                            {ci.item.badge}
+                          </span>
+                        )}
+                        <h3 className="line-clamp-2 text-[13px] font-bold leading-snug text-[#071747]">
+                          {ci.item.name}
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(ci.cartItemId)}
+                        aria-label={`Hapus ${ci.item.name}`}
+                        title="Hapus menu"
+                        className="-mr-0.5 -mt-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#fff3f1] text-[#bb0016] transition-colors hover:bg-[#bb0016] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                      >
+                        <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                          delete
                         </span>
-                        {ci.notes}
+                      </button>
+                    </div>
+
+                    {summary && (
+                      <p className="line-clamp-2 text-[11px] font-medium leading-relaxed text-[#003d9b]">
+                        {summary}
                       </p>
                     )}
-                    <span className="text-[13px] font-bold text-[#003d9b]">
-                      {formatRupiah(ci.unitPrice)}
-                    </span>
-                  </div>
-                </div>
+                    {extraNote && (
+                      <p className="line-clamp-1 text-[11px] text-[#6b7488]">Catatan: {extraNote}</p>
+                    )}
 
-                <div className="flex w-full items-center justify-between gap-4 border-t border-[#ebedff] pt-3 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
-                  {/* Stepper */}
-                  <div className="flex items-center rounded-full bg-[#f3f2ff] p-1">
-                    <button
-                      onClick={() => updateCartQuantity(ci.cartItemId, -1)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#003d9b] transition-colors hover:bg-[#003d9b] hover:text-white active:scale-95 cursor-pointer"
-                      aria-label={`Kurangi jumlah ${ci.item.name}`}
-                    >
-                      <span className="material-symbols-outlined text-[16px]">remove</span>
-                    </button>
-                    <span className="w-8 text-center text-sm font-bold text-[#071747]">{ci.quantity}</span>
-                    <button
-                      onClick={() => updateCartQuantity(ci.cartItemId, 1)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#003d9b] transition-colors hover:bg-[#003d9b] hover:text-white active:scale-95 cursor-pointer"
-                      aria-label={`Tambah jumlah ${ci.item.name}`}
-                    >
-                      <span className="material-symbols-outlined text-[16px]">add</span>
-                    </button>
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                      <span className="text-[13px] font-extrabold text-[#003d9b]">
+                        {formatRupiah(ci.unitPrice)}
+                      </span>
+                      <div className="flex items-center gap-0.5 rounded-full bg-[#f1f4ff] p-1">
+                        <button
+                          type="button"
+                          onClick={() => updateCartQuantity(ci.cartItemId, -1)}
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-[#003d9b] shadow-sm transition-colors hover:bg-[#003d9b] hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                          aria-label={`Kurangi jumlah ${ci.item.name}`}
+                        >
+                          <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                            remove
+                          </span>
+                        </button>
+                        <span className="w-6 text-center text-xs font-extrabold tabular-nums text-[#071747]">
+                          {ci.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateCartQuantity(ci.cartItemId, 1)}
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#003d9b] text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                          aria-label={`Tambah jumlah ${ci.item.name}`}
+                        >
+                          <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                            add
+                          </span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
+                </article>
+              );
+            })}
 
-                  {/* Subtotal & Trash */}
-                  <div className="flex items-center gap-3">
-                    <span className="w-20 text-right text-sm font-extrabold text-[#071747]">
-                      {formatRupiah(ci.unitPrice * ci.quantity)}
-                    </span>
-                    <button
-                      onClick={() => removeFromCart(ci.cartItemId)}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ffdad6]/60 text-[#bb0016] transition-colors hover:bg-[#bb0016] hover:text-white cursor-pointer"
-                      title="Hapus menu"
-                      aria-label={`Hapus ${ci.item.name}`}
-                    >
-                      <span className="material-symbols-outlined text-[16px]">delete</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Add More Items CTA Button */}
-          <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#D0E2FF] bg-white p-4 shadow-sm sm:flex-row">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e7ff] text-[#003d9b]">
-                <span className="material-symbols-outlined text-[20px]">add_circle</span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-bold text-[#071747]">
-                  Masih mau camilan gurih atau roti bakar?
-                </span>
-                <span className="text-xs text-[#434654]">
-                  Tambahkan menu lain sebelum menyelesaikan pesanan.
-                </span>
-              </div>
-            </div>
-            <button
-              onClick={() => setCurrentView('menu')}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f3f2ff] px-4 py-2 text-xs font-bold text-[#003d9b] transition-colors hover:bg-[#e4e7ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] cursor-pointer"
+            <a
+              href="/menu"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#c7d5f4] bg-white/70 text-xs font-bold text-[#003d9b] transition-colors hover:border-[#003d9b] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
             >
-              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-              <span>Tambah Menu Lainnya</span>
-            </button>
-          </div>
-
-          {/* Order Notes Card */}
-          <div className="flex flex-col gap-2 rounded-2xl border border-[#D0E2FF] bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-1.5 text-[#071747]">
-              <span className="material-symbols-outlined text-[20px] text-[#003d9b]">
-                edit_note
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add_circle
               </span>
-              <label htmlFor="order-notes" className="text-sm font-bold">
-                Catatan Pesanan Khusus (Opsional)
+              <span>Tambah Menu Lain</span>
+            </a>
+          </section>
+
+          {/* Customer name + notes */}
+          <section
+            aria-label="Data pemesan"
+            className="flex flex-col gap-4 rounded-2xl border border-[#e6ecfa] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)]"
+          >
+            <div className="flex items-center gap-2 border-b border-[#edf1fb] pb-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eef3ff] text-[#003d9b]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[18px]">badge</span>
+              </span>
+              <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
+                Data Pemesan
+              </h2>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="name-input" className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-[#071747]">
+                <span>
+                  Nama Pemesan <span className="text-[#bb0016]" aria-hidden="true">*</span>
+                </span>
+                <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#bb0016]">Wajib</span>
               </label>
-            </div>
-            <p className="text-[13px] leading-relaxed text-[#434654]">
-              Instruksi khusus kepada barista atau kru dapur untuk santap di Meja {tableLabel}.
-            </p>
-            <div className="relative">
-              <textarea
-                id="order-notes"
-                value={kitchenNotes}
-                onChange={(e) => setKitchenNotes(e.target.value)}
-                maxLength={150}
-                rows={3}
-                placeholder="Contoh: Susu cokelat jangan terlalu manis, sajikan roti bakar bersamaan dengan susu."
-                className="w-full resize-none rounded-xl border border-[#c3c6d6] bg-[#f3f2ff] p-3 text-[13px] text-[#071747] transition-colors placeholder:text-[#737685] focus:border-[#003d9b] focus:bg-white focus:outline-none md:text-sm"
-              ></textarea>
-              <span className="absolute bottom-2.5 right-3 text-xs text-[#737685]">
-                {kitchenNotes.length}/150
-              </span>
+              <div className="relative flex items-center">
+                <span
+                  className="material-symbols-outlined pointer-events-none absolute left-3 text-[19px] text-[#8a93a6]"
+                  aria-hidden="true"
+                >
+                  person
+                </span>
+                <input
+                  id="name-input"
+                  type="text"
+                  required
+                  aria-required="true"
+                  aria-invalid={nameError && !customerName.trim()}
+                  value={customerName}
+                  maxLength={40}
+                  autoComplete="given-name"
+                  onChange={(e) => {
+                    setCustomerName(e.target.value);
+                    if (nameError && e.target.value.trim()) setNameError(false);
+                  }}
+                  placeholder="cth: Dimas / Kak Tari"
+                  className={`h-12 w-full rounded-xl border bg-[#f7f9ff] pl-10 pr-3 text-base text-[#071747] transition-colors placeholder:text-[#96a0b4] focus:bg-white focus:outline-none sm:text-[13.5px] ${
+                    nameError && !customerName.trim()
+                      ? 'border-[#bb0016] focus:border-[#bb0016]'
+                      : 'border-[#dbe3f5] focus:border-[#003d9b]'
+                  }`}
+                />
+              </div>
+              {nameError && !customerName.trim() ? (
+                <p role="alert" className="flex items-center gap-1 text-[11.5px] font-semibold text-[#bb0016]">
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    error
+                  </span>
+                  Nama pemesan wajib diisi.
+                </p>
+              ) : (
+                <p className="text-[11px] text-[#7b8499]">
+                  Memudahkan barista menyapa saat hidangan tiba di meja.
+                </p>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-xs text-[#737685]">Saran cepat:</span>
-              <button
-                type="button"
-                onClick={() => handleAppendNote('Es batu dipisah')}
-                className="rounded-full bg-[#ebedff] px-2.5 py-1 text-xs font-semibold text-[#003d9b] transition-colors hover:bg-[#dce1ff] cursor-pointer"
-              >
-                + Es batu dipisah
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAppendNote('Sajikan bersamaan')}
-                className="rounded-full bg-[#ebedff] px-2.5 py-1 text-xs font-semibold text-[#003d9b] transition-colors hover:bg-[#dce1ff] cursor-pointer"
-              >
-                + Sajikan bersamaan
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAppendNote('Tanpa sedotan plastik')}
-                className="rounded-full bg-[#ebedff] px-2.5 py-1 text-xs font-semibold text-[#003d9b] transition-colors hover:bg-[#dce1ff] cursor-pointer"
-              >
-                + Tanpa sedotan
-              </button>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="order-notes" className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-[#071747]">
+                <span className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[17px] text-[#003d9b]" aria-hidden="true">
+                    edit_note
+                  </span>
+                  <span>Catatan Pesanan</span>
+                </span>
+                <span className="text-[10.5px] font-semibold text-[#7b8499]">Opsional</span>
+              </label>
+              <div className="relative">
+                <textarea
+                  id="order-notes"
+                  value={kitchenNotes}
+                  onChange={(e) => setKitchenNotes(e.target.value)}
+                  maxLength={150}
+                  rows={3}
+                  placeholder="cth: Susu cokelat jangan terlalu manis, es batu dipisah."
+                  className="w-full resize-none rounded-xl border border-[#dbe3f5] bg-[#f7f9ff] p-3 pb-6 text-base leading-relaxed text-[#071747] transition-colors placeholder:text-[#96a0b4] focus:border-[#003d9b] focus:bg-white focus:outline-none sm:text-[13.5px]"
+                />
+                <span className="pointer-events-none absolute bottom-2.5 right-3 text-[10.5px] font-medium text-[#8a93a6]">
+                  {kitchenNotes.length}/150
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-[11px] text-[#7b8499]">Saran cepat:</span>
+                {['Es batu dipisah', 'Sajikan bersamaan', 'Tanpa sedotan plastik'].map((snippet) => (
+                  <button
+                    key={snippet}
+                    type="button"
+                    onClick={() => handleAppendNote(snippet)}
+                    className="cursor-pointer rounded-full bg-[#eef3ff] px-3 py-1.5 text-[11px] font-semibold text-[#003d9b] transition-colors hover:bg-[#dde8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  >
+                    + {snippet === 'Tanpa sedotan plastik' ? 'Tanpa sedotan' : snippet}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-
-
+          </section>
         </div>
 
-        {/* RIGHT COLUMN: Sticky Order Summary Card (5 cols on lg) */}
+        {/* RIGHT: sticky cost summary + payment CTA */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-span-5">
-          <div className="relative overflow-hidden rounded-2xl border border-[#D0E2FF] bg-white p-6 shadow-sm">
-            {/* Card Header */}
-            <div className="flex items-center justify-between border-b border-[#ebedff] pb-3">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-base font-bold text-[#071747]">Ringkasan Pesanan</span>
-                <div className="flex items-center gap-1 text-xs font-semibold text-[#003d9b]">
-                  <span className="material-symbols-outlined text-[16px]">storefront</span>
-                  <span>Outlet Utama · Meja {tableLabel}</span>
-                </div>
+          <section
+            aria-label="Rincian biaya"
+            className="rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_6px_22px_rgba(7,23,71,0.06)] lg:p-5"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[#edf1fb] pb-3">
+              <div>
+                <h2 className="font-display text-[15.5px] font-extrabold tracking-tight text-[#071747]">
+                  Rincian Biaya
+                </h2>
+                <p className="mt-0.5 text-[11px] text-[#7b8499]">
+                  {cartCount} item · {tableNumber ? `Meja ${tableLabel}` : 'Meja belum dipilih'}
+                </p>
               </div>
-              <span className="rounded-full bg-[#003d9b] px-2.5 py-1 text-xs font-bold text-white">
-                Dine-in
+              <span className="rounded-full bg-[#eef3ff] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#003d9b]">
+                Dine In
               </span>
             </div>
 
-            {/* Calculation Rows */}
-            <div className="space-y-2 pt-3 text-[13px] md:text-sm">
-              <div className="flex items-center justify-between text-[#434654]">
-                <span>Total Menu ({cartCount} item)</span>
+            <div className="flex flex-col gap-2 py-3 text-[13px]">
+              <div className="flex items-center justify-between text-[#5b6578]">
+                <span>Subtotal ({cartCount} item)</span>
                 <span className="font-bold text-[#071747]">{formatRupiah(cartTotal)}</span>
               </div>
-              <div className="flex items-center justify-between text-[#434654]">
-                <span>Biaya Pelayanan Meja</span>
-                <span className="text-xs font-bold uppercase text-[#003d9b]">
-                  Gratis
+              <div className="flex items-center justify-between text-[#5b6578]">
+                <span>Biaya Layanan</span>
+                <span className="font-bold text-[#003d9b]">Gratis</span>
+              </div>
+            </div>
+
+            <div className="flex items-end justify-between gap-3 border-t border-[#edf1fb] pt-3">
+              <div>
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#7b8499]">
+                  Total Pembayaran
+                </span>
+                <span className="text-[11px] text-[#8a93a6]">Sesuai harga menu</span>
+              </div>
+              <span className="font-display text-2xl font-extrabold tracking-tight text-[#003d9b] lg:text-[28px]">
+                {formatRupiah(cartTotal)}
+              </span>
+            </div>
+
+            {/* Payment method: QRIS / e-wallet only */}
+            <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#dce6fb] bg-[#f5f8ff] p-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#003d9b] text-white" aria-hidden="true">
+                <span className="material-symbols-outlined text-[20px]">qr_code_2</span>
+              </span>
+              <div className="min-w-0">
+                <span className="block text-[12.5px] font-extrabold text-[#071747]">
+                  QRIS / E-Wallet
+                </span>
+                <span className="mt-0.5 block text-[11px] leading-relaxed text-[#6b7488]">
+                  GoPay, OVO, DANA, ShopeePay, BCA &amp; semua bank.
                 </span>
               </div>
             </div>
 
-            <div className="my-3 h-px w-full bg-[#ebedff]"></div>
-
-            {/* Grand Total Row */}
-            <div className="mb-4 flex items-baseline justify-between">
-              <div className="flex flex-col">
-                <span className="text-base font-extrabold text-[#071747]">Total Pembayaran</span>
-                <span className="text-xs text-[#434654]">Sesuai harga menu</span>
-              </div>
-              <div className="flex flex-col items-end">
-                <span className="text-2xl font-extrabold tracking-tight text-[#003d9b]">
-                  {formatRupiah(cartTotal)}
-                </span>
-              </div>
-            </div>
-
-            {/* Primary CTA Button */}
             <button
-              onClick={() => setCurrentView('checkout')}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#003d9b] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2 cursor-pointer md:text-base"
+              type="button"
+              onClick={handleConfirmOrder}
+              disabled={isSubmitting}
+              className="mt-4 flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-4 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.26)] transition-colors hover:bg-[#0052cc] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              <span>Lanjut ke Checkout</span>
-              <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+              {isSubmitting ? (
+                <>
+                  <span className="material-symbols-outlined animate-spin text-[20px]" aria-hidden="true">
+                    progress_activity
+                  </span>
+                  <span>Menyimpan pesanan…</span>
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    qr_code_2
+                  </span>
+                  <span>Bayar dengan QRIS / E-Wallet</span>
+                </>
+              )}
             </button>
 
-            {/* Payment Reassurance */}
-            <div className="mt-4 flex flex-col items-center gap-2 border-t border-[#ebedff] pt-3 text-center">
-              <div className="flex items-center justify-center gap-2 text-xs text-[#434654]">
-                <span className="rounded-full bg-[#ebedff] px-2.5 py-0.5 font-bold text-[#003d9b]">QRIS</span>
-                <span aria-hidden="true">•</span>
-                <span className="rounded-full bg-[#ebedff] px-2.5 py-0.5 font-bold text-[#071747]">E-Wallet</span>
-                <span aria-hidden="true">•</span>
-                <span className="rounded-full bg-[#ebedff] px-2.5 py-0.5 font-bold text-[#071747]">Tunai</span>
-              </div>
-              <p className="text-xs leading-relaxed text-[#737685]">
-                Bayar lewat ponsel atau tunai saat pesanan diantar ke meja.
-              </p>
-            </div>
+            <p className="mt-2.5 flex items-center justify-center gap-1 text-center text-[11px] leading-relaxed text-[#7b8499]">
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                lock
+              </span>
+              Kamu akan diarahkan ke halaman pembayaran QRIS.
+            </p>
+          </section>
+
+          <div className="hidden items-start gap-2 px-1 text-[#7b8499] lg:flex">
+            <span className="material-symbols-outlined mt-0.5 text-[17px] text-[#003d9b]" aria-hidden="true">
+              info
+            </span>
+            <p className="text-[11.5px] leading-relaxed">
+              Pesanan diteruskan ke barista dan dapur setelah pembayaran diverifikasi kasir. Simpan bukti bayar di
+              halaman pesanan.
+            </p>
           </div>
         </div>
       </div>

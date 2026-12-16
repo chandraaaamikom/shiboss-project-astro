@@ -3,44 +3,43 @@ import { useOrder } from '../context/OrderContext';
 import { formatRupiah } from '../lib/format';
 
 export const FloatingCartBar: React.FC = () => {
-  const { currentView, setCurrentView, tableLabel, cartCount, cartTotal } = useOrder();
+  const { currentView, setCurrentView, cartCount, cartTotal } = useOrder();
 
-  // Show floating bar only on beranda and menu, and only when there are items in the cart
+  // Show the floating cart pill only on Beranda and Menu, and only when the cart has items.
   if (cartCount === 0 || (currentView !== 'beranda' && currentView !== 'menu')) {
     return null;
   }
 
   return (
     <aside
-      aria-label="Ringkasan Pesanan Meja"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg z-40 animate-in fade-in slide-in-from-bottom-4 duration-200"
+      aria-label="Ringkasan pesanan"
+      className="pb-safe-nav pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 lg:bottom-6 lg:px-6"
     >
-      <div className="bg-[#202d5d] text-[#eff0ff] rounded-full p-2 px-4 shadow-2xl flex items-center justify-between gap-3 border border-white/10 backdrop-blur-md">
-        <div className="flex items-center gap-2.5">
-          <div className="relative w-9 h-9 rounded-full bg-[#bb0016] text-white flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[18px]">receipt_long</span>
-            <span className="absolute -top-1 -right-1 bg-white text-[#bb0016] text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-xs">
+      <button
+        type="button"
+        onClick={() => setCurrentView('keranjang')}
+        className="animate-rise-in pointer-events-auto flex w-full max-w-md cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#071747] px-3.5 py-2.5 text-left text-white shadow-[0_16px_40px_rgba(7,23,71,0.35)] transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d9b] focus-visible:ring-offset-2 lg:max-w-lg"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#bb0016] text-white">
+            <span className="material-symbols-outlined text-[19px]" aria-hidden="true">shopping_bag</span>
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-extrabold leading-none text-[#bb0016] shadow-sm">
               {cartCount}
             </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs text-[#dce1ff] font-medium">
-              Meja {tableLabel} • {cartCount} Menu
-            </span>
-            <span className="text-sm font-extrabold text-white">
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-[11px] font-medium text-[#c8d2ee]">{cartCount} menu dipilih</span>
+            <span className="truncate font-display text-[15px] font-extrabold leading-tight text-white">
               {formatRupiah(cartTotal)}
             </span>
-          </div>
-        </div>
+          </span>
+        </span>
 
-        <button
-          onClick={() => setCurrentView('keranjang')}
-          className="inline-flex items-center gap-1.5 bg-[#bb0016] hover:bg-[#e32128] text-white px-4 py-2 rounded-full text-xs font-bold transition-transform active:scale-95 shadow-sm cursor-pointer"
-        >
-          <span>Lihat Pesanan</span>
-          <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-        </button>
-      </div>
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#bb0016] px-3 py-2 text-xs font-bold text-white">
+          <span>Keranjang</span>
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </span>
+      </button>
     </aside>
   );
 };

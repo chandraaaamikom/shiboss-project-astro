@@ -14,6 +14,8 @@ export type ShibossCategory = Exclude<(typeof SHIBOSS_CATEGORIES)[number], 'Semu
 export interface MenuSectionMeta {
   category: ShibossCategory;
   title: string;
+  /** Compact label for mobile chips and home tiles; `title` stays canonical. */
+  shortLabel: string;
   description: string;
   icon: string;
   tone: 'blue' | 'red' | 'amber' | 'violet' | 'green';
@@ -25,6 +27,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
   {
     category: 'Special Susu',
     title: 'Special Susu',
+    shortLabel: 'Susu',
     description: 'Susu sapi segar dengan racikan rasa legendaris, tersedia es atau panas.',
     icon: 'local_drink',
     tone: 'blue',
@@ -33,6 +36,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
   {
     category: 'Milkshake',
     title: 'Milkshake',
+    shortLabel: 'Milkshake',
     description: 'Milkshake kental dan creamy dengan topping favorit sepanjang masa.',
     icon: 'blender',
     tone: 'violet',
@@ -41,6 +45,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
   {
     category: 'Minuman Lainnya',
     title: 'Minuman Lainnya',
+    shortLabel: 'Minuman',
     description: 'Kopi, teh, es teler, dan minuman segar pendamping santap santai.',
     icon: 'local_cafe',
     tone: 'green',
@@ -49,6 +54,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
   {
     category: 'Varian Telur',
     title: 'Varian Telur',
+    shortLabel: 'Telur',
     description: 'Roti bakar telur gurih hangat dengan isian melimpah.',
     icon: 'egg',
     tone: 'amber',
@@ -57,6 +63,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
   {
     category: 'Snack',
     title: 'Snack & Camilan',
+    shortLabel: 'Snack',
     description: 'Kentang goreng renyah, sosis, dan camilan hangat pendamping susu.',
     icon: 'bakery_dining',
     tone: 'red',
@@ -65,6 +72,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
   {
     category: 'Food',
     title: 'Food',
+    shortLabel: 'Makanan',
     description: 'Menu santap kenyang: nasi ayam, katsu, dan rice bowl khas Shi Boss.',
     icon: 'dinner_dining',
     tone: 'blue',

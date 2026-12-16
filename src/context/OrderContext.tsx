@@ -6,6 +6,7 @@ import { loadActiveDiningTables, normalizeTableNumber, type DiningTable } from '
 import { supabase } from '../lib/supabase';
 import { createDineInOrder, fetchCustomerOrder, uploadCustomerProof } from '../lib/orderRepository';
 import { modifierKey, modifierPriceDelta, modifierSummary } from '../lib/menuOptions';
+import { MENU_SECTIONS } from '../data/menuCategories';
 
 export type ViewType = 'beranda' | 'menu' | 'keranjang' | 'checkout' | 'pembayaran' | 'pesanan';
 
@@ -64,6 +65,8 @@ interface OrderProviderProps {
   initialSearchQuery?: string;
   /** Table number from a QR link such as /menu?table=8. */
   initialTableNumber?: string;
+  /** Category shortcut from `/menu?kategori=Snack`; rejected when not canonical. */
+  initialMenuCategory?: string;
 }
 
 export const OrderProvider: React.FC<OrderProviderProps> = ({
@@ -71,6 +74,7 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
   initialView = 'beranda',
   initialSearchQuery = '',
   initialTableNumber = '',
+  initialMenuCategory = 'all',
 }) => {
   const [currentView, setCurrentView] = useState<ViewType>(initialView);
   const [tableNumber, setTableNumber] = useState(() => normalizeTableNumber(initialTableNumber));
@@ -84,7 +88,11 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
   const [customizeModalItem, setCustomizeModalItem] = useState<MenuItem | null>(null);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  const [menuCategory, setMenuCategory] = useState<MenuCategory>('all');
+  const [menuCategory, setMenuCategory] = useState<MenuCategory>(() =>
+    MENU_SECTIONS.some((section) => section.category === initialMenuCategory)
+      ? (initialMenuCategory as MenuCategory)
+      : 'all'
+  );
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [menuLoadStatus, setMenuLoadStatus] = useState<'loading' | 'ready' | 'error' | 'unavailable'>('loading');
   const [sessionRestored, setSessionRestored] = useState(false);

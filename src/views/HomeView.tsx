@@ -5,395 +5,323 @@ import { MenuThumb } from '../components/MenuThumb';
 import { BUSINESS, HOURS_LABEL, isOpenNow, ratingLabel, waLink } from '../lib/business';
 import { MENU_SECTIONS } from '../data/menuCategories';
 
-const TONE_STYLES = {
-  blue: { icon: 'bg-[#dae2ff] text-[#003d9b]', hover: 'group-hover:text-[#003d9b]', count: 'text-[#003d9b]' },
-  red: { icon: 'bg-[#ffdad6] text-[#bb0016]', hover: 'group-hover:text-[#bb0016]', count: 'text-[#bb0016]' },
-  amber: { icon: 'bg-[#fff2d1] text-[#8a5300]', hover: 'group-hover:text-[#8a5300]', count: 'text-[#8a5300]' },
-  violet: { icon: 'bg-[#f0e4ff] text-[#5b2a86]', hover: 'group-hover:text-[#5b2a86]', count: 'text-[#5b2a86]' },
-  green: { icon: 'bg-[#d9f5ef] text-[#00695c]', hover: 'group-hover:text-[#00695c]', count: 'text-[#00695c]' },
-} as const;
-
 export const HomeView: React.FC = () => {
-  const { setCurrentView, tableLabel, addToCart, setCustomizeModalItem, menuItems, menuLoadStatus, setMenuCategory } = useOrder();
+  const {
+    setCurrentView,
+    tableLabel,
+    addToCart,
+    setCustomizeModalItem,
+    setIsWaiterModalOpen,
+    menuItems,
+    menuLoadStatus,
+  } = useOrder();
   const open = isOpenNow();
+  const isTableChosen = tableLabel !== '—';
 
   const popularItems = menuItems.filter((item) => item.isPopular);
   const heroIds = ['susu-coklat', 'susu-murni', 'susu-oreo'];
   const curatedHero = heroIds
     .map((id) => menuItems.find((item) => item.id === id))
     .filter((item): item is NonNullable<typeof item> => item !== undefined);
-  const featuredItems = (curatedHero.length === heroIds.length
-    ? curatedHero
-    : popularItems.length > 0
-      ? popularItems
-      : menuItems
+  const featuredItems = (
+    curatedHero.length === heroIds.length ? curatedHero : popularItems.length > 0 ? popularItems : menuItems
   ).slice(0, 3);
 
-  const favoriteItems = (popularItems.length > 0 ? popularItems : menuItems).slice(0, 6);
-  const categoryCards = MENU_SECTIONS.map((section) => ({
-    category: section.category,
-    title: section.title,
-    description: section.description,
-    icon: section.icon,
-    count: menuItems.filter((item) => item.category === section.category).length,
-    unit: section.unit,
-    tone: section.tone,
-  }));
-  const isTableChosen = tableLabel !== '—';
+  const categoryCards = MENU_SECTIONS.map((section) => {
+    const items = menuItems.filter((item) => item.category === section.category);
+    const photo = items.find((item) => item.image?.trim());
+    return {
+      category: section.category,
+      shortLabel: section.shortLabel,
+      title: section.title,
+      count: items.length,
+      unit: section.unit,
+      photo: photo?.image ?? '',
+      fallbackName: items[0]?.name ?? section.title,
+    };
+  });
+
+  const pickItem = (item: (typeof featuredItems)[number]) => {
+    if ((item.optionGroups?.length ?? 0) > 0) {
+      setCustomizeModalItem(item);
+    } else {
+      addToCart(item, 1);
+    }
+  };
+
+  const openCategory = (category: string) => {
+    window.location.assign(`/menu?kategori=${encodeURIComponent(category)}`);
+  };
 
   return (
-    <div className="flex flex-col w-full">
-      {/* Hero Section */}
-      <section className="relative w-full overflow-hidden bg-cream-canvas px-4 py-8 md:px-6 lg:py-16">
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center gap-10 lg:flex-row lg:gap-12">
-          {/* Left Column: Copy & Badges */}
-          <div className="flex flex-1 flex-col items-start gap-5">
-            {/* Live Dine-in Table Notice */}
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#D0E2FF] bg-white px-3.5 py-2 text-xs font-semibold text-[#434654]">
-              <span className="h-2 w-2 rounded-full bg-[#bb0016]" aria-hidden="true"></span>
-              <span className="font-bold text-[#003d9b]">{isTableChosen ? `Meja ${tableLabel}` : 'Meja belum dipilih'}</span>
-              <span className="text-[#c3c6d6]" aria-hidden="true">•</span>
-              <span>Pesan di meja, diantar pramusaji</span>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#bb0016]">
-                Susu Segar, Rasa Juara!
-              </span>
-              <h1 className="max-w-md text-[2rem] font-extrabold leading-[1.1] tracking-tight text-[#003d9b] md:text-5xl">
-                Rasa Segar,
-                <br />
-                Setiap Hari!
-              </h1>
-            </div>
-
-            <p className="max-w-xl text-[15px] leading-relaxed text-[#434654] md:text-base">
-              Nikmati kemurnian 100% susu sapi segar pilihan, racikan rasa istimewa, camilan renyah, dan makanan hangat langsung di meja santapmu.
-            </p>
-
-            {/* CTA Action Buttons */}
-            <div className="flex w-full flex-wrap items-center gap-3 pt-1 sm:w-auto">
-              <button
-                onClick={() => setCurrentView('menu')}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#003d9b] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2 sm:w-auto cursor-pointer"
-              >
-                <span>Lihat Menu Lengkap</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </button>
-            </div>
-
-            {/* Dine-in Quick Facilities */}
-            <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#ebedff] pt-4 text-[13px] font-semibold text-[#434654]">
-              <div className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-[#003d9b]">schedule</span>
-                <span>Buka {BUSINESS.openTime} – {BUSINESS.closeTime} WIB</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-[#003d9b]">storefront</span>
-                <span>Dine-in &amp; bawa pulang</span>
-              </div>
-              <a
-                href={BUSINESS.mapsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1.5 transition-colors hover:text-[#003d9b]"
-              >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-[#ffbb26]">star</span>
-                <span>{ratingLabel()} · {BUSINESS.reviewCount} ulasan</span>
-              </a>
-            </div>
+    <div className="flex w-full flex-col">
+      {/* Hero + search */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#f2f6ff] via-[#f9fbff] to-[#fcfbff] px-4 pb-5 pt-4 lg:px-6 lg:pb-10 lg:pt-10">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#dbe6ff]/60 blur-3xl" aria-hidden="true" />
+        <div className="relative mx-auto w-full max-w-6xl">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe7fb] bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-[#4b5565] shadow-[0_2px_10px_rgba(7,23,71,0.04)]">
+            <span className="material-symbols-outlined text-[15px] text-[#003d9b]" aria-hidden="true">table_restaurant</span>
+            <span className="font-bold text-[#003d9b]">
+              {isTableChosen ? `Meja ${tableLabel}` : 'Pesan nomor meja saat checkout'}
+            </span>
+            <span className="text-[#c3c9d9]" aria-hidden="true">•</span>
+            <span>Diantar pramusaji</span>
           </div>
 
-          {/* Right Column: Visual Showcase Trio */}
-          <div className="relative w-full flex-1">
-            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#D0E2FF] bg-white p-3 shadow-sm sm:grid-cols-3 md:p-4">
-              {featuredItems.map((item) => (
+          <span className="mt-4 block text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
+            Susu Segar, Rasa Juara!
+          </span>
+          <h1 className="mt-1.5 max-w-md font-display text-[30px] font-extrabold leading-[1.1] tracking-tight text-[#003d9b] lg:max-w-xl lg:text-5xl">
+            Rasa Segar,
+            <br />
+            Setiap Hari!
+          </h1>
+          <p className="mt-3 max-w-md text-[13px] leading-relaxed text-[#4b5565] lg:max-w-lg lg:text-[15px]">
+            Nikmati kemurnian 100% susu sapi segar pilihan, racikan rasa istimewa, camilan renyah, dan makanan hangat
+            langsung di mejamu.
+          </p>
+
+          <form action="/menu" method="get" role="search" className="mt-4 flex w-full max-w-xl items-center gap-2 rounded-2xl border border-[#dfe7fb] bg-white px-3.5 py-1 shadow-[0_4px_16px_rgba(7,23,71,0.04)] focus-within:border-[#003d9b]">
+            <span className="material-symbols-outlined text-[20px] text-[#8a93a6]" aria-hidden="true">search</span>
+            <input
+              type="search"
+              name="q"
+              placeholder="Cari menu favoritmu..."
+              aria-label="Cari menu favoritmu"
+              className="h-10 w-full border-none bg-transparent text-[13px] text-[#071747] outline-none placeholder:text-[#8a93a6]"
+            />
+          </form>
+
+          <button
+            type="button"
+            onClick={() => setCurrentView('menu')}
+            className="mt-3 inline-flex h-12 w-full max-w-xl cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-6 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+          >
+            <span>Lihat Menu</span>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+
+          <div className="mt-3.5 flex max-w-xl flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] font-semibold text-[#5b6578]">
+            <span className={`inline-flex items-center gap-1.5 ${open ? 'text-emerald-700' : 'text-[#bb0016]'}`}>
+              <span className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-[#bb0016]'}`} aria-hidden="true" />
+              {open ? 'Buka sekarang' : 'Tutup'}
+            </span>
+            <span>{BUSINESS.openTime} – {BUSINESS.closeTime} WIB</span>
+            <span className="inline-flex items-center gap-1 text-[#003d9b]">
+              <span className="material-symbols-outlined text-[15px] text-[#ffbb26]" aria-hidden="true">star</span>
+              {ratingLabel()} ({BUSINESS.reviewCount} ulasan)
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Menu Favorit */}
+      <section className="mx-auto w-full max-w-6xl px-4 pt-2 lg:px-6 lg:pt-6">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <span className="flex items-center gap-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#bb0016]">
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">thumb_up</span>
+              Paling sering dipesan
+            </span>
+            <h2 className="mt-0.5 font-display text-[18px] font-extrabold tracking-tight text-[#071747] lg:text-xl">
+              Menu Favorit Shi Boss
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCurrentView('menu')}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-2 py-1 text-xs font-bold text-[#003d9b] transition-colors hover:bg-[#eef3ff]"
+          >
+            <span>Lihat semua</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        {menuLoadStatus === 'loading' && (
+          <div className="flex gap-3 overflow-hidden lg:grid lg:grid-cols-3">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="w-[138px] shrink-0 animate-pulse lg:w-auto">
+                <div className="aspect-square rounded-2xl bg-[#e9eeff]" />
+                <div className="mt-2 h-3 w-3/4 rounded bg-[#e9eeff]" />
+                <div className="mt-1.5 h-3 w-1/2 rounded bg-[#e9eeff]" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {menuLoadStatus === 'ready' && featuredItems.length > 0 && (
+          <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0">
+            {featuredItems.map((item) => (
+              <article
+                key={item.id}
+                className="flex w-[138px] shrink-0 snap-start flex-col rounded-2xl border border-[#e6ecfa] bg-white p-2 shadow-[0_4px_14px_rgba(7,23,71,0.04)] lg:w-auto lg:flex-row lg:items-center lg:gap-3 lg:p-3"
+              >
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => ((item.optionGroups?.length ?? 0) > 0 ? setCustomizeModalItem(item) : addToCart(item, 1))}
-                  className="group flex flex-col gap-2 rounded-xl border border-[#ebedff] bg-[#fbfaff] p-2.5 text-left transition-colors hover:border-[#c3c6d6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] cursor-pointer"
+                  onClick={() => pickItem(item)}
+                  className="group block cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] rounded-xl"
+                  aria-label={`Lihat ${item.name}`}
                 >
                   <MenuThumb
                     name={item.name}
                     category={item.category}
                     image={item.image}
-                    className="aspect-[4/3] w-full rounded-lg"
+                    className="aspect-square w-full rounded-xl lg:h-24 lg:w-24 lg:shrink-0"
                   />
-                  <span className="line-clamp-1 text-[13px] font-bold text-[#071747]">{item.name}</span>
-                  <span className="text-xs font-bold text-[#003d9b]">{formatRupiah(item.price)}</span>
                 </button>
-              ))}
-              {menuLoadStatus === 'loading' && (
-                <p role="status" className="col-span-full py-6 text-center text-[13px] text-[#737685]">Memuat menu…</p>
-              )}
-              {(menuLoadStatus === 'error' || menuLoadStatus === 'unavailable') && (
-                <p role="alert" className="col-span-full py-6 text-center text-[13px] text-[#737685]">Menu belum tersedia. Silakan coba lagi nanti.</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Category Navigation Shortcuts */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6 md:py-10">
-        <div className="mb-5 flex items-end justify-between gap-3">
-          <h2 className="text-xl font-bold text-[#071747] md:text-2xl">Kategori Menu</h2>
-          <button
-            onClick={() => setCurrentView('menu')}
-            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[13px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f2ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] cursor-pointer"
-          >
-            <span>Semua Kategori</span>
-            <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {categoryCards.map((category) => {
-            const tone = TONE_STYLES[category.tone];
-
-            return (
-              <button
-                key={category.title}
-                type="button"
-                onClick={() => {
-                  setMenuCategory(category.category);
-                  setCurrentView('menu');
-                }}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#D0E2FF] bg-white p-5 text-left shadow-sm transition-colors hover:border-[#c3c6d6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] cursor-pointer"
-              >
-                <div className="flex flex-col">
-                  <span className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${tone.icon}`}>
-                    <span className="material-symbols-outlined text-[24px]">{category.icon}</span>
-                  </span>
-                  <span className={`text-[15px] font-bold text-[#071747] transition-colors ${tone.hover}`}>
-                    {category.title}
-                  </span>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#434654]">{category.description}</p>
-                </div>
-                <div className="-mx-5 -mb-5 mt-4 flex items-center justify-between bg-[#f8f7ff] px-5 py-2.5">
-                  <span className={`text-xs font-bold ${tone.count}`}>
-                    {category.count > 0 ? `${category.count} ${category.unit}` : 'Lihat pilihan'}
-                  </span>
-                  <span className={`material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5 ${tone.count}`}>
-                    arrow_forward
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Popular Menu Grid (Menu Favorit) */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6 md:py-10">
-        <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#bb0016]">
-              <span className="material-symbols-outlined text-[16px]">thumb_up</span>
-              <span>Paling Sering Dipesan</span>
-            </div>
-            <h2 className="text-xl font-bold text-[#071747] md:text-2xl">Menu Favorit Shi Boss</h2>
-          </div>
-          <p className="max-w-xs text-[13px] text-[#434654] sm:text-right">
-            Racikan murni dan olahan lezat terfavorit oleh tamu kedai.
-          </p>
-        </div>
-
-        {favoriteItems.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {favoriteItems.map((item) => (
-              <article
-                key={item.id}
-                className="group flex flex-col justify-between rounded-2xl border border-[#D0E2FF] bg-white p-4 shadow-sm transition-colors hover:border-[#c3c6d6]"
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="relative">
-                    <MenuThumb
-                      name={item.name}
-                      category={item.category}
-                      image={item.image}
-                      className="aspect-[4/3] w-full rounded-xl"
-                    />
-                    {item.badge && (
-                      <span className="absolute left-2 top-2 rounded-full bg-[#003d9b] px-2.5 py-1 text-xs font-bold text-white shadow-sm">
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-[15px] font-bold text-[#071747]">{item.name}</span>
-                    <span className="line-clamp-1 text-[13px] text-[#434654]">{item.description}</span>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between border-t border-[#ebedff] pt-3">
-                  <span className="text-base font-extrabold text-[#003d9b]">
-                    {formatRupiah(item.price)}
-                  </span>
+                <div className="mt-2 flex min-w-0 flex-1 flex-col lg:mt-0">
+                  {item.badge && (
+                    <span className="mb-0.5 block text-[10px] font-bold uppercase tracking-wide text-[#bb0016]">
+                      {item.badge}
+                    </span>
+                  )}
                   <button
-                    onClick={() => ((item.optionGroups?.length ?? 0) > 0 ? setCustomizeModalItem(item) : addToCart(item, 1))}
-                    aria-label={`Tambah ${item.name}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#003d9b] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2 cursor-pointer"
+                    type="button"
+                    onClick={() => pickItem(item)}
+                    className="cursor-pointer text-left font-display text-[12.5px] font-bold leading-snug text-[#071747] hover:text-[#003d9b] lg:text-sm"
                   >
-                    <span className="material-symbols-outlined text-[16px]">add</span>
-                    <span>Tambah</span>
+                    <span className="line-clamp-1">{item.name}</span>
                   </button>
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[12.5px] font-extrabold text-[#003d9b] lg:text-sm">
+                      {formatRupiah(item.price)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => pickItem(item)}
+                      aria-label={`Tambah ${item.name}`}
+                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#003d9b] text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+                    >
+                      <span className="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}
           </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-[#D0E2FF] bg-white px-6 py-10 text-center">
-            <p role={menuLoadStatus === 'loading' ? 'status' : 'alert'} className="text-[13px] text-[#434654]">
-              {menuLoadStatus === 'loading'
-                ? 'Memuat menu favorit…'
-                : 'Menu favorit belum tersedia. Silakan lihat katalog lengkap.'}
-            </p>
-          </div>
         )}
 
-        {/* Browse Full Menu Trigger */}
-        <div className="mt-7 flex w-full justify-center">
+        {(menuLoadStatus === 'error' || menuLoadStatus === 'unavailable') && (
+          <p role="alert" className="rounded-2xl border border-dashed border-[#dfe7fb] bg-white px-4 py-5 text-center text-[13px] text-[#6b7280]">
+            Menu belum tersedia. Silakan coba lagi nanti.
+          </p>
+        )}
+      </section>
+
+      {/* Kategori Menu */}
+      <section className="mx-auto w-full max-w-6xl px-4 pt-6 lg:px-6 lg:pt-8">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h2 className="font-display text-[18px] font-extrabold tracking-tight text-[#071747] lg:text-xl">
+            Kategori Menu
+          </h2>
           <button
+            type="button"
             onClick={() => setCurrentView('menu')}
-            className="inline-flex items-center gap-2 rounded-full border border-[#D0E2FF] bg-white px-6 py-3 text-sm font-bold text-[#003d9b] shadow-sm transition-colors hover:bg-[#f3f2ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2 cursor-pointer"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-2 py-1 text-xs font-bold text-[#003d9b] transition-colors hover:bg-[#eef3ff]"
           >
-            <span>Lihat Semua Menu{menuItems.length > 0 ? ` (${menuItems.length} Item)` : ''}</span>
-            <span className="material-symbols-outlined text-[18px]">restaurant_menu</span>
+            <span>Semua</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
           </button>
         </div>
-      </section>
 
-      {/* How Dine-In Ordering Works at Table */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6 md:py-10">
-        <div className="rounded-2xl border border-[#dce1ff] bg-[#f3f2ff] p-6 md:p-8">
-          <div className="mx-auto mb-6 max-w-lg text-center">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#bb0016]">
-              Langkah Mudah
-            </span>
-            <h2 className="mt-1 text-xl font-bold text-[#071747] md:text-2xl">
-              {isTableChosen ? `Santai di Meja ${tableLabel}` : 'Santai di Kedai Kami'}
-            </h2>
-            <p className="mt-1 text-[13px] text-[#434654]">
-              Tak perlu antre di kasir. Nikmati layanan cepat langsung ke mejamu.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="flex items-start gap-3 rounded-2xl border border-[#D0E2FF] bg-white p-4 shadow-sm">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#003d9b] text-base font-bold text-white">
-                1
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-sm font-bold text-[#071747]">Pilih Menu Favorit</span>
-                <p className="text-[13px] leading-relaxed text-[#434654]">
-                  Eksplorasi susu segar murni, cemilan hangat, atau paket hemat.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border border-[#D0E2FF] bg-white p-4 shadow-sm">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#003d9b] text-base font-bold text-white">
-                2
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-sm font-bold text-[#071747]">Kirim Pesanan Meja</span>
-                <p className="text-[13px] leading-relaxed text-[#434654]">
-                  Konfirmasi pesanan tanpa ribet mengetik ulang alamat pengantaran.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border border-[#D0E2FF] bg-white p-4 shadow-sm">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#bb0016] text-base font-bold text-white">
-                3
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-sm font-bold text-[#071747]">Pesanan Diantar</span>
-                <p className="text-[13px] leading-relaxed text-[#434654]">
-                  Pramusaji mengantarkan hidangan segar langsung ke mejamu.
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {categoryCards.map((category) => (
+            <button
+              key={category.category}
+              type="button"
+              onClick={() => openCategory(category.category)}
+              className="group flex cursor-pointer flex-col rounded-2xl border border-[#e6ecfa] bg-white p-2 text-left shadow-[0_4px_14px_rgba(7,23,71,0.04)] transition-all hover:-translate-y-0.5 hover:border-[#c9d8fb] hover:shadow-[0_10px_24px_rgba(7,23,71,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+            >
+              <MenuThumb
+                name={category.fallbackName}
+                category={category.category}
+                image={category.photo}
+                className="h-[72px] w-full rounded-xl lg:h-24"
+              />
+              <span className="mt-2 block truncate font-display text-[13px] font-bold leading-tight text-[#071747] group-hover:text-[#003d9b]">
+                {category.shortLabel}
+              </span>
+              <span className="mt-0.5 block text-[11px] font-medium text-[#7b8499]">
+                {menuLoadStatus === 'ready' ? `${category.count} ${category.unit}` : 'Lihat menu'}
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 
-      {/* Location & opening hours */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6 md:py-10">
-        <div className="grid gap-5 rounded-2xl border border-[#D0E2FF] bg-white p-5 shadow-sm md:grid-cols-5 md:p-6">
-          <div className="flex flex-col gap-4 md:col-span-3">
+      {/* Info kedai ringkas di mobile, lengkap dengan peta di desktop */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-4 pt-6 lg:px-6 lg:pb-10 lg:pt-8">
+        <div className="grid gap-4 rounded-3xl border border-[#e6ecfa] bg-white p-4 shadow-[0_4px_14px_rgba(7,23,71,0.04)] lg:grid-cols-5 lg:gap-6 lg:p-6">
+          <div className="flex flex-col gap-3 lg:col-span-3">
             <div>
-              <h2 className="text-xl font-bold text-[#071747] md:text-2xl">Mampir ke Kedai</h2>
-              <p className="mt-1 max-w-md text-[13px] leading-relaxed text-[#434654] md:text-sm">
+              <h2 className="font-display text-[17px] font-extrabold tracking-tight text-[#071747] lg:text-xl">
+                Mampir ke Kedai
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#5b6578] lg:text-sm">
                 {BUSINESS.address.street}, {BUSINESS.address.area}, {BUSINESS.address.region}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 ${
-                  open
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-[#ffdad6] bg-[#fff5f4] text-[#bb0016]'
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
+                  open ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-[#ffdad6] bg-[#fff5f4] text-[#bb0016]'
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-[#bb0016]'}`}
-                />
+                <span className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-[#bb0016]'}`} aria-hidden="true" />
                 {open ? 'Buka sekarang' : 'Tutup'}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dce1ff] bg-[#f3f2ff] px-3 py-1.5 text-[#071747]">
-                <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#003d9b]">schedule</span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#e6ecfa] bg-[#f6f8ff] px-2.5 py-1 text-[#071747]">
+                <span className="material-symbols-outlined text-[14px] text-[#003d9b]" aria-hidden="true">schedule</span>
                 {HOURS_LABEL}
               </span>
-              <a
-                href={BUSINESS.mapsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#dce1ff] bg-white px-3 py-1.5 text-[#071747] transition-colors hover:border-[#003d9b]"
-              >
-                <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#ffbb26]">star</span>
-                {ratingLabel()} · {BUSINESS.reviewCount} ulasan
-              </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
               <a
                 href={BUSINESS.directionsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#003d9b] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0052cc] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#003d9b] px-4 py-2 text-[11.5px] font-bold text-white transition-colors hover:bg-[#0052cc]"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">near_me</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">near_me</span>
                 Petunjuk Arah
               </a>
               <a
                 href={waLink('Halo Shi Boss, saya mau tanya soal lokasi dan jam buka.')}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#D0E2FF] bg-white px-5 py-2.5 text-xs font-bold text-[#003d9b] transition-colors hover:bg-[#f3f2ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e6ecfa] bg-white px-4 py-2 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#f4f7ff]"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span>
                 WhatsApp
               </a>
+              <button
+                type="button"
+                onClick={() => setIsWaiterModalOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ffdad6] bg-[#fff7f6] px-4 py-2 text-[11.5px] font-bold text-[#bb0016] transition-colors hover:bg-[#ffdad6]/50"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">room_service</span>
+                Panggil Pelayan
+              </button>
             </div>
-            <p className="text-xs text-[#737685]">
-              Telepon: <a href={BUSINESS.phoneHref} className="font-semibold text-[#003d9b] hover:underline">{BUSINESS.phone}</a>
+            <p className="text-[11px] text-[#8a93a6]">
+              Telepon:{' '}
+              <a href={BUSINESS.phoneHref} className="font-semibold text-[#003d9b] hover:underline">
+                {BUSINESS.phone}
+              </a>
               <span className="mx-1.5" aria-hidden="true">·</span>
               Plus Code: {BUSINESS.plusCode}
             </p>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="hidden lg:col-span-2 lg:block">
             <iframe
               title="Peta lokasi Susu Segar Shi Boss di Condongcatur"
               src={BUSINESS.mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="h-56 w-full rounded-xl border border-[#D0E2FF] md:h-full md:min-h-[260px]"
+              className="h-full min-h-[220px] w-full rounded-2xl border border-[#e6ecfa]"
             />
           </div>
         </div>

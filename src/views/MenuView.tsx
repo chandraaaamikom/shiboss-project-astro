@@ -1,22 +1,29 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useOrder } from '../context/OrderContext';
 import { formatRupiah } from '../lib/format';
 import { MenuThumb } from '../components/MenuThumb';
 import { MenuCategory, MenuItem } from '../types';
-import { MENU_SECTIONS } from '../data/menuCategories';
+import { MENU_SECTIONS, MENU_SECTION_BY_CATEGORY } from '../data/menuCategories';
 import { filterMenuBySearch } from '../lib/menuSearch';
 
+type SortKey = 'populer' | 'termurah' | 'termahal';
+
+const SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
+  { key: 'populer', label: 'Terpopuler' },
+  { key: 'termurah', label: 'Termurah' },
+  { key: 'termahal', label: 'Termahal' },
+];
+
 const TONE_CLASSES = {
-  blue: 'bg-[#dae2ff] text-[#003d9b]',
-  red: 'bg-[#ffdad6] text-[#bb0016]',
-  amber: 'bg-[#fff2d1] text-[#8a5300]',
-  violet: 'bg-[#f0e4ff] text-[#5b2a86]',
-  green: 'bg-[#d9f5ef] text-[#00695c]',
+  blue: 'bg-[#e8efff] text-[#003d9b]',
+  red: 'bg-[#ffe9e6] text-[#bb0016]',
+  amber: 'bg-[#fff2d6] text-[#8a5300]',
+  violet: 'bg-[#f2e9ff] text-[#5b2a86]',
+  green: 'bg-[#e1f6f0] text-[#00695c]',
 } as const;
 
 export const MenuView: React.FC = () => {
   const {
-    tableLabel,
     cartItems,
     addToCart,
     updateCartQuantity,
@@ -29,26 +36,24 @@ export const MenuView: React.FC = () => {
     setMenuCategory,
   } = useOrder();
 
-  const activeCategory = menuCategory;
-  const [sortBy, setSortBy] = useState<'populer' | 'termurah' | 'termahal'>('populer');
+  const activeCategory: MenuCategory = menuCategory;
+  const [sortBy, setSortBy] = useState<SortKey>('populer');
 
-  // Filter & sort
+  // Always work on a copy: filterMenuBySearch returns the same array when the
+  // query is empty and sorting must never mutate the catalog order.
   const filteredItems = useMemo(() => {
-    let result = filterMenuBySearch(menuItems, searchQuery);
+    const result = [...filterMenuBySearch(menuItems, searchQuery)];
 
-    // Category filter
     if (activeCategory !== 'all') {
-      result = result.filter((item) => item.category === activeCategory);
+      return result.filter((item) => item.category === activeCategory);
     }
 
-    // Sort
     if (sortBy === 'termurah') {
       result.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'termahal') {
       result.sort((a, b) => b.price - a.price);
     } else {
-      // Populer
-      result.sort((a, b) => (b.isPopular ? 1 : 0) - (a.isPopular ? 1 : 0));
+      result.sort((a, b) => Number(Boolean(b.isPopular)) - Number(Boolean(a.isPopular)));
     }
 
     return result;
@@ -59,23 +64,48 @@ export const MenuView: React.FC = () => {
     () =>
       MENU_SECTIONS.map((section) => ({
         ...section,
-        count: filteredItems.filter((item) => item.category === section.category).length,
-      })).filter((section) => section.count > 0),
+        items: filteredItems.filter((item) => item.category === section.category),
+      })).filter((section) => section.items.length > 0),
     [filteredItems],
   );
 
-  // Helper to find total count of a menu item in cart
-  const getItemCartQuantity = (itemId: string) => {
-    return cartItems
-      .filter((ci) => ci.item.id === itemId)
-      .reduce((acc, curr) => acc + curr.quantity, 0);
+  const sortedFlatItems = useMemo(() => {
+    const result = [...filteredItems];
+    if (sortBy === 'termurah') {
+      result.sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'termahal') {
+      result.sort((a, b) => b.price - a.price);
+    } else {
+      result.sort((a, b) => Number(Boolean(b.isPopular)) - Number(Boolean(a.isPopular)));
+    }
+    return result;
+  }, [filteredItems, sortBy]);
+
+  const getItemCartQuantity = (itemId: string) =>
+    cartItems.filter((ci) => ci.item.id === itemId).reduce((acc, curr) => acc + curr.quantity, 0);
+
+  const getFirstCartItemId = (itemId: string) =>
+    cartItems.find((ci) => ci.item.id === itemId)?.cartItemId;
+
+  const handleSelectCategory = (category: MenuCategory) => {
+    setMenuCategory(category);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const getFirstCartItemId = (itemId: string) => {
-    return cartItems.find((ci) => ci.item.id === itemId)?.cartItemId;
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setMenuCategory('all');
   };
 
-  const renderCard = (item: MenuItem) => {
+  const handleRowTap = (item: MenuItem) => {
+    if ((item.optionGroups?.length ?? 0) > 0) {
+      setCustomizeModalItem(item);
+    } else {
+      addToCart(item, 1);
+    }
+  };
+
+  const renderRow = (item: MenuItem) => {
     const qtyInCart = getItemCartQuantity(item.id);
     const cartItemId = getFirstCartItemId(item.id);
     const hasOptions = (item.optionGroups?.length ?? 0) > 0;
@@ -83,161 +113,216 @@ export const MenuView: React.FC = () => {
     return (
       <article
         key={item.id}
-        className="group flex flex-col justify-between rounded-2xl border border-[#D0E2FF] bg-white p-4 shadow-sm transition-colors hover:border-[#c3c6d6]"
+        className="group flex items-start gap-3 rounded-2xl border border-[#e6ecfa] bg-white p-2.5 shadow-[0_2px_10px_rgba(7,23,71,0.035)] transition-colors hover:border-[#c9d8fb]"
       >
-        <div className="flex flex-col gap-3">
-          <div className="relative">
-            <MenuThumb
-              name={item.name}
-              category={item.category}
-              image={item.image}
-              className="aspect-[4/3] w-full rounded-xl"
-            />
+        <button
+          type="button"
+          onClick={() => handleRowTap(item)}
+          aria-label={`Lihat ${item.name}`}
+          className="shrink-0 cursor-pointer overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+        >
+          <MenuThumb
+            name={item.name}
+            category={item.category}
+            image={item.image}
+            className="h-[76px] w-[76px] rounded-xl"
+          />
+        </button>
+
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="min-w-0">
             {item.badge && (
-              <span className="absolute left-2 top-2 rounded-full bg-[#bb0016] px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+              <span className="mb-1 inline-flex items-center rounded-full bg-[#fff0ee] px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-[#bb0016]">
                 {item.badge}
               </span>
             )}
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <h3 className="line-clamp-1 text-[15px] font-bold text-[#071747]">{item.name}</h3>
-            <p className="line-clamp-2 text-[13px] leading-relaxed text-[#434654]">{item.description}</p>
-          </div>
-        </div>
-
-        <div className="mt-3 flex items-center justify-between border-t border-[#ebedff] pt-3">
-          <span className="text-base font-extrabold text-[#003d9b]">
-            {formatRupiah(item.price)}
-          </span>
-
-          {hasOptions ? (
             <button
-              onClick={() => setCustomizeModalItem(item)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#003d9b] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
               type="button"
+              onClick={() => handleRowTap(item)}
+              className="block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] rounded"
             >
-              <span className="material-symbols-outlined text-[16px]">tune</span>
-              <span>Pilih</span>
+              <h3 className="line-clamp-1 text-[13.5px] font-bold leading-snug text-[#071747] transition-colors group-hover:text-[#003d9b]">
+                {item.name}
+              </h3>
             </button>
-          ) : qtyInCart > 0 && cartItemId ? (
-            <div className="flex items-center gap-1 rounded-full bg-[#e4e7ff] p-1">
+            <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[#6b7488]">
+              {item.description}
+            </p>
+          </div>
+
+          <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+            <span className="text-[13.5px] font-extrabold tracking-tight text-[#003d9b]">
+              {formatRupiah(item.price)}
+            </span>
+
+            {hasOptions ? (
               <button
-                onClick={() => updateCartQuantity(cartItemId, -1)}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-lg font-bold text-[#003d9b] shadow-sm transition-colors hover:bg-[#003d9b] hover:text-white"
                 type="button"
-                aria-label={`Kurangi ${item.name}`}
+                onClick={() => setCustomizeModalItem(item)}
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#b9cdf7] bg-white px-3.5 text-xs font-bold text-[#003d9b] transition-colors hover:border-[#003d9b] hover:bg-[#f3f7ff] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
               >
-                −
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  tune
+                </span>
+                <span>Pilih</span>
               </button>
-              <span className="w-6 text-center text-xs font-bold text-[#071747]">
-                {qtyInCart}
-              </span>
+            ) : qtyInCart > 0 && cartItemId ? (
+              <div className="flex items-center gap-0.5 rounded-full bg-[#eef3ff] p-1">
+                <button
+                  type="button"
+                  onClick={() => updateCartQuantity(cartItemId, -1)}
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#003d9b] shadow-sm transition-colors hover:bg-[#003d9b] hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  aria-label={`Kurangi ${item.name}`}
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    remove
+                  </span>
+                </button>
+                <span className="w-6 text-center text-xs font-extrabold tabular-nums text-[#071747]">
+                  {qtyInCart}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => updateCartQuantity(cartItemId, 1)}
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#003d9b] text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  aria-label={`Tambah ${item.name}`}
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    add
+                  </span>
+                </button>
+              </div>
+            ) : (
               <button
-                onClick={() => updateCartQuantity(cartItemId, 1)}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#003d9b] text-lg font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc]"
                 type="button"
-                aria-label={`Tambah ${item.name}`}
+                onClick={() => addToCart(item, 1)}
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#003d9b] px-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
               >
-                +
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  add
+                </span>
+                <span>Tambah</span>
               </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => addToCart(item, 1)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#003d9b] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
-              type="button"
-            >
-              <span className="material-symbols-outlined text-[16px]">add</span>
-              <span>Tambah</span>
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </article>
     );
   };
 
+  const activeSection = activeCategory === 'all' ? null : MENU_SECTION_BY_CATEGORY[activeCategory];
+  const trimmedQuery = searchQuery.trim();
+  const isFlatResult = activeCategory !== 'all' || trimmedQuery.length > 0;
+
   return (
-    <div className="flex flex-col w-full relative">
-      {/* Interactive Dine-In Filter Bar & Header */}
-      <section className="w-full bg-[#f3f2ff] px-4 md:px-6 py-8 border-b border-[#D0E2FF]">
-        <div className="max-w-7xl mx-auto flex flex-col gap-6">
-          {/* Context & Banner */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <div className="inline-flex items-center gap-1.5 text-[#003d9b] text-xs font-bold uppercase tracking-wider">
-                <span className="material-symbols-outlined text-[16px]">restaurant_menu</span>
-                <span>Katalog Resmi Meja {tableLabel}</span>
-              </div>
-              <h1 className="text-2xl md:text-4xl font-extrabold text-[#071747] tracking-tight">
-                Menu Shi Boss
+    <div className="flex w-full flex-col">
+      {/* Header: title, search, sort pills */}
+      <section className="w-full border-b border-[#edf1fb] bg-gradient-to-b from-[#f4f8ff] via-[#fafbff] to-[#fcfbff] px-4 pb-4 pt-4 lg:px-6 lg:pb-5 lg:pt-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3.5">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
+                Katalog Resmi Shi Boss
+              </span>
+              <h1 className="mt-0.5 font-display text-[26px] font-extrabold leading-tight tracking-tight text-[#071747] lg:text-4xl">
+                Menu Lengkap
               </h1>
-              <p className="text-xs md:text-sm text-[#434654] max-w-xl">
-                Pilih favoritmu dan nikmati kesegarannya langsung di Meja {tableLabel}! Pesanan langsung terkirim ke dapur.
+              <p className="mt-1 text-xs font-medium text-[#6b7488] lg:text-sm">
+                {menuLoadStatus === 'ready'
+                  ? `${menuItems.length} item tersedia · pilih favoritmu, bayar QRIS`
+                  : 'Memuat katalog menu Shi Boss...'}
               </p>
             </div>
+            <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-[#dce6fb] bg-white px-3 py-1.5 text-[11px] font-bold text-[#003d9b] shadow-sm sm:inline-flex">
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                qr_code_2
+              </span>
+              QRIS / E-Wallet
+            </span>
           </div>
 
-          {/* Search & Sorting Controls */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
-            <div className="md:col-span-8 flex items-center bg-white rounded-xl px-4 py-2.5 shadow-xs border border-[#c3c6d6] focus-within:border-[#003d9b] focus-within:shadow-sm transition-shadow">
-              <span className="material-symbols-outlined text-[#737685] text-[22px] mr-2">
-                search
-              </span>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari menu favoritmu (susu, cokelat, roti, ayam, nasi)..."
-                className="w-full bg-transparent border-none outline-none text-xs md:text-sm text-[#071747] placeholder:text-[#737685]"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="text-[#737685] hover:text-[#071747] text-xs font-bold"
-                >
-                  <span className="material-symbols-outlined text-[18px]">close</span>
-                </button>
-              )}
-            </div>
-
-            <div className="md:col-span-4 flex items-center bg-white rounded-xl px-4 py-2.5 shadow-xs border border-[#c3c6d6] relative">
-              <span className="material-symbols-outlined text-[#737685] text-[20px] mr-2">
-                sort
-              </span>
-              <label className="sr-only" htmlFor="sortDropdown">
-                Urutkan Menu
-              </label>
-              <select
-                id="sortDropdown"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full bg-transparent text-xs md:text-sm font-semibold text-[#071747] outline-none cursor-pointer pr-6 appearance-none"
+          <div
+            role="search"
+            className="flex w-full items-center gap-2 rounded-2xl border border-[#dfe7fb] bg-white px-3.5 py-1 shadow-[0_4px_16px_rgba(7,23,71,0.04)] transition-colors focus-within:border-[#003d9b] lg:max-w-xl"
+          >
+            <span className="material-symbols-outlined text-[20px] text-[#8a93a6]" aria-hidden="true">
+              search
+            </span>
+            <input
+              type="text"
+              inputMode="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari menu favoritmu (susu, cokelat, roti, ayam)..."
+              aria-label="Cari menu"
+              className="h-10 w-full min-w-0 border-none bg-transparent text-[13px] text-[#071747] outline-none placeholder:text-[#8a93a6]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Hapus pencarian"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6b7488] transition-colors hover:bg-[#f1f4ff] hover:text-[#071747]"
               >
-                <option value="populer">Terpopuler</option>
-                <option value="termurah">Harga Terendah</option>
-                <option value="termahal">Harga Tertinggi</option>
-              </select>
-              <span className="material-symbols-outlined text-[#737685] pointer-events-none absolute right-4 text-[18px]">
-                expand_more
-              </span>
-            </div>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            )}
           </div>
 
-          {/* Category Filter Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar" role="group" aria-label="Urutkan menu">
+            <span className="hidden shrink-0 items-center gap-1 pr-1 text-[11px] font-semibold text-[#7b8499] sm:inline-flex">
+              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                swap_vert
+              </span>
+              Urutkan
+            </span>
+            {SORT_OPTIONS.map((option) => {
+              const active = sortBy === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  onClick={() => setSortBy(option.key)}
+                  aria-pressed={active}
+                  className={`inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-[11.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
+                    active
+                      ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
+                      : 'border-[#e1e8f8] bg-white text-[#4b5565] hover:border-[#b9cdf7] hover:text-[#003d9b]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Sticky category tabs */}
+      <div className="sticky top-14 z-30 border-b border-[#e9eefb] bg-[#fcfbff]/95 backdrop-blur-md lg:top-[72px]">
+        <div className="mx-auto w-full max-w-7xl px-4 lg:px-6">
+          <div
+            role="tablist"
+            aria-label="Kategori menu"
+            className="no-scrollbar flex h-[52px] items-center gap-2 overflow-x-auto"
+          >
             <button
-              onClick={() => setMenuCategory('all')}
-              aria-pressed={activeCategory === 'all'}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs md:text-sm font-bold transition-all cursor-pointer ${
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === 'all'}
+              onClick={() => handleSelectCategory('all')}
+              className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
                 activeCategory === 'all'
-                  ? 'bg-[#003d9b] text-white shadow-sm'
-                  : 'bg-white text-[#071747] hover:bg-[#e4e7ff] border border-[#D0E2FF]'
+                  ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
+                  : 'border-[#e3e9f8] bg-white text-[#3f4a60] hover:border-[#b9cdf7] hover:text-[#003d9b]'
               }`}
             >
               <span>Semua</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                  activeCategory === 'all' ? 'bg-white/20 text-white' : 'bg-[#ebedff] text-[#003d9b]'
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
+                  activeCategory === 'all' ? 'bg-white/20 text-white' : 'bg-[#f1f4ff] text-[#003d9b]'
                 }`}
               >
                 {menuItems.length}
@@ -250,18 +335,20 @@ export const MenuView: React.FC = () => {
               return (
                 <button
                   key={section.category}
-                  onClick={() => setMenuCategory(section.category)}
-                  aria-pressed={isActive}
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs md:text-sm font-bold transition-all cursor-pointer ${
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectCategory(section.category)}
+                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
                     isActive
-                      ? 'bg-[#003d9b] text-white shadow-sm'
-                      : 'bg-white text-[#071747] hover:bg-[#e4e7ff] border border-[#D0E2FF]'
+                      ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
+                      : 'border-[#e3e9f8] bg-white text-[#3f4a60] hover:border-[#b9cdf7] hover:text-[#003d9b]'
                   }`}
                 >
-                  <span>{section.title}</span>
+                  <span>{section.shortLabel}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-[#ebedff] text-[#003d9b]'
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-[#f1f4ff] text-[#003d9b]'
                     }`}
                   >
                     {count}
@@ -271,84 +358,128 @@ export const MenuView: React.FC = () => {
             })}
           </div>
         </div>
-      </section>
+      </div>
 
-      {menuLoadStatus !== 'ready' && (
-        <div role={menuLoadStatus === 'loading' ? 'status' : 'alert'} className="mx-auto mt-6 max-w-7xl rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
-          {menuLoadStatus === 'loading' && 'Memuat menu terbaru...'}
-          {menuLoadStatus === 'unavailable' && 'Katalog belum tersedia: koneksi Supabase belum dikonfigurasi.'}
-          {menuLoadStatus === 'error' && 'Menu gagal dimuat dari Supabase. Coba muat ulang halaman.'}
-        </div>
-      )}
+      {/* Catalog */}
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-4 lg:px-6 lg:pt-6">
+        {menuLoadStatus === 'loading' && (
+          <div role="status" className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="flex items-center gap-3 rounded-2xl border border-[#e9eefb] bg-white p-2.5">
+                <div className="h-[76px] w-[76px] shrink-0 animate-pulse rounded-xl bg-[#e9eefb]" />
+                <div className="flex flex-1 flex-col gap-2">
+                  <div className="h-3.5 w-2/3 animate-pulse rounded bg-[#e9eefb]" />
+                  <div className="h-3 w-full animate-pulse rounded bg-[#f1f4fb]" />
+                  <div className="h-4 w-20 animate-pulse rounded bg-[#e9eefb]" />
+                </div>
+              </div>
+            ))}
+            <span className="sr-only">Memuat menu terbaru...</span>
+          </div>
+        )}
 
-      {/* Main Catalog Content */}
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 flex flex-col gap-10 w-full mb-28">
-        {/* If searching or category is active, display filtered or sectioned view */}
-        {menuLoadStatus === 'ready' && activeCategory === 'all' && !searchQuery ? (
-          <>
+        {menuLoadStatus === 'unavailable' && (
+          <p role="alert" className="rounded-2xl border border-dashed border-[#dfe7fb] bg-white px-4 py-8 text-center text-[13px] text-[#6b7488]">
+            Katalog belum tersedia: koneksi menu belum dikonfigurasi.
+          </p>
+        )}
+
+        {menuLoadStatus === 'error' && (
+          <p role="alert" className="rounded-2xl border border-[#ffd6d2] bg-[#fff7f6] px-4 py-8 text-center text-[13px] text-[#bb0016]">
+            Menu gagal dimuat. Coba muat ulang halaman.
+          </p>
+        )}
+
+        {menuLoadStatus === 'ready' && !isFlatResult && (
+          <div className="flex flex-col gap-7 lg:gap-9">
             {groupedSections.map((section) => (
-              <section key={section.category} className="flex flex-col gap-4">
-                <div className="flex items-center justify-between pb-1 border-b border-[#ebedff]">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${TONE_CLASSES[section.tone]}`}>
-                      <span className="material-symbols-outlined text-[18px]">{section.icon}</span>
-                    </div>
-                    <div>
-                      <h2 className="font-bold text-lg md:text-xl text-[#071747]">{section.title}</h2>
-                      <p className="text-xs text-[#434654]">{section.description}</p>
+              <section key={section.category} aria-labelledby={`section-${section.category}`}>
+                <div className="mb-2.5 flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${TONE_CLASSES[section.tone]}`}
+                      aria-hidden="true"
+                    >
+                      <span className="material-symbols-outlined text-[19px]">{section.icon}</span>
+                    </span>
+                    <div className="min-w-0">
+                      <h2
+                        id={`section-${section.category}`}
+                        className="truncate font-display text-[15.5px] font-extrabold tracking-tight text-[#071747] lg:text-lg"
+                      >
+                        {section.title}
+                      </h2>
+                      <p className="truncate text-[11.5px] text-[#7b8499]">{section.description}</p>
                     </div>
                   </div>
-                  <span className="text-xs text-[#003d9b] font-bold hidden sm:inline-block">
-                    {section.count} {section.unit}
+                  <span className="shrink-0 rounded-full bg-[#f1f4ff] px-2.5 py-1 text-[10.5px] font-bold text-[#003d9b]">
+                    {section.items.length} {section.unit}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {filteredItems
-                    .filter((item) => item.category === section.category)
-                    .map(renderCard)}
+                <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+                  {section.items.map(renderRow)}
                 </div>
               </section>
             ))}
+
             {groupedSections.length === 0 && (
-              <p className="rounded-2xl border border-[#D0E2FF] bg-white p-6 text-center text-sm text-[#434654]">
+              <p className="rounded-2xl border border-[#e3e9f8] bg-white p-8 text-center text-sm text-[#6b7488]">
                 Menu belum tersedia. Silakan muat ulang halaman.
               </p>
             )}
-          </>
-        ) : menuLoadStatus === 'ready' ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-1 border-b border-[#ebedff]">
-              <span className="text-sm font-bold text-[#071747]">
-                Menampilkan {filteredItems.length} menu{' '}
-                {searchQuery ? `untuk "${searchQuery}"` : ''}
-              </span>
+          </div>
+        )}
+
+        {menuLoadStatus === 'ready' && isFlatResult && (
+          <div className="flex flex-col gap-3">
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-display text-[16px] font-extrabold tracking-tight text-[#071747] lg:text-lg">
+                  {trimmedQuery
+                    ? `Hasil pencarian "${trimmedQuery}"`
+                    : activeSection?.title ?? 'Menu'}
+                </h2>
+                <p className="mt-0.5 text-[11.5px] text-[#7b8499]">
+                  Menampilkan {sortedFlatItems.length} menu
+                  {trimmedQuery ? ` untuk "${trimmedQuery}"` : ''}
+                  {!trimmedQuery && activeSection ? ` · ${activeSection.description}` : ''}
+                </p>
+              </div>
+              {(trimmedQuery || activeCategory !== 'all') && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="shrink-0 cursor-pointer rounded-full border border-[#dfe7fb] bg-white px-3 py-1.5 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#f1f4ff]"
+                >
+                  Reset
+                </button>
+              )}
             </div>
-            {filteredItems.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {filteredItems.map(renderCard)}
+
+            {sortedFlatItems.length > 0 ? (
+              <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+                {sortedFlatItems.map(renderRow)}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-12 text-center bg-white rounded-2xl border border-[#D0E2FF] p-6">
-                <span className="material-symbols-outlined text-[#c3c6d6] text-[48px] mb-2">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#e3e9f8] bg-white px-6 py-12 text-center">
+                <span className="material-symbols-outlined mb-2 text-[44px] text-[#c3cce0]" aria-hidden="true">
                   search_off
                 </span>
-                <h3 className="font-bold text-base text-[#071747]">Menu Tidak Ditemukan</h3>
-                <p className="text-xs text-[#434654] mt-1 max-w-sm">
+                <h3 className="font-display text-base font-bold text-[#071747]">Menu Tidak Ditemukan</h3>
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#6b7488]">
                   Coba kata kunci lain atau pilih kategori Semua untuk melihat pilihan menu lengkap Shi Boss.
                 </p>
                 <button
-                  onClick={() => {
-                    setSearchQuery('');
-                    setMenuCategory('all');
-                  }}
-                  className="mt-4 px-4 py-2 rounded-full bg-[#003d9b] text-white text-xs font-bold"
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="mt-4 cursor-pointer rounded-full bg-[#003d9b] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0052cc]"
                 >
                   Reset Pencarian
                 </button>
               </div>
             )}
           </div>
-        ) : null}
+        )}
       </div>
     </div>
   );

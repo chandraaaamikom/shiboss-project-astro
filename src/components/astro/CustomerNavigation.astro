@@ -3,72 +3,177 @@ import { MASCOT_LOGO_URL } from '../../lib/brand';
 import { formatRupiah } from '../../lib/format';
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const searchQuery = Astro.url.searchParams.get('q') ?? '';
+
 const navItems = [
-  { label: 'Beranda', href: '/' },
-  { label: 'Menu', href: '/menu' },
-  { label: 'Keranjang', href: '/cart' },
-  { label: 'Pesanan', href: '/order' },
-];
+  { key: 'beranda', label: 'Beranda', href: '/', icon: 'home' },
+  { key: 'menu', label: 'Menu', href: '/menu', icon: 'restaurant_menu' },
+  { key: 'keranjang', label: 'Keranjang', href: '/cart', icon: 'shopping_bag' },
+  { key: 'pesanan', label: 'Pesanan', href: '/order', icon: 'receipt_long' },
+] as const;
+
+const isActive = (key: (typeof navItems)[number]['key']) => {
+  if (key === 'beranda') return currentPath === '/';
+  if (key === 'menu') return currentPath === '/menu';
+  if (key === 'keranjang') return currentPath === '/cart' || currentPath === '/checkout';
+  return currentPath === '/order' || currentPath === '/payment';
+};
 ---
 
-<header class="fixed top-0 left-0 w-full z-50 bg-white border-b border-[#D0E2FF] shadow-sm">
-  <div class="h-20 w-full px-4 md:px-6 max-w-7xl mx-auto flex items-center justify-between gap-3">
-    <a href="/" class="flex min-w-0 items-center gap-2.5 sm:gap-3 text-left hover:opacity-90" aria-label="Kedai Susu Segar Shi Boss - Beranda">
-      <img alt="Shi Boss Mascot Logo" class="h-8 md:h-9 w-auto shrink-0 object-contain" src={MASCOT_LOGO_URL} />
-      <span class="flex min-w-0 flex-col">
-        <span class="truncate font-bold text-[#003d9b] text-[13px] leading-tight tracking-tight sm:text-base md:text-lg">Kedai Susu Segar Shi Boss</span>
-        <span class="truncate text-[10px] md:text-xs text-[#bb0016] tracking-wide uppercase font-bold">Susu Segar, Rasa Juara!</span>
-      </span>
-    </a>
-    <nav aria-label="Navigasi pelanggan" class="hidden lg:flex items-center gap-1 bg-[#f3f2ff] p-1 rounded-full border border-[#dce1ff]">
-      {navItems.map((item) => {
-        const active = currentPath === item.href;
-        return <a href={item.href} aria-current={active ? 'page' : undefined} class:list={["px-4 py-1.5 rounded-full transition-colors font-semibold text-sm", active ? "bg-[#003d9b] text-white shadow-sm" : "text-[#434654] hover:bg-[#ebedff] hover:text-[#071747]"]}>{item.label}</a>;
-      })}
-    </nav>
-    <div class="flex items-center gap-2 md:gap-3">
-      <form action="/menu" method="get" class="hidden sm:flex items-center bg-[#f3f2ff] border border-[#c3c6d6] rounded-full px-3 py-1.5 w-40 xl:w-60 focus-within:border-[#003d9b] focus-within:bg-white">
-        <span class="material-symbols-outlined text-[#737685] text-[18px] mr-1.5" aria-hidden="true">search</span>
-        <input type="search" name="q" value={searchQuery} placeholder="Cari menu favoritmu..." aria-label="Cari menu" class="bg-transparent border-none outline-none text-xs text-[#071747] placeholder:text-[#737685] w-full" />
-      </form>
-      <a href="/cart" class="flex items-center gap-1.5 bg-[#bb0016] hover:bg-[#e32128] text-white px-3 md:px-4 py-1.5 rounded-full shrink-0" aria-label="Buka Keranjang">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
-        <span class="text-[10px] font-bold bg-white text-[#bb0016] min-w-4 h-4 rounded-full flex items-center justify-center" data-cart-count>0</span>
-        <span class="text-xs md:text-sm font-bold hidden sm:inline ml-1" data-cart-total>{formatRupiah(0)}</span>
+<header class="fixed inset-x-0 top-0 z-50">
+  <div class="h-14 w-full border-b border-[#e6ecfa] bg-white/95 px-4 backdrop-blur-md lg:h-[72px] lg:px-6">
+    <div class="mx-auto flex h-full max-w-7xl items-center justify-between gap-3">
+      <!-- Brand -->
+      <a href="/" class="flex min-w-0 items-center gap-2 text-left hover:opacity-90 lg:gap-3" aria-label="Kedai Susu Segar Shi Boss - Beranda">
+        <img alt="" class="h-8 w-auto shrink-0 object-contain lg:h-9" src={MASCOT_LOGO_URL} width="72" height="40" />
+        <span class="flex min-w-0 flex-col">
+          <span class="truncate font-display text-[17px] font-extrabold leading-none tracking-tight text-[#003d9b] lg:text-lg">
+            <span class="lg:hidden">Shi Boss</span>
+            <span class="hidden lg:inline">Kedai Susu Segar Shi Boss</span>
+          </span>
+          <span class="mt-1 hidden truncate text-[10px] font-bold uppercase tracking-wide text-[#bb0016] lg:block lg:text-xs">
+            Susu Segar, Rasa Juara!
+          </span>
+        </span>
       </a>
+
+      <!-- Desktop navigation -->
+      <nav aria-label="Navigasi pelanggan" class="hidden items-center gap-1 rounded-full border border-[#e3e9fb] bg-[#f4f6ff] p-1 lg:flex">
+        {navItems.map((item) => {
+          const active = isActive(item.key);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
+                active ? 'bg-[#003d9b] text-white shadow-sm' : 'text-[#4b5565] hover:bg-white hover:text-[#071747]',
+              ]}
+            >
+              <span>{item.label}</span>
+              {item.key === 'keranjang' && <span class="rounded-full text-[11px] font-bold" data-cart-count>0</span>}
+            </a>
+          );
+        })}
+      </nav>
+
+      <!-- Right side: desktop search + cart pill; mobile optional chosen-table chip -->
+      <div class="flex items-center gap-2 md:gap-3">
+        <form action="/menu" method="get" class="hidden items-center rounded-full border border-[#dfe6f8] bg-[#f6f8ff] px-3 py-1.5 transition-colors focus-within:border-[#003d9b] focus-within:bg-white sm:flex lg:w-44 xl:w-56" role="search">
+          <span class="material-symbols-outlined mr-1.5 text-[18px] text-[#7b8499]" aria-hidden="true">search</span>
+          <input
+            type="search"
+            name="q"
+            value={searchQuery}
+            placeholder="Cari menu favoritmu..."
+            aria-label="Cari menu"
+            class="w-full border-none bg-transparent text-xs text-[#071747] outline-none placeholder:text-[#7b8499]"
+          />
+        </form>
+
+        <a href="/cart" class="hidden shrink-0 items-center gap-1.5 rounded-full bg-[#bb0016] px-3 py-1.5 text-white transition-colors hover:bg-[#d4111f] lg:flex" aria-label="Buka Keranjang">
+          <span class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
+            <span class="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-[#bb0016] shadow-sm" data-cart-count data-cart-badge>0</span>
+          </span>
+          <span class="ml-1 hidden text-sm font-bold sm:inline" data-cart-total>{formatRupiah(0)}</span>
+        </a>
+
+        <span
+          class="hidden items-center gap-1.5 rounded-full border border-[#dfe6f8] bg-[#f4f7ff] px-3 py-1.5 text-xs font-bold text-[#003d9b]"
+          data-table-chip
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_restaurant</span>
+          <span>Meja <span data-table-number></span></span>
+        </span>
+      </div>
     </div>
   </div>
-  <nav aria-label="Navigasi pelanggan mobile" class="lg:hidden flex items-center justify-between gap-2 border-t border-[#ebedff] px-3 py-1.5 bg-[#f3f2ff]/80">
-    <div class="flex min-w-0 items-center gap-1 overflow-x-auto">
-      {navItems.map((item) => {
-        const active = currentPath === item.href;
-        return <a href={item.href} aria-current={active ? 'page' : undefined} class:list={["px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap", active ? "bg-[#003d9b] text-white" : "text-[#434654] hover:bg-[#ebedff]"]}>{item.label === 'Keranjang' ? <>Keranjang (<span data-mobile-cart-count>0</span>)</> : item.label}</a>;
-      })}
-    </div>
-  </nav>
 </header>
+
+<!-- Mobile bottom navigation -->
+<nav
+  aria-label="Navigasi utama pelanggan"
+  class="fixed inset-x-0 bottom-0 z-50 border-t border-[#e6ecfa] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+>
+  <div class="grid h-16 grid-cols-4">
+    {navItems.map((item) => {
+      const active = isActive(item.key);
+      return (
+        <a
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          class:list={[
+            'relative flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold transition-colors',
+            active ? 'text-[#003d9b]' : 'text-[#8791a6]',
+          ]}
+        >
+          {active && <span class="absolute top-0 h-[3px] w-8 rounded-b-full bg-[#003d9b]" aria-hidden="true" />}
+          <span class="relative flex items-center">
+            <span
+              class:list={['material-symbols-outlined text-[23px]', active && 'is-filled']}
+              aria-hidden="true"
+            >{item.icon}</span>
+            {item.key === 'keranjang' && (
+              <span
+                class="absolute -right-3 -top-1.5 hidden h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#bb0016] px-1 text-[10px] font-bold leading-none text-white"
+                data-cart-count
+                data-nav-cart-count
+              >0</span>
+            )}
+          </span>
+          <span>{item.label}</span>
+        </a>
+      );
+    })}
+  </div>
+</nav>
 
 <script>
   const key = 'shiboss:app-state';
-  const updateCartSummary = () => {
-    const countNode = document.querySelector<HTMLElement>('[data-cart-count]');
-    const mobileCountNode = document.querySelector<HTMLElement>('[data-mobile-cart-count]');
-    const totalNode = document.querySelector<HTMLElement>('[data-cart-total]');
+  const formatRupiah = (value: number) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value).replace(/\s/g, '');
+
+  const updateCustomerShell = () => {
+    let state: { customer?: { cartItems?: unknown; tableNumber?: unknown } } = {};
     try {
-      const state = JSON.parse(sessionStorage.getItem(key) ?? '{}');
-      const items = Array.isArray(state.customer?.cartItems) ? state.customer.cartItems : [];
-      const count = items.reduce((sum: number, item: { quantity?: number }) => sum + (Number(item.quantity) || 0), 0);
-      const total = items.reduce((sum: number, item: { quantity?: number; unitPrice?: number }) => sum + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), 0);
-      if (countNode) countNode.textContent = String(count);
-      if (mobileCountNode) mobileCountNode.textContent = String(count);
-      if (totalNode) totalNode.textContent = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(total);
+      state = JSON.parse(sessionStorage.getItem(key) ?? '{}');
     } catch {
-      if (countNode) countNode.textContent = '0';
-      if (mobileCountNode) mobileCountNode.textContent = '0';
-      if (totalNode) totalNode.textContent = 'Rp0';
+      state = {};
     }
+    const items = Array.isArray(state.customer?.cartItems)
+      ? (state.customer?.cartItems as Array<{ quantity?: number; unitPrice?: number }>)
+      : [];
+    const count = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    const total = items.reduce(
+      (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0),
+      0
+    );
+
+    document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((node) => {
+      node.textContent = String(count);
+    });
+    document.querySelectorAll<HTMLElement>('[data-nav-cart-count]').forEach((node) => {
+      node.classList.toggle('hidden', count === 0);
+      node.classList.toggle('flex', count > 0);
+    });
+    document.querySelectorAll<HTMLElement>('[data-cart-badge]').forEach((node) => {
+      node.classList.toggle('hidden', count === 0);
+    });
+    document.querySelectorAll<HTMLElement>('[data-cart-total]').forEach((node) => {
+      node.textContent = formatRupiah(total);
+    });
+
+    const tableNumber = typeof state.customer?.tableNumber === 'string' ? state.customer.tableNumber.trim() : '';
+    document.querySelectorAll<HTMLElement>('[data-table-chip]').forEach((chip) => {
+      chip.classList.toggle('hidden', !tableNumber);
+      chip.classList.toggle('inline-flex', Boolean(tableNumber));
+      const label = chip.querySelector<HTMLElement>('[data-table-number]');
+      if (label) label.textContent = tableNumber;
+    });
   };
-  updateCartSummary();
-  window.addEventListener('shiboss:session-state', updateCartSummary);
-  document.addEventListener('astro:page-load', updateCartSummary);
+
+  updateCustomerShell();
+  window.addEventListener('shiboss:session-state', updateCustomerShell);
+  window.addEventListener('pageshow', updateCustomerShell);
+  document.addEventListener('astro:page-load', updateCustomerShell);
 </script>

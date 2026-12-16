@@ -1,13 +1,13 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import CustomerNavigation from '../components/astro/CustomerNavigation.astro';
-const { title = 'Pemesanan - Kedai Susu Segar Shi Boss', description = 'Pesan susu segar, milkshake, roti, dan camilan Shi Boss langsung dari meja. Jl. Selokan Mataram Cepit Baru No. 401, Condongcatur. Buka 17.00–01.30 WIB.' } = Astro.props;
+const { title = 'Pemesanan - Kedai Susu Segar Shi Boss', description = 'Pesan susu segar, milkshake, roti, dan camilan Shi Boss langsung dari meja. Jl. Selokan Mataram Cepit Baru No. 401, Condongcatur. Buka 17.00 - 01.30 WIB.' } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="min-h-screen bg-cream-canvas text-heading-charcoal flex flex-col font-sans">
+  <div class="flex min-h-screen flex-col bg-[#fcfbff] font-sans text-heading-charcoal">
     <CustomerNavigation />
-    <main class="w-full pt-[124px] lg:pt-20 flex-1 min-h-[calc(100vh-80px)]">
+    <main class="pb-safe-nav w-full flex-1 pt-14 lg:pt-[72px]">
       <slot />
     </main>
   </div>

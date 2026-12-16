@@ -8,7 +8,7 @@ export const Footer: React.FC = () => {
   const open = isOpenNow();
 
   return (
-    <footer className="w-full bg-[#ffffff] border-t border-[#D0E2FF] mt-10">
+    <footer className="mt-10 hidden w-full border-t border-[#f0f3fb] bg-white lg:block">
       <div className="w-full px-4 md:px-6 py-10 max-w-7xl mx-auto flex flex-col md:flex-row items-start justify-between gap-8">
         {/* Brand Overview */}
         <div className="flex flex-col gap-2 max-w-sm">

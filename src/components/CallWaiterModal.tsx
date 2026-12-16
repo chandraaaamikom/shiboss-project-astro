@@ -27,85 +27,123 @@ export const CallWaiterModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[#bb0016]">
-            <span className="material-symbols-outlined text-[24px]">room_service</span>
-            <h3 className="font-bold text-lg text-[#071747]">Panggil Pelayan Meja</h3>
-          </div>
-          <button
-            onClick={() => setIsWaiterModalOpen(false)}
-            className="w-8 h-8 rounded-full bg-[#f3f2ff] flex items-center justify-center text-[#737685] hover:text-[#071747]"
-          >
-            <span className="material-symbols-outlined text-[18px]">close</span>
-          </button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="waiter-title"
+      className="animate-fade-in fixed inset-0 z-[75] flex items-end justify-center bg-[#071747]/55 backdrop-blur-[2px] sm:items-center sm:p-4"
+      onClick={() => setIsWaiterModalOpen(false)}
+    >
+      <div
+        className="animate-sheet-up flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:rounded-[28px]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex shrink-0 justify-center pb-1 pt-2.5" aria-hidden="true">
+          <span className="h-1.5 w-10 rounded-full bg-[#dfe6f5]" />
         </div>
 
-        <div className="inline-flex items-center gap-1.5 bg-[#f3f2ff] px-3 py-1 rounded-full text-xs font-bold text-[#003d9b] self-start">
-          <span className="material-symbols-outlined text-[16px]">pin_drop</span>
-          <span>Permintaan untuk Meja {tableLabel}</span>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-[#071747]">Pilih Kebutuhan Anda:</span>
-          <div className="flex flex-col gap-1.5">
-            {reasons.map((reason) => (
-              <label
-                key={reason}
-                onClick={() => setSelectedReason(reason)}
-                className={`flex items-center justify-between px-3.5 py-2 rounded-xl text-xs cursor-pointer border transition-all ${
-                  selectedReason === reason
-                    ? 'bg-[#ebedff] border-[#0052cc] text-[#003d9b] font-bold'
-                    : 'bg-[#faf8ff] border-[#dce1ff] text-[#434654] hover:bg-[#f3f2ff]'
-                }`}
-              >
-                <span>{reason}</span>
-                {selectedReason === reason && (
-                  <span className="material-symbols-outlined text-[16px] text-[#0052cc]">
-                    check_circle
+        <div className="no-scrollbar flex-1 overflow-y-auto px-4 pb-2 pt-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fff0ee] text-[#bb0016]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px]">room_service</span>
+              </span>
+              <div>
+                <h3 id="waiter-title" className="font-display text-[16px] font-extrabold tracking-tight text-[#071747]">
+                  Panggil Pelayan
+                </h3>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#003d9b]">
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                    pin_drop
                   </span>
-                )}
-              </label>
-            ))}
+                  Meja {tableLabel}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsWaiterModalOpen(false)}
+              aria-label="Tutup panggilan pelayan"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#f2f5ff] text-[#5b6578] transition-colors hover:bg-[#e6ecfb] hover:text-[#071747]"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                close
+              </span>
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-2">
+            <span className="text-[12px] font-bold text-[#071747]">Pilih kebutuhanmu</span>
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label="Kebutuhan pelayan">
+              {reasons.map((reason) => {
+                const active = selectedReason === reason;
+                return (
+                  <button
+                    key={reason}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setSelectedReason(reason)}
+                    className={`flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-[12.5px] font-semibold transition-colors ${
+                      active
+                        ? 'border-[#003d9b] bg-[#f0f5ff] font-bold text-[#003d9b]'
+                        : 'border-[#e4eaf8] bg-white text-[#434654] hover:border-[#c2d3f7] hover:bg-[#fafbff]'
+                    }`}
+                  >
+                    <span>{reason}</span>
+                    <span
+                      className={`material-symbols-outlined text-[20px] ${active ? 'text-[#003d9b]' : 'text-[#a8b2c6]'}`}
+                      aria-hidden="true"
+                    >
+                      {active ? 'radio_button_checked' : 'radio_button_unchecked'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-1.5">
+            <label htmlFor="waiter-notes" className="text-[12px] font-semibold text-[#434654]">
+              Catatan tambahan (opsional)
+            </label>
+            <input
+              id="waiter-notes"
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="cth: Tolong bawakan sedotan kertas 2 buah"
+              className="h-12 w-full rounded-xl border border-[#dbe3f5] bg-[#f7f9ff] px-3.5 text-base text-[#071747] outline-none transition-colors placeholder:text-[#96a0b4] focus:border-[#003d9b] focus:bg-white sm:text-[13.5px]"
+            />
           </div>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-[#737685]">
-            Catatan Tambahan (Opsional):
-          </label>
-          <input
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="cth: Tolong bawakan sedotan kertas 2 buah"
-            className="w-full px-3 py-1.5 bg-[#f3f2ff] border border-[#c3c6d6] rounded-lg text-xs text-[#071747] outline-none focus:bg-white focus:border-[#003d9b]"
-          />
-        </div>
-
-        <div className="flex items-center gap-2 pt-2 border-t border-[#ebedff]">
+        <div className="flex shrink-0 items-center gap-2.5 border-t border-[#edf1fb] bg-white px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:pb-4">
           <button
+            type="button"
             onClick={() => setIsWaiterModalOpen(false)}
-            className="flex-1 py-2 px-4 rounded-full border border-[#c3c6d6] text-xs font-semibold text-[#434654] hover:bg-[#f3f2ff]"
+            className="h-12 flex-1 cursor-pointer rounded-2xl border border-[#d6e1f6] bg-white px-4 text-[13px] font-bold text-[#434654] transition-colors hover:bg-[#f7f9ff]"
           >
             Tutup
           </button>
           <button
+            type="button"
             onClick={handleSendCall}
             disabled={isCalling}
-            className="flex-1 py-2 px-4 rounded-full bg-[#bb0016] hover:bg-[#e32128] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5"
+            className="flex h-12 flex-[1.4] cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#bb0016] px-4 text-[13px] font-bold text-white shadow-sm transition-colors hover:bg-[#d4111f] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
           >
             {isCalling ? (
               <>
-                <span className="material-symbols-outlined text-[16px] animate-spin">
+                <span className="material-symbols-outlined animate-spin text-[18px]" aria-hidden="true">
                   progress_activity
                 </span>
-                <span>Memanggil...</span>
+                <span>Memanggil…</span>
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-[16px]">notifications_active</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  notifications_active
+                </span>
                 <span>Panggil Sekarang</span>
               </>
             )}

@@ -53,14 +53,33 @@ const CustomerRouteContent: React.FC<{ initialView: ViewType }> = ({ initialView
   );
 };
 
-export const CustomerRouteIsland: React.FC<{ view: ViewType; searchQuery?: string; tableNumber?: string }> = ({
-  view,
-  searchQuery = '',
-  tableNumber = '',
-}) => (
-  <AdminProvider>
-    <OrderProvider initialView={view} initialSearchQuery={searchQuery} initialTableNumber={tableNumber}>
-      <CustomerRouteContent initialView={view} />
-    </OrderProvider>
-  </AdminProvider>
-);
+/** Static builds (Cloudflare Pages) cannot see the request query during SSR, so
+ * QR/search/category links are also read from the browser URL on hydration. */
+function queryParamFromLocation(name: string): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+export const CustomerRouteIsland: React.FC<{
+  view: ViewType;
+  searchQuery?: string;
+  tableNumber?: string;
+  menuCategory?: string;
+}> = ({ view, searchQuery = '', tableNumber = '', menuCategory = 'all' }) => {
+  const resolvedSearch = searchQuery || queryParamFromLocation('q') || '';
+  const resolvedTable = tableNumber || queryParamFromLocation('table') || '';
+  const resolvedCategory = queryParamFromLocation('kategori') || menuCategory || 'all';
+
+  return (
+    <AdminProvider>
+      <OrderProvider
+        initialView={view}
+        initialSearchQuery={resolvedSearch}
+        initialTableNumber={resolvedTable}
+        initialMenuCategory={resolvedCategory}
+      >
+        <CustomerRouteContent initialView={view} />
+      </OrderProvider>
+    </AdminProvider>
+  );
+};
