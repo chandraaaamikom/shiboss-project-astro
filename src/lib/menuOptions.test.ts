@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   buildModifier,
   defaultOptionSelection,
+  hasCustomization,
   isOptionStateValid,
   modifierLabels,
   modifierPriceDelta,
@@ -68,6 +69,19 @@ test('option prices add to the base price and to snapshotted modifiers', () => {
   assert.equal(modifierPriceDelta(modifier), 3000);
   assert.deepEqual(modifierLabels(modifier), ['Panas', 'Roti Kapal', 'Keju']);
   assert.equal(modifierSummary(modifier), 'Panas, Roti Kapal, Keju');
+});
+
+test('only items with selectable option groups count as customizable', () => {
+  assert.equal(hasCustomization(item), true);
+  assert.equal(hasCustomization({ ...item, optionGroups: [] }), false);
+  assert.equal(hasCustomization({ ...item, optionGroups: undefined }), false);
+  assert.equal(
+    hasCustomization({
+      ...item,
+      optionGroups: [{ id: 'kosong', name: 'Kosong', selection: 'single', required: true, options: [] }],
+    }),
+    false,
+  );
 });
 
 test('items without option groups stay option-free', () => {

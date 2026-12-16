@@ -5,6 +5,7 @@ import { MenuThumb } from '../components/MenuThumb';
 import { MenuCategory, MenuItem } from '../types';
 import { MENU_SECTIONS, MENU_SECTION_BY_CATEGORY } from '../data/menuCategories';
 import { filterMenuBySearch } from '../lib/menuSearch';
+import { hasCustomization } from '../lib/menuOptions';
 import { ShibossCategory } from '../data/menuCategories';
 
 type SortKey = 'populer' | 'termurah' | 'termahal';
@@ -230,7 +231,7 @@ export const MenuView: React.FC = () => {
   };
 
   const handleRowTap = (item: MenuItem) => {
-    if ((item.optionGroups?.length ?? 0) > 0) {
+    if (hasCustomization(item)) {
       setCustomizeModalItem(item);
     } else {
       addToCart(item, 1);
@@ -240,7 +241,7 @@ export const MenuView: React.FC = () => {
   const renderRow = (item: MenuItem) => {
     const qtyInCart = getItemCartQuantity(item.id);
     const cartItemId = getFirstCartItemId(item.id);
-    const hasOptions = (item.optionGroups?.length ?? 0) > 0;
+    const hasOptions = hasCustomization(item);
 
     return (
       <article
@@ -287,18 +288,7 @@ export const MenuView: React.FC = () => {
               {formatRupiah(item.price)}
             </span>
 
-            {hasOptions ? (
-              <button
-                type="button"
-                onClick={() => setCustomizeModalItem(item)}
-                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#b9cdf7] bg-white px-3.5 text-xs font-bold text-[#003d9b] transition-colors hover:border-[#003d9b] hover:bg-[#f3f7ff] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
-              >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  tune
-                </span>
-                <span>Pilih</span>
-              </button>
-            ) : qtyInCart > 0 && cartItemId ? (
+            {!hasOptions && qtyInCart > 0 && cartItemId ? (
               <div className="flex items-center gap-0.5 rounded-full bg-[#eef3ff] p-1">
                 <button
                   type="button"
@@ -327,7 +317,9 @@ export const MenuView: React.FC = () => {
             ) : (
               <button
                 type="button"
-                onClick={() => addToCart(item, 1)}
+                onClick={() => (hasOptions ? setCustomizeModalItem(item) : addToCart(item, 1))}
+                aria-label={hasOptions ? `Tambah ${item.name} dengan pilihan` : `Tambah ${item.name}`}
+                aria-haspopup={hasOptions ? 'dialog' : undefined}
                 className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#003d9b] px-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">

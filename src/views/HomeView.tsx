@@ -4,6 +4,7 @@ import { formatRupiah } from '../lib/format';
 import { MenuThumb } from '../components/MenuThumb';
 import { BUSINESS, HOURS_LABEL, isOpenNow, ratingLabel, waLink } from '../lib/business';
 import { MENU_SECTIONS } from '../data/menuCategories';
+import { hasCustomization } from '../lib/menuOptions';
 
 export const HomeView: React.FC = () => {
   const {
@@ -42,7 +43,7 @@ export const HomeView: React.FC = () => {
   });
 
   const pickItem = (item: (typeof featuredItems)[number]) => {
-    if ((item.optionGroups?.length ?? 0) > 0) {
+    if (hasCustomization(item)) {
       setCustomizeModalItem(item);
     } else {
       addToCart(item, 1);

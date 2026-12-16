@@ -2,6 +2,15 @@ import type { ItemModifier, MenuItem, MenuOptionGroup, SelectedOption } from '..
 
 export type OptionSelectionState = Record<string, string[]>;
 
+/**
+ * True only when the database `option_groups` actually offer at least one
+ * selectable option. Items whose option_groups are empty (or contain only
+ * empty groups) are added straight to the cart without the customize modal.
+ */
+export function hasCustomization(item: Pick<MenuItem, 'optionGroups'>): boolean {
+  return (item.optionGroups ?? []).some((group) => group.options.length > 0);
+}
+
 export function defaultOptionSelection(item: MenuItem): OptionSelectionState {
   const state: OptionSelectionState = {};
   for (const group of item.optionGroups ?? []) {
