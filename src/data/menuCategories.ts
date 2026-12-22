@@ -55,7 +55,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
     category: 'Varian Telur',
     title: 'Varian Telur',
     shortLabel: 'Telur',
-    description: 'Roti bakar telur gurih hangat dengan isian melimpah.',
+    description: 'Susu telur madu hangat dengan racikan jahe, kopi, atau coklat.',
     icon: 'egg',
     tone: 'amber',
     unit: 'pilihan',
@@ -64,7 +64,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
     category: 'Snack',
     title: 'Snack & Camilan',
     shortLabel: 'Snack',
-    description: 'Kentang goreng renyah, sosis, dan camilan hangat pendamping susu.',
+    description: 'Dimsum, gorengan, dan camilan hangat renyah pendamping susu.',
     icon: 'bakery_dining',
     tone: 'red',
     unit: 'menu',
@@ -73,7 +73,7 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
     category: 'Food',
     title: 'Food',
     shortLabel: 'Makanan',
-    description: 'Menu santap kenyang: nasi ayam, katsu, dan rice bowl khas Shi Boss.',
+    description: 'Indomie racikan, nasi goreng, dan roti bakar hangat khas Shi Boss.',
     icon: 'dinner_dining',
     tone: 'blue',
     unit: 'menu',
@@ -83,3 +83,17 @@ export const MENU_SECTIONS: MenuSectionMeta[] = [
 export const MENU_SECTION_BY_CATEGORY = Object.fromEntries(
   MENU_SECTIONS.map((section) => [section.category, section]),
 ) as Record<ShibossCategory, MenuSectionMeta>;
+
+/**
+ * One representative menu item per category for the home "Kategori Menu" cards.
+ * Picking a curated item keeps every tile on-brand and clearly tied to its
+ * category; an admin-uploaded `image_url` on that item still wins at runtime.
+ */
+export const MENU_CATEGORY_COVERS: Record<ShibossCategory, string> = {
+  'Special Susu': 'susu-murni',
+  Milkshake: 'milkshake-oreo',
+  'Minuman Lainnya': 'jeruk',
+  'Varian Telur': 'stm-jahe',
+  Snack: 'mix-platter',
+  Food: 'nasi-telur-nori',
+};

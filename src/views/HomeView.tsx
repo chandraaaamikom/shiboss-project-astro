@@ -3,7 +3,7 @@ import { useOrder } from '../context/OrderContext';
 import { formatRupiah } from '../lib/format';
 import { MenuThumb } from '../components/MenuThumb';
 import { BUSINESS, HOURS_LABEL, isOpenNow, ratingLabel, waLink } from '../lib/business';
-import { MENU_SECTIONS } from '../data/menuCategories';
+import { MENU_CATEGORY_COVERS, MENU_SECTIONS } from '../data/menuCategories';
 import { hasCustomization } from '../lib/menuOptions';
 
 export const HomeView: React.FC = () => {
@@ -30,7 +30,8 @@ export const HomeView: React.FC = () => {
 
   const categoryCards = MENU_SECTIONS.map((section) => {
     const items = menuItems.filter((item) => item.category === section.category);
-    const photo = items.find((item) => item.image?.trim());
+    const cover = items.find((item) => item.id === MENU_CATEGORY_COVERS[section.category] && item.image?.trim());
+    const photo = cover ?? items.find((item) => item.image?.trim());
     return {
       category: section.category,
       shortLabel: section.shortLabel,
@@ -38,7 +39,7 @@ export const HomeView: React.FC = () => {
       count: items.length,
       unit: section.unit,
       photo: photo?.image ?? '',
-      fallbackName: items[0]?.name ?? section.title,
+      fallbackName: photo?.name ?? items[0]?.name ?? section.title,
     };
   });
 
