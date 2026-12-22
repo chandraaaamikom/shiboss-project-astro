@@ -8,10 +8,11 @@ import { MenuThumb } from '../components/MenuThumb';
 const AUTO_RETURN_SECONDS = 20;
 
 export const OrderStatusView: React.FC = () => {
-  const { setCurrentView, tableLabel, activeOrder, finishOrder, setIsWaiterModalOpen } = useOrder();
+  const { setCurrentView, tableLabel, activeOrder, finishOrder, setIsWaiterModalOpen, refreshActiveOrder, showToast } = useOrder();
   const [secondsLeft, setSecondsLeft] = useState(AUTO_RETURN_SECONDS);
   const [keepOpen, setKeepOpen] = useState(false);
   const [showQrisGuide, setShowQrisGuide] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const didReturnRef = useRef(false);
 
   // Only a finished order sends the customer back to the menu by itself; cancelled
@@ -66,25 +67,119 @@ export const OrderStatusView: React.FC = () => {
     );
   }
 
+  const handleRefreshStatus = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    const refreshed = await refreshActiveOrder();
+    setIsRefreshing(false);
+    if (refreshed) showToast('Status pesanan diperbarui.');
+  };
+
   const order = activeOrder;
   const isCancelled = order.status === 'dibatalkan';
   const isServed = order.status === 'selesai';
   const isPreparing = order.status === 'diracik' || order.status === 'dikonfirmasi';
   const isPaidOrder =
     order.paymentStatus === 'terverifikasi' || order.paymentStatus === 'tunai_lunas' || order.isPaid;
+  const isRejected = order.paymentStatus === 'ditolak';
+  const hasProof = Boolean(order.transferProofPath || order.transferProofImage);
+  // An order that is already being prepared or has been served counts as
+  // accepted even if the payment status lags behind in the database.
+  const isApproved = isPaidOrder || isPreparing || isServed;
+  const awaitingVerification = !isCancelled && !isApproved && !isRejected && hasProof;
+  const awaitingPayment =
+    !isCancelled && !isApproved && !isRejected && !hasProof && order.paymentMethod === 'qris';
+  const showQrisGuideButton =
+    (awaitingPayment || isRejected) && order.paymentMethod === 'qris' && !isCancelled && !isServed;
   // 0 = dibatalkan, 1 = baru diterima, 2 = sedang diracik, 3 = sudah diantar.
   const statusStep = isCancelled ? 0 : isServed ? 3 : isPreparing ? 2 : 1;
   const progressWidth =
     statusStep === 0 ? 'w-0' : statusStep === 1 ? 'w-1/3' : statusStep === 2 ? 'w-2/3' : 'w-full';
   const statusHeadline = isCancelled
     ? 'Pesanan dibatalkan'
-    : isServed
-      ? 'Pesanan sudah diantar'
-      : isPreparing
-        ? 'Pesanan sedang diracik'
-        : 'Pesanan diterima';
-  const statusIcon = isCancelled ? 'close' : isServed ? 'check_circle' : isPreparing ? 'blender' : 'receipt_long';
-  const accentBg = isCancelled ? 'bg-[#bb0016]' : isServed ? 'bg-emerald-600' : 'bg-[#003d9b]';
+    : isRejected
+      ? 'Bukti pembayaran ditolak'
+      : isServed
+        ? 'Pesanan sudah diantar'
+        : isPreparing
+          ? 'Pesanan sedang diracik'
+          : awaitingVerification
+            ? 'Menunggu verifikasi kasir'
+            : 'Pesanan diterima';
+  const statusIcon = isCancelled
+    ? 'close'
+    : isRejected
+      ? 'error'
+      : isServed
+        ? 'check_circle'
+        : isPreparing
+          ? 'blender'
+          : awaitingVerification
+            ? 'hourglass_top'
+            : 'receipt_long';
+  const accentBg = isCancelled || isRejected ? 'bg-[#bb0016]' : isServed ? 'bg-emerald-600' : 'bg-[#003d9b]';
+  const statusEyebrow = isCancelled
+    ? 'Pesanan dibatalkan'
+    : isRejected
+      ? 'Pembayaran ditolak'
+      : isApproved
+        ? 'Pembayaran terkonfirmasi'
+        : awaitingVerification
+          ? 'Menunggu verifikasi pembayaran'
+          : 'Menunggu pembayaran';
+  const pillDotClass = isCancelled || isRejected
+    ? 'bg-rose-500'
+    : isServed || isApproved
+      ? 'bg-emerald-500'
+      : 'bg-amber-500';
+  const step1Icon = isCancelled
+    ? 'close'
+    : isRejected
+      ? 'error'
+      : isApproved
+        ? 'done'
+        : awaitingVerification
+          ? 'hourglass_top'
+          : 'qr_code_2';
+  const step1Title = isCancelled
+    ? 'Pesanan dibatalkan'
+    : isRejected
+      ? 'Pembayaran ditolak'
+      : isApproved
+        ? 'Diterima & terbayar'
+        : awaitingVerification
+          ? 'Menunggu verifikasi kasir'
+          : 'Menunggu pembayaran';
+  const step1Sub = isCancelled
+    ? (order.cancellationReason ?? 'Hubungi kasir untuk info lanjut.')
+    : isRejected
+      ? 'Unggah bukti transfer yang benar'
+      : isApproved
+        ? 'Pembayaran terkonfirmasi'
+        : awaitingVerification
+          ? 'Bukti transfer sudah terkirim'
+          : 'Selesaikan pembayaran QRIS';
+  const step2Title = isCancelled
+    ? 'Tidak diracik'
+    : statusStep > 2
+      ? 'Selesai diracik'
+      : statusStep === 2
+        ? 'Sedang diracik'
+        : 'Diracik setelah bayar';
+  const step2Icon = statusStep > 2 ? 'done' : 'blender';
+  const step2Sub = isCancelled
+    ? 'Tidak dilanjutkan'
+    : statusStep > 2
+      ? 'Racikan selesai'
+      : statusStep === 2
+        ? 'Barista sedang menyiapkan'
+        : isRejected
+          ? 'Menunggu bukti pembayaran baru'
+          : awaitingVerification
+            ? 'Dimulai setelah pembayaran diverifikasi'
+            : awaitingPayment
+              ? 'Dimulai setelah pembayaran terverifikasi'
+              : 'Menunggu konfirmasi kedai';
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-8 pt-4 lg:px-6 lg:py-8">
@@ -93,12 +188,11 @@ export const OrderStatusView: React.FC = () => {
         <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#dbe5fb] bg-white px-3.5 py-1.5 shadow-[0_2px_10px_rgba(7,23,71,0.04)]">
           <span
             aria-hidden="true"
-            className={`h-2 w-2 shrink-0 rounded-full ${
-              isServed ? 'bg-emerald-500' : isCancelled ? 'bg-rose-500' : 'bg-amber-500'
-            }`}
+            className={`h-2 w-2 shrink-0 rounded-full ${pillDotClass}`}
           />
-          <span className="truncate text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#003d9b]">
-            {statusHeadline} · Meja {tableLabel}
+          <span className="truncate text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-[#003d9b] min-[380px]:tracking-[0.12em]">
+            {statusHeadline}
+            <span className="hidden min-[380px]:inline"> · Meja {tableLabel}</span>
           </span>
         </div>
       </div>
@@ -110,21 +204,17 @@ export const OrderStatusView: React.FC = () => {
             <span className="material-symbols-outlined text-[36px]" aria-hidden="true">
               {statusIcon}
             </span>
-            {!isCancelled && !isServed && (
+            {!isCancelled && !isServed && !isRejected && (
               <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-amber-400">
                 <span className="material-symbols-outlined text-[12px] text-[#071747]" aria-hidden="true">
-                  more_horiz
+                  {awaitingVerification ? 'schedule' : 'more_horiz'}
                 </span>
               </span>
             )}
           </div>
 
           <span className="mt-3 block text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
-            {isCancelled
-              ? 'Pesanan dibatalkan'
-              : isPaidOrder
-                ? 'Pembayaran terkonfirmasi'
-                : 'Menunggu verifikasi pembayaran'}
+            {statusEyebrow}
           </span>
           <h1 className="mt-1 font-display text-[24px] font-extrabold leading-tight tracking-tight text-[#071747] lg:text-[28px]">
             {statusHeadline}
@@ -135,19 +225,42 @@ export const OrderStatusView: React.FC = () => {
                 Pesanan ini dibatalkan.{' '}
                 {order.cancellationReason ?? 'Hubungi kasir untuk informasi lebih lanjut.'}
               </>
+            ) : isRejected ? (
+              <>
+                Bukti transfer yang kamu unggah belum dapat diverifikasi kasir. Unggah ulang bukti transfer
+                yang benar agar pesanan di{' '}
+                <span className="font-bold text-[#003d9b]">Kedai Susu Segar Shi Boss</span> dapat diproses.
+              </>
+            ) : isServed ? (
+              <>
+                Terima kasih sudah memesan di{' '}
+                <span className="font-bold text-[#003d9b]">Kedai Susu Segar Shi Boss</span>. Hidangan sudah
+                diantar ke mejamu. Selamat menikmati!
+              </>
+            ) : isPreparing ? (
+              <>
+                Terima kasih sudah memesan di{' '}
+                <span className="font-bold text-[#003d9b]">Kedai Susu Segar Shi Boss</span>. Kru sedang
+                meracik pesananmu. Mohon tunggu sebentar di meja.
+              </>
+            ) : awaitingVerification ? (
+              <>
+                Terima kasih sudah memesan di{' '}
+                <span className="font-bold text-[#003d9b]">Kedai Susu Segar Shi Boss</span>. Bukti transfer
+                sudah terkirim dan sedang diperiksa kasir. Pesanan akan diracik setelah pembayaran
+                diverifikasi.
+              </>
+            ) : isApproved ? (
+              <>
+                Terima kasih sudah memesan di{' '}
+                <span className="font-bold text-[#003d9b]">Kedai Susu Segar Shi Boss</span>. Pembayaran
+                sudah terverifikasi. Kru kedai akan segera meracik pesananmu.
+              </>
             ) : (
               <>
                 Terima kasih sudah memesan di{' '}
-                <span className="font-bold text-[#003d9b]">Kedai Susu Segar Shi Boss</span>.
-                {order.paymentStatus === 'menunggu_verifikasi'
-                  ? ' Pesanan tersimpan dan akan diracik setelah pembayaran diverifikasi kasir.'
-                  : isServed
-                    ? ' Hidangan sudah diantar ke mejamu. Selamat menikmati!'
-                    : isPreparing
-                      ? ' Kru sedang meracik pesananmu. Mohon tunggu sebentar di meja.'
-                      : isPaidOrder
-                        ? ' Status pesanan diperbarui langsung oleh tim kedai.'
-                        : ' Selesaikan pembayaran QRIS agar pesananmu segera diracik.'}
+                <span className="font-bold text-[#003d9b]">Kedai Susu Segar Shi Boss</span>. Selesaikan
+                pembayaran QRIS dan unggah bukti transfer agar pesananmu segera diracik.
               </>
             )}
           </p>
@@ -175,7 +288,7 @@ export const OrderStatusView: React.FC = () => {
 
           {/* Primary actions */}
           <div className="mt-4 flex w-full flex-col gap-2.5">
-            {showPayNow(order, isCancelled, isPaidOrder, isServed) && (
+            {awaitingPayment && (
               <a
                 href="/payment"
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
@@ -188,6 +301,39 @@ export const OrderStatusView: React.FC = () => {
                   arrow_forward
                 </span>
               </a>
+            )}
+
+            {isRejected && !isCancelled && !isServed && (
+              <a
+                href="/payment"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+              >
+                <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                  upload
+                </span>
+                <span>Unggah Bukti Baru</span>
+              </a>
+            )}
+
+            {awaitingVerification && (
+              <div
+                role="status"
+                className="flex w-full items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-left"
+              >
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"
+                  aria-hidden="true"
+                >
+                  <span className="material-symbols-outlined text-[20px]">hourglass_top</span>
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-bold text-[#7a4b00]">Bukti transfer sudah terkirim</p>
+                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#7a5a1f]">
+                    Kasir sedang memeriksa pembayaranmu. Halaman ini diperbarui otomatis sampai pembayaran
+                    terverifikasi.
+                  </p>
+                </div>
+              </div>
             )}
 
             {isServed ? (
@@ -214,23 +360,34 @@ export const OrderStatusView: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid w-full grid-cols-2 gap-2.5">
+              <div className="grid w-full grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => setIsWaiterModalOpen(true)}
-                  className="flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#cfddf7] bg-white px-3 text-[12px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f7ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] sm:text-[13px]"
+                  className="flex h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#cfddf7] bg-white px-2 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f7ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] sm:px-3 sm:text-[13px]"
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     room_service
                   </span>
                   <span>Panggil Pelayan</span>
                 </button>
-                {order.paymentMethod === 'qris' && !isPaidOrder ? (
+                {awaitingVerification ? (
+                  <a
+                    href="/payment"
+                    aria-label="Detail pembayaran"
+                    className="flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#cfddf7] bg-white px-2 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f7ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] sm:px-3 sm:text-[13px]"
+                  >
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      receipt_long
+                    </span>
+                    <span>Detail Bayar</span>
+                  </a>
+                ) : showQrisGuideButton ? (
                   <button
                     type="button"
                     onClick={() => setShowQrisGuide((open) => !open)}
                     aria-expanded={showQrisGuide}
-                    className="flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#cfddf7] bg-white px-3 text-[12px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f7ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] sm:text-[13px]"
+                    className="flex h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#cfddf7] bg-white px-2 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f7ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] sm:px-3 sm:text-[13px]"
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       help
@@ -241,7 +398,7 @@ export const OrderStatusView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setCurrentView('menu')}
-                    className="flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#cfddf7] bg-white px-3 text-[12px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f7ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] sm:text-[13px]"
+                    className="flex h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#cfddf7] bg-white px-2 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f7ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] sm:px-3 sm:text-[13px]"
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       menu_book
@@ -254,7 +411,7 @@ export const OrderStatusView: React.FC = () => {
           </div>
 
           {/* Inline QRIS guide */}
-          {showQrisGuide && order.paymentMethod === 'qris' && !isPaidOrder && (
+          {showQrisGuide && showQrisGuideButton && (
             <div className="mt-3 w-full rounded-2xl border border-[#dbe5fb] bg-[#f8faff] p-4 text-left">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -308,37 +465,48 @@ export const OrderStatusView: React.FC = () => {
           <h2 className="font-display text-[14.5px] font-extrabold tracking-tight text-[#071747]">
             Status Pesanan
           </h2>
-          <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
-            <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600" />
+          <button
+            type="button"
+            onClick={handleRefreshStatus}
+            disabled={isRefreshing}
+            title="Cek status pesanan sekarang"
+            aria-label="Perbarui status pesanan sekarang"
+            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full border border-[#cfddf7] bg-white px-2.5 text-[10px] font-bold text-[#003d9b] transition-colors hover:bg-[#f3f7ff] disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
+          >
+            <span
+              className={`material-symbols-outlined text-[13px] ${isRefreshing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            >
+              sync
             </span>
-            Diperbarui otomatis
-          </span>
+            <span>{isRefreshing ? 'Memuat…' : 'Cek Status'}</span>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
           {/* Step 1 */}
           <div className="relative flex items-center gap-2.5 rounded-xl bg-[#f7f9ff] p-2.5 sm:flex-col sm:bg-transparent sm:p-0 sm:text-center">
             <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white ${
-                isCancelled ? 'bg-[#bb0016]' : 'bg-emerald-500'
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                isCancelled || isRejected
+                  ? 'bg-[#bb0016] text-white'
+                  : isApproved
+                    ? 'bg-emerald-500 text-white'
+                    : 'bg-amber-100 text-amber-800 ring-2 ring-amber-200'
               }`}
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                {isCancelled ? 'close' : 'done'}
+                {step1Icon}
               </span>
             </div>
             <div className="min-w-0 text-left sm:text-center">
-              <p className="text-[12.5px] font-bold text-[#071747]">
-                {isCancelled ? 'Pesanan dibatalkan' : 'Diterima & terbayar'}
-              </p>
-              <p className="text-[11px] leading-snug text-[#6b7488]">
-                {isCancelled
-                  ? (order.cancellationReason ?? 'Hubungi kasir untuk info lanjut.')
-                  : isPaidOrder
-                    ? 'Pembayaran terkonfirmasi'
-                    : 'Menunggu verifikasi pembayaran'}
+              <p className="text-[12.5px] font-bold text-[#071747]">{step1Title}</p>
+              <p
+                className={`text-[11px] leading-snug ${
+                  isRejected ? 'font-semibold text-rose-700' : 'text-[#6b7488]'
+                }`}
+              >
+                {step1Sub}
               </p>
             </div>
           </div>
@@ -355,21 +523,15 @@ export const OrderStatusView: React.FC = () => {
               }`}
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                {statusStep > 2 ? 'done' : 'blender'}
+                {step2Icon}
               </span>
             </div>
             <div className="min-w-0 text-left sm:text-center">
               <p className={`text-[12.5px] font-bold ${statusStep === 2 ? 'text-[#003d9b]' : 'text-[#071747]'}`}>
-                Sedang diracik
+                {step2Title}
               </p>
               <p className={`text-[11px] leading-snug ${statusStep === 2 ? 'font-semibold text-[#003d9b]' : 'text-[#6b7488]'}`}>
-                {isCancelled
-                  ? 'Tidak dilanjutkan'
-                  : statusStep > 2
-                    ? 'Racikan selesai'
-                    : statusStep === 2
-                      ? 'Barista sedang menyiapkan'
-                      : 'Menunggu konfirmasi kedai'}
+                {step2Sub}
               </p>
             </div>
           </div>
@@ -388,7 +550,7 @@ export const OrderStatusView: React.FC = () => {
             <div className="min-w-0 text-left sm:text-center">
               <p className="text-[12.5px] font-bold text-[#071747]">Diantar ke meja</p>
               <p className="text-[11px] leading-snug text-[#6b7488]">
-                {statusStep >= 3 ? `Sudah diantar ke Meja ${tableLabel}` : `Pramusaji menuju Meja ${tableLabel}`}
+                {statusStep >= 3 ? `Sudah diantar ke Meja ${tableLabel}` : 'Setelah pesanan diracik'}
               </p>
             </div>
           </div>
@@ -396,7 +558,7 @@ export const OrderStatusView: React.FC = () => {
 
         <div className="mt-3 hidden h-1.5 w-full overflow-hidden rounded-full bg-[#edf1fb] sm:block">
           <div
-            className={`h-full rounded-full transition-all duration-700 ${isCancelled ? 'bg-rose-400' : 'bg-[#003d9b]'} ${progressWidth}`}
+            className={`h-full rounded-full transition-all duration-700 ${isCancelled ? 'bg-rose-400' : isApproved ? 'bg-emerald-500' : 'bg-amber-400'} ${progressWidth}`}
           />
         </div>
       </section>
@@ -540,8 +702,24 @@ export const OrderStatusView: React.FC = () => {
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#7b8499]">
                 Total pembayaran
               </span>
-              <span className={`text-[11px] font-semibold ${isPaidOrder ? 'text-emerald-600' : 'text-amber-600'}`}>
-                {isPaidOrder ? 'Pembayaran terverifikasi' : 'Menunggu pembayaran/verifikasi'}
+              <span
+                className={`text-[11px] font-semibold ${
+                  isCancelled || isRejected
+                    ? 'text-rose-600'
+                    : isApproved
+                      ? 'text-emerald-600'
+                      : 'text-amber-600'
+                }`}
+              >
+                {isCancelled
+                  ? 'Pesanan dibatalkan'
+                  : isRejected
+                    ? 'Bukti pembayaran ditolak'
+                    : isApproved
+                      ? 'Pembayaran terverifikasi'
+                      : awaitingVerification
+                        ? 'Bukti terkirim, menunggu verifikasi'
+                        : 'Menunggu pembayaran/verifikasi'}
               </span>
             </div>
             <span className="font-display text-xl font-extrabold tracking-tight text-[#003d9b]">
@@ -601,12 +779,3 @@ export const OrderStatusView: React.FC = () => {
   );
 };
 
-function showPayNow(
-  order: NonNullable<ReturnType<typeof useOrder>['activeOrder']>,
-  isCancelled: boolean,
-  isPaidOrder: boolean,
-  isServed: boolean,
-): boolean {
-  if (isCancelled || isPaidOrder || isServed) return false;
-  return order.paymentMethod === 'qris';
-}

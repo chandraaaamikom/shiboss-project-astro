@@ -21,14 +21,12 @@ export const PaymentView: React.FC = () => {
   const [proofFileSize, setProofFileSize] = useState<string>('');
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [isUploaded, setIsUploaded] = useState(
-    Boolean(activeOrder?.transferProofPath || activeOrder?.transferProofImage)
-  );
+  const [pendingProof, setPendingProof] = useState(false);
   const [fullscreenPreview, setFullscreenPreview] = useState<string | null>(null);
 
-  useEffect(() => {
-    setIsUploaded(Boolean(activeOrder?.transferProofPath || activeOrder?.transferProofImage));
-  }, [activeOrder?.transferProofPath, activeOrder?.transferProofImage]);
+  // Proof on record from the server. A locally chosen replacement photo stays
+  // pending until "Kirim Bukti" succeeds and does not change this flag.
+  const isUploaded = Boolean(activeOrder?.transferProofPath || activeOrder?.transferProofImage);
 
   const copiedTimerRef = useRef<number | null>(null);
 
@@ -109,12 +107,20 @@ export const PaymentView: React.FC = () => {
   };
 
   const handleCheckStatus = async () => {
+    if (isChecking) return;
     setIsChecking(true);
     const refreshed = await refreshActiveOrder();
     setIsChecking(false);
-    if (refreshed?.paymentStatus === 'terverifikasi' || refreshed?.paymentStatus === 'tunai_lunas') {
+    if (!refreshed) return;
+    if (refreshed.paymentStatus === 'terverifikasi' || refreshed.paymentStatus === 'tunai_lunas') {
       window.location.assign('/order');
+      return;
     }
+    showToast(
+      refreshed.paymentStatus === 'ditolak'
+        ? 'Bukti pembayaran ditolak kasir. Silakan unggah bukti yang benar.'
+        : 'Status masih menunggu verifikasi kasir.',
+    );
   };
 
   const handleProcessFile = (file: File) => {
@@ -134,7 +140,7 @@ export const PaymentView: React.FC = () => {
       setProofPreview(result);
       setProofFileName(file.name);
       setProofFileSize(`${(file.size / 1024).toFixed(0)} KB`);
-      setIsUploaded(false);
+      setPendingProof(true);
       proofFileRef.current = file;
     };
     reader.readAsDataURL(file);
@@ -165,28 +171,15 @@ export const PaymentView: React.FC = () => {
   };
 
   const handleRemoveProof = () => {
+    // Discard the local file and fall back to whatever proof is stored on the
+    // server. When the bucket does not expose the image after reload, the
+    // generic "proof submitted" card stays without a thumbnail.
     proofFileRef.current = null;
+    setPendingProof(false);
     setProofFileName('');
     setProofFileSize('');
     if (fileInputRef.current) fileInputRef.current.value = '';
-    const serverImage = activeOrder?.transferProofImage || null;
-    if (serverImage) {
-      // Discard the local replacement and fall back to the proof already
-      // stored on the server.
-      setProofPreview(serverImage);
-      setIsUploaded(true);
-      return;
-    }
-    if (activeOrder?.transferProofPath) {
-      // The proof exists on the server but the private bucket does not allow
-      // customers to read it back after reload. Keep the uploaded state and
-      // show the generic "proof submitted" card.
-      setProofPreview(null);
-      setIsUploaded(true);
-      return;
-    }
-    setProofPreview(null);
-    setIsUploaded(false);
+    setProofPreview(activeOrder?.transferProofImage || null);
   };
 
   const handleSubmitProof = async () => {
@@ -200,7 +193,7 @@ export const PaymentView: React.FC = () => {
     setIsUploading(false);
     if (uploaded) {
       proofFileRef.current = null;
-      setIsUploaded(true);
+      setPendingProof(false);
     }
   };
 
@@ -229,15 +222,47 @@ export const PaymentView: React.FC = () => {
   }
 
   const isQris = activeOrder.paymentMethod === 'qris';
+  // The order stays in "menunggu verifikasi" while a replacement photo is
+  // still waiting to be sent; the pending photo is edited in its own card.
+  const awaitingVerification = !isPaid && !isRejected && isUploaded;
+  const showQrSteps = isQris && !isPaid && !awaitingVerification;
+  const pageTitle = isPaid
+    ? 'Pembayaran Terverifikasi'
+    : isRejected
+      ? 'Bukti Pembayaran Ditolak'
+      : awaitingVerification
+        ? 'Menunggu Verifikasi Kasir'
+        : 'Selesaikan Pembayaran';
+  const badgeLabel = isPaid
+    ? 'Terverifikasi'
+    : isRejected
+      ? 'Ditolak'
+      : awaitingVerification
+        ? 'Menunggu Verifikasi'
+        : 'Belum Bayar';
+  const badgeClass = isPaid
+    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+    : isRejected
+      ? 'border-[#ffd0cc] bg-[#fff1f0] text-[#bb0016]'
+      : 'border-[#ffe0a8] bg-[#fff8e8] text-[#8a5300]';
+  const badgeDotClass = isPaid ? 'bg-emerald-500' : isRejected ? 'bg-[#bb0016]' : 'bg-amber-500';
   const statusLabel = isPaid
     ? 'Pembayaran telah dikonfirmasi kasir.'
     : isRejected
       ? 'Bukti sebelumnya ditolak. Silakan unggah bukti yang benar.'
-      : activeOrder.transferProofPath
-        ? 'Bukti diterima, menunggu verifikasi kasir.'
+      : awaitingVerification
+        ? pendingProof
+          ? 'Bukti transfer sudah terkirim dan menunggu verifikasi kasir. Foto pengganti belum dikirim.'
+          : 'Bukti transfer sudah terkirim dan menunggu verifikasi kasir.'
         : isQris
           ? 'Menunggu pembayaran dan verifikasi kasir.'
           : 'Selesaikan pembayaran di kasir.';
+  const statusToneClass = isPaid
+    ? 'bg-emerald-50 text-emerald-800'
+    : isRejected
+      ? 'bg-rose-50 text-rose-700'
+      : 'bg-[#f5f8ff] text-[#374151]';
+  const statusDotClass = isPaid ? 'bg-emerald-500' : isRejected ? 'bg-rose-500' : 'bg-amber-500';
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pb-6 pt-4 lg:px-6 lg:gap-5 lg:py-8">
@@ -248,26 +273,17 @@ export const PaymentView: React.FC = () => {
             Pembayaran QRIS
           </span>
           <h1 className="mt-0.5 font-display text-[24px] font-extrabold leading-tight tracking-tight text-[#071747] lg:text-3xl">
-            Selesaikan Pembayaran
+            {pageTitle}
           </h1>
           <p className="mt-1 text-[12px] font-medium text-[#6b7488]">
             Meja {tableLabel} · {orderId}
           </p>
         </div>
         <span
-          className={`mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold ${
-            isPaid
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-              : isRejected
-                ? 'border-[#ffd0cc] bg-[#fff1f0] text-[#bb0016]'
-                : 'border-[#ffe0a8] bg-[#fff8e8] text-[#8a5300]'
-          }`}
+          className={`mt-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10.5px] font-bold ${badgeClass}`}
         >
-          <span
-            aria-hidden="true"
-            className={`h-2 w-2 rounded-full ${isPaid ? 'bg-emerald-500' : isRejected ? 'bg-[#bb0016]' : 'bg-amber-500'}`}
-          />
-          {isPaid ? 'Terverifikasi' : isRejected ? 'Ditolak' : 'Menunggu'}
+          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${badgeDotClass}`} />
+          {badgeLabel}
         </span>
       </div>
 
@@ -298,7 +314,206 @@ export const PaymentView: React.FC = () => {
             </div>
           </section>
 
-          {isQris && (
+          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+
+          {isPaid && (
+            <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
+              <div className="flex items-start gap-3">
+                <span
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700"
+                  aria-hidden="true"
+                >
+                  <span className="material-symbols-outlined text-[24px]">verified</span>
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
+                    Pembayaran terverifikasi
+                  </h2>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#5b6578]">
+                    Kasir sudah mengonfirmasi pembayaranmu. Pesanan akan diracik dan diantar ke Meja{' '}
+                    {tableLabel}.
+                  </p>
+                </div>
+              </div>
+              <a
+                href="/order"
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+              >
+                <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                  receipt_long
+                </span>
+                <span>Lihat Status Pesanan</span>
+              </a>
+            </section>
+          )}
+
+          {awaitingVerification && (
+            <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
+              <div className="flex items-start gap-3">
+                <span
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700"
+                  aria-hidden="true"
+                >
+                  <span className="material-symbols-outlined text-[24px]">hourglass_top</span>
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
+                    Menunggu verifikasi kasir
+                  </h2>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#5b6578]">
+                    Bukti transfer sudah terkirim dan sedang diperiksa kasir. Kamu tidak perlu membayar ulang.
+                  </p>
+                </div>
+              </div>
+
+              {proofPreview ? (
+                <div className="mt-3 flex items-start gap-3 rounded-2xl border border-amber-200/80 bg-white p-3">
+                  <button
+                    type="button"
+                    onClick={() => setFullscreenPreview(proofPreview)}
+                    className="group relative h-20 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-[#e1e9fa] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                    aria-label="Perbesar foto bukti transfer"
+                  >
+                    <img src={proofPreview} alt="Pratinjau bukti transfer" className="h-full w-full object-cover" />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        zoom_in
+                      </span>
+                    </span>
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[12.5px] font-bold text-[#071747]">
+                        {proofFileName || 'Bukti_Transfer_QRIS.jpg'}
+                      </span>
+                      {proofFileSize && (
+                        <span className="shrink-0 font-mono text-[10.5px] text-[#7b8499]">{proofFileSize}</span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#6b7488]">
+                      {pendingProof
+                        ? 'Foto pengganti belum dikirim. Tekan Kirim Bukti untuk mengganti bukti yang sedang diverifikasi kasir.'
+                        : 'Foto bukti terhubung ke pesanan ini dan menunggu verifikasi kasir.'}
+                    </p>
+                    {pendingProof ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSubmitProof}
+                          disabled={isUploading}
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#003d9b] px-3.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
+                        >
+                          <span
+                            className={`material-symbols-outlined text-[16px] ${isUploading ? 'animate-spin' : ''}`}
+                            aria-hidden="true"
+                          >
+                            {isUploading ? 'progress_activity' : 'cloud_upload'}
+                          </span>
+                          <span>{isUploading ? 'Mengirim…' : 'Kirim Bukti'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="inline-flex h-9 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3.5 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                        >
+                          Ganti Foto
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRemoveProof}
+                          className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                          title="Batalkan foto pengganti"
+                          aria-label="Batalkan foto pengganti"
+                        >
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                            delete
+                          </span>
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                      >
+                        Ganti Foto
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-3 flex items-center gap-3 rounded-2xl border border-amber-200/80 bg-white p-3">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"
+                    aria-hidden="true"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[12px] font-bold text-[#071747]">Bukti transfer terkirim</p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#6b7488]">
+                      Foto bukti sudah tersimpan di pesanan ini. Ganti hanya bila foto yang diunggah salah.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  >
+                    Ganti Foto
+                  </button>
+                </div>
+              )}
+
+              <a
+                href="/order"
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+              >
+                <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                  receipt_long
+                </span>
+                <span>Lihat Status Pesanan</span>
+              </a>
+            </section>
+          )}
+
+          {awaitingVerification && isQris && (
+            <details className="group rounded-2xl border border-[#dbe5fb] bg-white p-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[12.5px] font-bold text-[#071747]">
+                <span className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-[#003d9b]" aria-hidden="true">
+                    qr_code_2
+                  </span>
+                  Lihat QRIS &amp; nominal pembayaran
+                </span>
+                <span
+                  className="material-symbols-outlined text-[19px] text-[#8a93a6] transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                >
+                  expand_more
+                </span>
+              </summary>
+              <div className="mt-3 flex flex-col items-center gap-1.5 text-center">
+                <img
+                  src={QRIS_QR_URL}
+                  alt="Kode QRIS resmi Kedai Susu Segar Shi Boss"
+                  width={200}
+                  height={193}
+                  loading="lazy"
+                  className="h-auto w-[170px] rounded-xl border border-[#e1e9fa] bg-white p-2"
+                />
+                <span className="text-[11px] text-[#7b8499]">Nominal tagihan</span>
+                <span className="font-display text-lg font-extrabold text-[#003d9b]">
+                  {formatRupiah(totalAmount)}
+                </span>
+                <span className="max-w-xs text-[11px] leading-relaxed text-[#6b7488]">
+                  Merchant: <strong className="text-[#434654]">Kedai Susu Segar Shi Boss</strong>
+                </span>
+              </div>
+            </details>
+          )}
+
+          {showQrSteps && (
             <>
               {/* Step 1: scan QRIS */}
               <section className="rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
@@ -341,238 +556,186 @@ export const PaymentView: React.FC = () => {
               </section>
 
               {/* Step 2: upload proof */}
-              {!isPaid && (
-                <section className="rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
-                  <div className="mb-3 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#003d9b] text-xs font-extrabold text-white">
-                          2
-                        </span>
-                        <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
-                          Unggah Bukti Transfer
-                        </h2>
-                      </div>
-                      <p className="mt-1 text-[12px] leading-relaxed text-[#6b7488]">
-                        Kirim screenshot transaksi berhasil agar kasir dapat memverifikasi pesananmu.
-                      </p>
-                    </div>
-                    {isUploaded && !isRejected && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10.5px] font-bold text-emerald-700">
-                        <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                          check_circle
-                        </span>
-                        Terkirim
+              <section className="rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
+                <div className="mb-3 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#003d9b] text-xs font-extrabold text-white">
+                        2
                       </span>
-                    )}
-                  </div>
-
-                  {isRejected && (
-                    <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] text-rose-700">
-                      Bukti sebelumnya ditolak kasir. Silakan unggah bukti yang benar.
+                      <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
+                        {isRejected ? 'Unggah Ulang Bukti Transfer' : 'Unggah Bukti Transfer'}
+                      </h2>
+                    </div>
+                    <p className="mt-1 text-[12px] leading-relaxed text-[#6b7488]">
+                      {isRejected
+                        ? 'Unggah screenshot transaksi yang benar agar kasir dapat memverifikasi ulang pesananmu.'
+                        : 'Kirim screenshot transaksi berhasil agar kasir dapat memverifikasi pesananmu.'}
                     </p>
+                  </div>
+                  {isRejected && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10.5px] font-bold text-rose-700">
+                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                        error
+                      </span>
+                      Ditolak
+                    </span>
                   )}
+                </div>
 
-                  <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-
-                  {!proofPreview && isUploaded ? (
-                    <div
-                      className={`flex flex-col gap-3 rounded-2xl border p-4 ${
-                        isRejected ? 'border-rose-200 bg-rose-50/70' : 'border-emerald-200 bg-emerald-50/60'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <span
-                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
-                            isRejected ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
-                          }`}
-                          aria-hidden="true"
-                        >
-                          <span className="material-symbols-outlined text-[26px]">
-                            {isRejected ? 'error' : 'receipt_long'}
-                          </span>
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[13px] font-bold text-[#071747]">
-                            {isRejected ? 'Bukti sebelumnya ditolak' : 'Bukti transfer terkirim'}
-                          </p>
-                          <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#5b6578]">
-                            {isRejected
-                              ? 'Silakan ganti foto dengan bukti transfer yang benar agar kasir dapat memverifikasi ulang.'
-                              : 'Foto bukti transfer sudah tersimpan dan sedang menunggu verifikasi kasir. Kamu bisa memantau status pesanan atau mengganti foto bila diperlukan.'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {!isRejected && (
-                          <a
-                            href="/order"
-                            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
-                          >
-                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                              check_circle
-                            </span>
-                            <span>Lihat Status Pesanan</span>
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          className={`inline-flex h-9 cursor-pointer items-center rounded-full px-3.5 text-[11.5px] font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
-                            isRejected
-                              ? 'bg-rose-600 text-white hover:bg-rose-700'
-                              : 'bg-white text-[#003d9b] hover:bg-[#eef3ff]'
-                          }`}
-                        >
-                          {isRejected ? 'Unggah Bukti Baru' : 'Ganti Foto'}
-                        </button>
+                {isRejected && isUploaded && !pendingProof ? (
+                  <div className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
+                    <div className="flex items-start gap-3">
+                      <span
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700"
+                        aria-hidden="true"
+                      >
+                        <span className="material-symbols-outlined text-[26px]">error</span>
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-bold text-[#071747]">Bukti sebelumnya ditolak</p>
+                        <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#5b6578]">
+                          Silakan unggah bukti transfer yang benar agar kasir dapat memverifikasi ulang pesananmu.
+                        </p>
                       </div>
                     </div>
-                  ) : !proofPreview ? (
                     <button
                       type="button"
-                      onDragOver={handleDragOver}
-                      onDragLeave={handleDragLeave}
-                      onDrop={handleDrop}
                       onClick={() => fileInputRef.current?.click()}
-                      className={`flex min-h-[150px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
-                        isDragging
-                          ? 'border-[#0052cc] bg-[#ebf2ff]'
-                          : 'border-[#c8d6f4] bg-[#f8faff] hover:border-[#003d9b] hover:bg-[#f1f6ff]'
-                      }`}
+                      className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-rose-600 px-4 text-[12px] font-bold text-white shadow-sm transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-1 sm:w-auto sm:self-start"
                     >
-                      <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e8f0ff] text-[#003d9b]" aria-hidden="true">
-                        <span className="material-symbols-outlined text-[26px]">add_photo_alternate</span>
+                      <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                        upload
                       </span>
-                      <span className="text-[13px] font-bold text-[#071747]">Klik atau seret foto ke sini</span>
-                      <span className="mt-1 text-[11px] text-[#7b8499]">
-                        JPG, PNG, atau screenshot e-wallet · maks. 5 MB
-                      </span>
+                      <span>Unggah Bukti Baru</span>
                     </button>
-                  ) : (
-                    <div className="flex flex-col gap-3 rounded-2xl border border-[#e1e9fa] bg-[#f8faff] p-3">
-                      <div className="flex items-start gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setFullscreenPreview(proofPreview)}
-                          className="group relative h-24 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-[#e1e9fa] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
-                          aria-label="Perbesar foto bukti transfer"
-                        >
-                          <img src={proofPreview} alt="Pratinjau bukti transfer" className="h-full w-full object-cover" />
-                          <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                            <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
-                              zoom_in
-                            </span>
+                  </div>
+                ) : pendingProof && proofPreview ? (
+                  <div className="flex flex-col gap-3 rounded-2xl border border-[#e1e9fa] bg-[#f8faff] p-3">
+                    <div className="flex items-start gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setFullscreenPreview(proofPreview)}
+                        className="group relative h-24 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-[#e1e9fa] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                        aria-label="Perbesar foto bukti transfer"
+                      >
+                        <img src={proofPreview} alt="Pratinjau bukti transfer" className="h-full w-full object-cover" />
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                          <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                            zoom_in
                           </span>
-                        </button>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate text-[12.5px] font-bold text-[#071747]">
-                              {proofFileName || 'Bukti_Transfer_QRIS.jpg'}
-                            </span>
-                            {proofFileSize && (
-                              <span className="shrink-0 font-mono text-[10.5px] text-[#7b8499]">{proofFileSize}</span>
-                            )}
-                          </div>
-                          <p className="mt-1 text-[11px] leading-relaxed text-[#6b7488]">
-                            {isUploaded
-                              ? 'Foto sudah terhubung ke transaksi dan menunggu verifikasi kasir.'
-                              : 'Pastikan nama penerima dan nominal transfer sudah sesuai.'}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                            {!isUploaded ? (
-                              <button
-                                type="button"
-                                onClick={handleSubmitProof}
-                                disabled={isUploading}
-                                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#003d9b] px-3.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
-                              >
-                                <span
-                                  className={`material-symbols-outlined text-[16px] ${isUploading ? 'animate-spin' : ''}`}
-                                  aria-hidden="true"
-                                >
-                                  {isUploading ? 'progress_activity' : 'cloud_upload'}
-                                </span>
-                                <span>{isUploading ? 'Mengirim…' : 'Kirim Bukti'}</span>
-                              </button>
-                            ) : (
-                              <a
-                                href="/order"
-                                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
-                              >
-                                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                                  check_circle
-                                </span>
-                                <span>Lihat Status Pesanan</span>
-                              </a>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => fileInputRef.current?.click()}
-                              className="inline-flex h-9 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3.5 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                        </span>
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-[12.5px] font-bold text-[#071747]">
+                            {proofFileName || 'Bukti_Transfer_QRIS.jpg'}
+                          </span>
+                          {proofFileSize && (
+                            <span className="shrink-0 font-mono text-[10.5px] text-[#7b8499]">{proofFileSize}</span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-[#6b7488]">
+                          Pastikan nama penerima dan nominal transfer sudah sesuai.
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleSubmitProof}
+                            disabled={isUploading}
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#003d9b] px-3.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
+                          >
+                            <span
+                              className={`material-symbols-outlined text-[16px] ${isUploading ? 'animate-spin' : ''}`}
+                              aria-hidden="true"
                             >
-                              Ganti Foto
-                            </button>
-                            {!isUploaded && (
-                              <button
-                                type="button"
-                                onClick={handleRemoveProof}
-                                className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                                title={
-                                  activeOrder.transferProofImage || activeOrder.transferProofPath
-                                    ? 'Batalkan foto pengganti'
-                                    : 'Hapus foto ini'
-                                }
-                                aria-label="Hapus foto bukti transfer"
-                              >
-                                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                                  delete
-                                </span>
-                              </button>
-                            )}
-                          </div>
+                              {isUploading ? 'progress_activity' : 'cloud_upload'}
+                            </span>
+                            <span>{isUploading ? 'Mengirim…' : 'Kirim Bukti'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="inline-flex h-9 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3.5 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                          >
+                            Ganti Foto
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleRemoveProof}
+                            className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                            title={
+                              activeOrder.transferProofImage || activeOrder.transferProofPath
+                                ? 'Batalkan foto pengganti'
+                                : 'Hapus foto ini'
+                            }
+                            aria-label="Hapus foto bukti transfer"
+                          >
+                            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                              delete
+                            </span>
+                          </button>
                         </div>
                       </div>
                     </div>
-                  )}
-                </section>
-              )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`flex min-h-[150px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
+                      isDragging
+                        ? 'border-[#0052cc] bg-[#ebf2ff]'
+                        : 'border-[#c8d6f4] bg-[#f8faff] hover:border-[#003d9b] hover:bg-[#f1f6ff]'
+                    }`}
+                  >
+                    <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e8f0ff] text-[#003d9b]" aria-hidden="true">
+                      <span className="material-symbols-outlined text-[26px]">add_photo_alternate</span>
+                    </span>
+                    <span className="text-[13px] font-bold text-[#071747]">Klik atau seret foto ke sini</span>
+                    <span className="mt-1 text-[11px] text-[#7b8499]">
+                      JPG, PNG, atau screenshot e-wallet · maks. 5 MB
+                    </span>
+                  </button>
+                )}
+              </section>
             </>
           )}
-
           {/* Status + manual refresh */}
           <section className="flex flex-col gap-3 rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)]">
-            <div
-              className={`flex items-center gap-2 rounded-xl px-3 py-2.5 ${
-                isPaid
-                  ? 'bg-emerald-50 text-emerald-800'
-                  : isRejected
-                    ? 'bg-rose-50 text-rose-700'
-                    : 'bg-[#f5f8ff] text-[#374151]'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`h-2.5 w-2.5 shrink-0 rounded-full ${isPaid ? 'bg-emerald-500' : isRejected ? 'bg-rose-500' : 'bg-amber-500'}`}
-              />
+            <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 ${statusToneClass}`}>
+              <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${statusDotClass}`} />
               <span className="text-[12px] font-semibold leading-snug">{statusLabel}</span>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCheckStatus}
-              disabled={isChecking}
-              className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,61,155,0.22)] transition-colors hover:bg-[#0052cc] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              <span className={`material-symbols-outlined text-[19px] ${isChecking ? 'animate-spin' : ''}`} aria-hidden="true">
-                sync
-              </span>
-              <span>{isChecking ? 'Memuat status pesanan…' : 'Perbarui Status Verifikasi'}</span>
-            </button>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-center gap-1.5 text-[11px] leading-snug text-[#7b8499]">
+                <span className="material-symbols-outlined text-[15px] text-[#003d9b]" aria-hidden="true">
+                  autorenew
+                </span>
+                Status diperbarui otomatis tiap 5 detik.
+              </p>
+              <button
+                type="button"
+                onClick={handleCheckStatus}
+                disabled={isChecking}
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#cfddf7] bg-white px-4 text-[12px] font-bold text-[#003d9b] transition-colors hover:bg-[#f1f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                <span
+                  className={`material-symbols-outlined text-[17px] ${isChecking ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                >
+                  sync
+                </span>
+                <span>{isChecking ? 'Memuat status…' : 'Perbarui Status'}</span>
+              </button>
+            </div>
           </section>
-
           {/* QRIS guide */}
-          {isQris && (
+          {showQrSteps && (
             <details className="group rounded-2xl border border-[#dbe5fb] bg-white p-4 open:bg-[#fafbff]">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-bold text-[#071747]">
                 <span className="flex items-center gap-2">
@@ -659,7 +822,8 @@ export const PaymentView: React.FC = () => {
               encrypted
             </span>
             <p className="text-[11px] leading-relaxed">
-              Transaksi terlindungi enkripsi QRIS Bank Indonesia &amp; ASPI. Status diperbarui otomatis tiap 5 detik.
+              Transaksi terlindungi enkripsi QRIS Bank Indonesia &amp; ASPI. Pembayaran diverifikasi
+              manual oleh kasir kedai.
             </p>
           </div>
         </div>
