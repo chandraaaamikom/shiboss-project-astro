@@ -48,15 +48,36 @@ export const CartView: React.FC = () => {
     }
   };
 
+  const focusFirstTable = () => {
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>('#table-picker-panel [role="radio"]')?.focus();
+    });
+  };
+
+  const handleTableToggle = () => {
+    // Before a table is chosen the grid stays available so the guest can pick
+    // right away; "Pilih Meja" focuses it instead of hiding it. Once a table is
+    // chosen the same button becomes "Tutup" to collapse the picker.
+    if (!tableNumber) {
+      setShowTablePicker(true);
+      focusFirstTable();
+      return;
+    }
+    setShowTablePicker((open) => !open);
+  };
+
   const handleSelectTable = (number: string) => {
     setTableNumber(number);
-    setShowTablePicker(false);
+    // Keep the picker open after choosing so the confirmed number is visible
+    // and the header button turns into "Tutup".
+    setShowTablePicker(true);
   };
 
   const handleConfirmOrder = async () => {
     if (!tableNumber.trim()) {
       setShowTablePicker(true);
       showToast('Pilih nomor meja Anda dari daftar meja yang tersedia.');
+      focusFirstTable();
       return;
     }
     if (!customerName.trim()) {
@@ -136,10 +157,16 @@ export const CartView: React.FC = () => {
                   <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7b8499]">
                     Meja Kamu
                   </span>
-                  <span className="block truncate text-[14px] font-extrabold text-[#071747]">
-                    {tableNumber ? `Meja ${tableLabel} · Dine In` : 'Pilih nomor meja'}
+                  <span className="block text-[14px] font-extrabold leading-snug text-[#071747]">
+                    {tableNumber ? (
+                      <>
+                        Meja {tableLabel} · <span className="whitespace-nowrap">Dine In</span>
+                      </>
+                    ) : (
+                      'Pilih nomor meja'
+                    )}
                   </span>
-                  <span className="block truncate text-[11px] text-[#7b8499]">
+                  <span className="block text-[11px] leading-snug text-[#7b8499]">
                     {tableNumber
                       ? 'Pramusaji antar langsung ke meja'
                       : 'Wajib dipilih sesuai stiker meja'}
@@ -149,19 +176,24 @@ export const CartView: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setShowTablePicker((open) => !open)}
+                onClick={handleTableToggle}
                 aria-expanded={showTablePicker}
-                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#cfddf7] bg-white px-3.5 text-xs font-bold text-[#003d9b] transition-colors hover:bg-[#f1f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
+                aria-controls="table-picker-panel"
+                className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 min-[360px]:px-3.5 ${
+                  tableNumber
+                    ? 'border-[#cfddf7] bg-white text-[#003d9b] hover:bg-[#f1f5ff]'
+                    : 'border-transparent bg-[#003d9b] text-white shadow-sm hover:bg-[#0052cc]'
+                }`}
               >
                 <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                  edit
+                  {!tableNumber ? 'touch_app' : showTablePicker ? 'expand_less' : 'edit'}
                 </span>
-                <span>{showTablePicker ? 'Tutup' : tableNumber ? 'Ubah' : 'Pilih'}</span>
+                <span>{!tableNumber ? 'Pilih Meja' : showTablePicker ? 'Tutup' : 'Ubah'}</span>
               </button>
             </div>
 
             {showTablePicker && (
-              <div className="mt-3 border-t border-[#edf1fb] pt-3">
+              <div id="table-picker-panel" className="mt-3 border-t border-[#edf1fb] pt-3">
                 {tablesLoadStatus === 'ready' && diningTables.length > 0 ? (
                   <div
                     role="radiogroup"
