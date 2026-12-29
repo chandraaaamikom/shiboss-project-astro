@@ -21,7 +21,7 @@ export interface AdminUser {
   name: string;
   email: string;
   role: 'Kasir Utama' | 'Manajer Outlet' | 'Barista / Dapur';
-  shift: 'Shift Pagi (08:00 - 15:00)' | 'Shift Siang (15:00 - 22:00)' | 'Shift Malam';
+  shift: 'Shift Pagi (17:00 - 01:30)' | 'Shift Siang (15:00 - 22:00)' | 'Shift Malam';
   outlet: string;
   avatarUrl?: string;
   isOnline: boolean;

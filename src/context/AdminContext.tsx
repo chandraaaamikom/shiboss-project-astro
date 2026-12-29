@@ -17,11 +17,10 @@ import { loadAdminOrders, loadQrisTransactions, markCashPaymentPaid, updateOrder
 import {
   buildOrderNotifications,
   findNewOrderIds,
+  getNotifiableOrderIds,
   loadReadNotificationIds,
-  loadSoundEnabled,
-  playOrderChime,
+  playOrderSound,
   saveReadNotificationIds,
-  saveSoundEnabled,
   type AdminNotification,
 } from '../lib/adminNotifications';
 
@@ -83,9 +82,6 @@ interface AdminContextType {
   activityLogs: ActivityLog[];
   notifications: AdminNotification[];
   markNotificationsAsRead: () => void;
-  soundEnabled: boolean;
-  toggleNotificationSound: () => void;
-  testNotificationSound: () => void;
 
   // Toast
   adminToast: AdminToast | null;
@@ -108,7 +104,7 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
   // Auth State
   const [authStatus, setAuthStatus] = useState<'loading' | 'unauthenticated' | 'denied' | 'authorized'>('loading');
   const [currentUser, setCurrentUser] = useState<AdminUser>({
-    id: '', name: 'Admin', email: '', role: 'Kasir Utama', shift: 'Shift Pagi (08:00 - 15:00)',
+    id: '', name: 'Admin', email: '', role: 'Kasir Utama', shift: 'Shift Pagi (17:00 - 01:30)',
     outlet: 'Kedai Shiboss', isOnline: true,
   });
   const [isLoginLoading, setIsLoginLoading] = useState(false);
@@ -132,13 +128,7 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
   // Activity & Notifications
   const [activityLogs] = useState<ActivityLog[]>([]);
   const [readNotifIds, setReadNotifIds] = useState<string[]>(() => loadReadNotificationIds());
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
-  const soundEnabledRef = useRef(soundEnabled);
   const seenOrderIdsRef = useRef<Set<string> | null>(null);
-
-  useEffect(() => {
-    soundEnabledRef.current = soundEnabled;
-  }, [soundEnabled]);
 
   // Toast
   const [adminToast, setAdminToast] = useState<AdminToast | null>(null);
@@ -206,13 +196,20 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
         loadQrisTransactions(supabase),
       ]);
       const newOrderIds = findNewOrderIds(seenOrderIdsRef.current, nextOrders);
-      seenOrderIdsRef.current = new Set(nextOrders.map((order) => order.databaseId ?? order.id));
+      const nextEligibleIds = getNotifiableOrderIds(nextOrders);
+      if (seenOrderIdsRef.current === null) {
+        seenOrderIdsRef.current = nextEligibleIds;
+      } else {
+        const mergedSeen = new Set(seenOrderIdsRef.current);
+        for (const id of nextEligibleIds) mergedSeen.add(id);
+        seenOrderIdsRef.current = mergedSeen;
+      }
       if (newOrderIds.length > 0) {
-        if (soundEnabledRef.current) playOrderChime();
+        void playOrderSound();
         showToast(
           newOrderIds.length === 1
-            ? 'Pesanan baru masuk.'
-            : `${newOrderIds.length} pesanan baru masuk.`,
+            ? 'Pesanan baru dengan bukti transfer masuk.'
+            : `${newOrderIds.length} pesanan baru dengan bukti transfer masuk.`,
           'info',
         );
       }
@@ -473,26 +470,6 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
     });
   };
 
-  const toggleNotificationSound = () => {
-    setSoundEnabled((current) => {
-      const next = !current;
-      saveSoundEnabled(next);
-      if (next) playOrderChime();
-      showToast(next ? 'Bunyi notifikasi pesanan aktif.' : 'Bunyi notifikasi dimatikan.', 'info');
-      return next;
-    });
-  };
-
-  const testNotificationSound = () => {
-    const played = playOrderChime();
-    showToast(
-      played
-        ? 'Tes suara diputar. Browser siap membunyikan pesanan baru.'
-        : 'Browser belum mengizinkan audio.',
-      played ? 'info' : 'error',
-    );
-  };
-
   const pendingOrdersCount = useMemo(
     () => orders.filter((o) => o.orderStatus === 'menunggu').length,
     [orders]
@@ -546,9 +523,6 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
         activityLogs,
         notifications,
         markNotificationsAsRead,
-        soundEnabled,
-        toggleNotificationSound,
-        testNotificationSound,
         adminToast,
         showToast,
         hideToast,
