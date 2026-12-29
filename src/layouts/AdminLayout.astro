@@ -9,21 +9,21 @@ const isLogin = currentPath === '/admin/login';
 ---
 
 <BaseLayout title={title} description={description} includeSchema={false} noindex>
-  <div class="min-h-screen bg-cream-canvas font-sans text-heading-charcoal">
+  <div class="min-h-screen bg-app-canvas font-sans text-ink-deep">
     {!isLogin && (
-      <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 bg-white lg:flex lg:flex-col">
-        <a href="/admin" class="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-blue-100 bg-blue-50 p-1">
+      <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-app-border bg-white lg:flex lg:flex-col">
+        <a href="/admin" class="flex items-center gap-3 border-b border-app-border px-5 py-4 transition-colors hover:bg-app-canvas">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-app-border bg-app-canvas p-1">
             <img
               src={MASCOT_MARK_URL}
-              alt="Logo Shiboss"
+              alt="Logo Shi Boss"
               class="h-full w-full object-contain"
               referrerpolicy="no-referrer"
             />
           </span>
           <span class="leading-tight">
-            <span class="block text-base font-extrabold tracking-tight text-[#071747]">SHIBOSS</span>
-            <span class="block text-xs font-medium text-slate-500">Admin Dashboard</span>
+            <span class="block font-display text-base font-bold tracking-tight text-ink-deep">Shi Boss</span>
+            <span class="block text-xs font-medium text-text-muted">Admin Dashboard</span>
           </span>
         </a>
         <AdminNavigation />

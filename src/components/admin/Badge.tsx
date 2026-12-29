@@ -82,20 +82,22 @@ export const StatusBadge: React.FC<BadgeProps> = ({ status, size = 'md', classNa
   }
 
   const sizeClasses =
-    size === 'sm' ? 'text-xs px-2.5 py-1 rounded-full' : 'text-xs px-3 py-1 rounded-full';
+    size === 'sm' ? 'text-xs px-2 py-0.5 rounded-lg' : 'text-xs px-2.5 py-1 rounded-lg';
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-medium tracking-tight whitespace-nowrap ${sizeClasses} ${bgStyles} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap font-medium ${sizeClasses} ${bgStyles} ${className}`}
     >
       <span
-        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
           norm.includes('selesai') || norm.includes('terverifikasi') || norm.includes('tersedia')
             ? 'bg-emerald-600'
             : norm.includes('menunggu')
             ? 'bg-amber-500'
             : norm.includes('dikonfirmasi')
-            ? 'bg-[#003d9b]'
+            ? 'bg-brand-blue'
+            : norm.includes('diracik')
+            ? 'bg-indigo-600'
             : norm.includes('dibatalkan') || norm.includes('ditolak')
             ? 'bg-rose-600'
             : 'bg-slate-500'

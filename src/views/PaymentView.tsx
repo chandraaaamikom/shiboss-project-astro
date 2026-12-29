@@ -98,7 +98,7 @@ export const PaymentView: React.FC = () => {
       return;
     }
     setCopied(true);
-    showToast(`Nominal ${totalAmount} berhasil disalin!`);
+    showToast(`Nominal ${totalAmount} berhasil disalin`);
     if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
     copiedTimerRef.current = window.setTimeout(() => {
       setCopied(false);
@@ -200,21 +200,21 @@ export const PaymentView: React.FC = () => {
   if (!activeOrder || !orderId) {
     return (
       <section className="mx-auto my-10 w-full max-w-sm px-4">
-        <div className="flex flex-col items-center rounded-3xl border border-[#e6ecfa] bg-white p-7 text-center shadow-[0_6px_22px_rgba(7,23,71,0.05)]">
-          <span className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eef3ff] text-[#003d9b]" aria-hidden="true">
-            <span className="material-symbols-outlined text-[32px]">qr_code_2</span>
+        <div className="flex flex-col items-center rounded-2xl border border-app-border bg-white p-6 text-center">
+          <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-app-tint text-brand-blue" aria-hidden="true">
+            <span className="material-symbols-outlined text-[28px]">qr_code_2</span>
           </span>
-          <h1 className="font-display text-xl font-extrabold tracking-tight text-[#071747]">
+          <h1 className="font-display text-lg font-bold tracking-tight text-ink-deep">
             Tidak ada pesanan untuk dibayar
           </h1>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-[#6b7488]">
+          <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
             Silakan buat pesanan terlebih dahulu dari menu.
           </p>
           <a
             href="/menu"
-            className="mt-5 inline-flex h-11 items-center justify-center rounded-2xl bg-[#003d9b] px-6 text-sm font-bold text-white transition-colors hover:bg-[#0052cc]"
+            className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-brand-blue px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-hover"
           >
-            Lihat Menu
+            Lihat menu
           </a>
         </div>
       </section>
@@ -265,22 +265,19 @@ export const PaymentView: React.FC = () => {
   const statusDotClass = isPaid ? 'bg-emerald-500' : isRejected ? 'bg-rose-500' : 'bg-amber-500';
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pb-6 pt-4 lg:px-6 lg:gap-5 lg:py-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pb-6 pt-5 lg:px-6 lg:gap-5 lg:py-8">
       {/* Page heading */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
-            Pembayaran QRIS
-          </span>
-          <h1 className="mt-0.5 font-display text-[24px] font-extrabold leading-tight tracking-tight text-[#071747] lg:text-3xl">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-ink-deep lg:text-3xl">
             {pageTitle}
           </h1>
-          <p className="mt-1 text-[12px] font-medium text-[#6b7488]">
+          <p className="mt-1 text-xs font-normal tabular-nums text-text-secondary">
             Meja {tableLabel} · {orderId}
           </p>
         </div>
         <span
-          className={`mt-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10.5px] font-bold ${badgeClass}`}
+          className={`mt-0.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-medium ${badgeClass}`}
         >
           <span aria-hidden="true" className={`h-2 w-2 rounded-full ${badgeDotClass}`} />
           {badgeLabel}
@@ -291,25 +288,25 @@ export const PaymentView: React.FC = () => {
         {/* Main payment column */}
         <div className="flex flex-col gap-4 lg:col-span-7">
           {/* Amount card */}
-          <section className="rounded-2xl border border-[#dbe5fb] bg-gradient-to-br from-[#f2f7ff] to-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
+          <section className="rounded-2xl border border-app-border bg-white p-4 lg:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#6b7488]">
-                  Total Tagihan Meja {tableLabel}
+                <span className="block text-xs font-medium text-text-secondary">
+                  Total tagihan Meja {tableLabel}
                 </span>
-                <span className="mt-0.5 block font-display text-[30px] font-extrabold leading-tight tracking-tight text-[#003d9b] lg:text-[34px]">
+                <span className="mt-0.5 block font-display text-[28px] font-bold leading-tight tabular-nums tracking-tight text-brand-blue lg:text-[32px]">
                   {formatRupiah(totalAmount)}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleCopyAmount}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#cfddf7] bg-white px-3.5 text-[11.5px] font-bold text-[#003d9b] shadow-sm transition-colors hover:bg-[#f1f5ff] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-app-border-strong bg-white px-3 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-canvas active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1"
               >
-                <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   content_copy
                 </span>
-                <span>{copied ? 'Tersalin!' : 'Salin Nominal'}</span>
+                <span>{copied ? 'Tersalin' : 'Salin nominal'}</span>
               </button>
             </div>
           </section>
@@ -317,19 +314,19 @@ export const PaymentView: React.FC = () => {
           <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
 
           {isPaid && (
-            <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
+            <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 lg:p-5">
               <div className="flex items-start gap-3">
                 <span
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"
                   aria-hidden="true"
                 >
-                  <span className="material-symbols-outlined text-[24px]">verified</span>
+                  <span className="material-symbols-outlined text-[22px]">verified</span>
                 </span>
                 <div className="min-w-0">
-                  <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
+                  <h2 className="font-display text-base font-semibold text-ink-deep">
                     Pembayaran terverifikasi
                   </h2>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[#5b6578]">
+                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                     Kasir sudah mengonfirmasi pembayaranmu. Pesanan akan diracik dan diantar ke Meja{' '}
                     {tableLabel}.
                   </p>
@@ -337,41 +334,41 @@ export const PaymentView: React.FC = () => {
               </div>
               <a
                 href="/order"
-                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+                className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
               >
-                <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   receipt_long
                 </span>
-                <span>Lihat Status Pesanan</span>
+                <span>Pantau pesanan</span>
               </a>
             </section>
           )}
 
           {awaitingVerification && (
-            <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
+            <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 lg:p-5">
               <div className="flex items-start gap-3">
                 <span
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"
                   aria-hidden="true"
                 >
-                  <span className="material-symbols-outlined text-[24px]">hourglass_top</span>
+                  <span className="material-symbols-outlined text-[22px]">hourglass_top</span>
                 </span>
                 <div className="min-w-0">
-                  <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
-                    Menunggu verifikasi kasir
+                  <h2 className="font-display text-base font-semibold text-ink-deep">
+                    Bukti transfer terkirim
                   </h2>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[#5b6578]">
-                    Bukti transfer sudah terkirim dan sedang diperiksa kasir. Kamu tidak perlu membayar ulang.
+                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+                    Kasir sedang memeriksa pembayaranmu. Kamu tidak perlu membayar ulang.
                   </p>
                 </div>
               </div>
 
               {proofPreview ? (
-                <div className="mt-3 flex items-start gap-3 rounded-2xl border border-amber-200/80 bg-white p-3">
+                <div className="mt-3 flex items-start gap-3 rounded-xl border border-amber-200/80 bg-white p-3">
                   <button
                     type="button"
                     onClick={() => setFullscreenPreview(proofPreview)}
-                    className="group relative h-20 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-[#e1e9fa] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                    className="group relative h-20 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-app-border bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                     aria-label="Perbesar foto bukti transfer"
                   >
                     <img src={proofPreview} alt="Pratinjau bukti transfer" className="h-full w-full object-cover" />
@@ -383,17 +380,17 @@ export const PaymentView: React.FC = () => {
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[12.5px] font-bold text-[#071747]">
+                      <span className="truncate text-xs font-semibold text-ink-deep">
                         {proofFileName || 'Bukti_Transfer_QRIS.jpg'}
                       </span>
                       {proofFileSize && (
-                        <span className="shrink-0 font-mono text-[10.5px] text-[#7b8499]">{proofFileSize}</span>
+                        <span className="shrink-0 font-mono text-[11px] tabular-nums text-text-muted">{proofFileSize}</span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#6b7488]">
+                    <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                       {pendingProof
-                        ? 'Foto pengganti belum dikirim. Tekan Kirim Bukti untuk mengganti bukti yang sedang diverifikasi kasir.'
-                        : 'Foto bukti terhubung ke pesanan ini dan menunggu verifikasi kasir.'}
+                        ? 'Foto pengganti belum dikirim. Tekan Kirim bukti untuk mengganti bukti yang sedang diverifikasi kasir.'
+                        : 'Foto bukti terhubung ke pesanan ini. Ganti hanya bila foto yang diunggah salah.'}
                     </p>
                     {pendingProof ? (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -401,7 +398,7 @@ export const PaymentView: React.FC = () => {
                           type="button"
                           onClick={handleSubmitProof}
                           disabled={isUploading}
-                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#003d9b] px-3.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-brand-blue px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-blue-hover disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1"
                         >
                           <span
                             className={`material-symbols-outlined text-[16px] ${isUploading ? 'animate-spin' : ''}`}
@@ -409,19 +406,19 @@ export const PaymentView: React.FC = () => {
                           >
                             {isUploading ? 'progress_activity' : 'cloud_upload'}
                           </span>
-                          <span>{isUploading ? 'Mengirim…' : 'Kirim Bukti'}</span>
+                          <span>{isUploading ? 'Mengirim…' : 'Kirim bukti'}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex h-9 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3.5 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                          className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-app-tint px-3 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                         >
-                          Ganti Foto
+                          Ganti foto
                         </button>
                         <button
                           type="button"
                           onClick={handleRemoveProof}
-                          className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                          className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                           title="Batalkan foto pengganti"
                           aria-label="Batalkan foto pengganti"
                         >
@@ -434,60 +431,80 @@ export const PaymentView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                        className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-lg bg-app-tint px-3 text-xs font-medium text-brand-blue transition-colors hover:bg-app-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                       >
-                        Ganti Foto
+                        Ganti foto
                       </button>
                     )}
                   </div>
                 </div>
               ) : (
-                <div className="mt-3 flex items-center gap-3 rounded-2xl border border-amber-200/80 bg-white p-3">
+                <div className="mt-3 flex items-center gap-3 rounded-xl border border-amber-200/80 bg-white p-3">
                   <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700"
                     aria-hidden="true"
                   >
                     <span className="material-symbols-outlined text-[20px]">receipt_long</span>
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-bold text-[#071747]">Bukti transfer terkirim</p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#6b7488]">
-                      Foto bukti sudah tersimpan di pesanan ini. Ganti hanya bila foto yang diunggah salah.
+                    <p className="text-xs font-semibold text-ink-deep">Foto bukti tersimpan</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-text-secondary">
+                      Ganti hanya bila foto yang diunggah salah.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-lg bg-app-tint px-3 text-xs font-medium text-brand-blue transition-colors hover:bg-app-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                   >
-                    Ganti Foto
+                    Ganti foto
                   </button>
                 </div>
               )}
 
               <a
                 href="/order"
-                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
               >
-                <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   receipt_long
                 </span>
-                <span>Lihat Status Pesanan</span>
+                <span>Pantau pesanan</span>
               </a>
+
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-amber-200/80 pt-3">
+                <p className="text-xs text-text-secondary">
+                  Diperbarui otomatis tiap 5 detik
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCheckStatus}
+                  disabled={isChecking}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-amber-200 bg-white px-2.5 text-xs font-medium text-brand-blue transition-colors hover:bg-app-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  <span
+                    className={`material-symbols-outlined text-[16px] ${isChecking ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  >
+                    sync
+                  </span>
+                  <span>{isChecking ? 'Mengecek…' : 'Cek ulang'}</span>
+                </button>
+              </div>
             </section>
           )}
 
           {awaitingVerification && isQris && (
-            <details className="group rounded-2xl border border-[#dbe5fb] bg-white p-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[12.5px] font-bold text-[#071747]">
+            <details className="group rounded-2xl border border-app-border bg-white p-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-ink-deep">
                 <span className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-[#003d9b]" aria-hidden="true">
+                  <span className="material-symbols-outlined text-[18px] text-brand-blue" aria-hidden="true">
                     qr_code_2
                   </span>
                   Lihat QRIS &amp; nominal pembayaran
                 </span>
                 <span
-                  className="material-symbols-outlined text-[19px] text-[#8a93a6] transition-transform group-open:rotate-180"
+                  className="material-symbols-outlined text-[20px] text-text-muted transition-transform group-open:rotate-180"
                   aria-hidden="true"
                 >
                   expand_more
@@ -500,14 +517,14 @@ export const PaymentView: React.FC = () => {
                   width={200}
                   height={193}
                   loading="lazy"
-                  className="h-auto w-[170px] rounded-xl border border-[#e1e9fa] bg-white p-2"
+                  className="h-auto w-[170px] rounded-xl border border-app-border bg-white p-2"
                 />
-                <span className="text-[11px] text-[#7b8499]">Nominal tagihan</span>
-                <span className="font-display text-lg font-extrabold text-[#003d9b]">
+                <span className="text-xs text-text-muted">Nominal tagihan</span>
+                <span className="font-display text-lg font-bold tabular-nums text-brand-blue">
                   {formatRupiah(totalAmount)}
                 </span>
-                <span className="max-w-xs text-[11px] leading-relaxed text-[#6b7488]">
-                  Merchant: <strong className="text-[#434654]">Kedai Susu Segar Shi Boss</strong>
+                <span className="max-w-xs text-xs leading-relaxed text-text-secondary">
+                  Merchant: <strong className="font-semibold text-ink-deep">Kedai Susu Segar Shi Boss</strong>
                 </span>
               </div>
             </details>
@@ -516,12 +533,12 @@ export const PaymentView: React.FC = () => {
           {showQrSteps && (
             <>
               {/* Step 1: scan QRIS */}
-              <section className="rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
-                <div className="mb-3 flex items-center gap-2.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#003d9b] text-xs font-extrabold text-white">
+              <section className="rounded-2xl border border-app-border bg-white p-4 lg:p-5">
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-blue text-xs font-semibold tabular-nums text-white">
                     1
                   </span>
-                  <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
+                  <h2 className="font-display text-base font-semibold tracking-tight text-ink-deep">
                     Scan QRIS Resmi Kedai Shi Boss
                   </h2>
                 </div>
@@ -531,7 +548,7 @@ export const PaymentView: React.FC = () => {
                   target="_blank"
                   rel="noreferrer"
                   title="Buka QRIS ukuran penuh"
-                  className="mx-auto block w-max rounded-2xl border border-[#e1e9fa] bg-white p-2.5 shadow-[0_6px_18px_rgba(7,23,71,0.06)] transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  className="mx-auto block w-max rounded-xl border border-app-border bg-white p-2 transition-colors hover:border-app-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                 >
                   <img
                     src={QRIS_QR_URL}
@@ -539,43 +556,43 @@ export const PaymentView: React.FC = () => {
                     width={280}
                     height={270}
                     loading="lazy"
-                    className="block h-auto w-[220px] rounded-xl sm:w-[260px]"
+                    className="block h-auto w-[220px] rounded-lg sm:w-[260px]"
                   />
                 </a>
 
-                <div className="mt-3 flex flex-col items-center gap-0.5 text-center">
-                  <span className="text-[11px] text-[#7b8499]">Nominal yang harus dibayar</span>
-                  <span className="font-display text-xl font-extrabold text-[#003d9b]">
+                <div className="mt-3 flex flex-col items-center gap-1 text-center">
+                  <span className="text-xs text-text-muted">Nominal yang harus dibayar</span>
+                  <span className="font-display text-xl font-bold tabular-nums text-brand-blue">
                     {formatRupiah(totalAmount)}
                   </span>
-                  <span className="mt-1 max-w-xs text-[11.5px] leading-relaxed text-[#6b7488]">
+                  <span className="mt-1 max-w-xs text-xs leading-relaxed text-text-secondary">
                     Pindai dengan aplikasi e-wallet atau m-banking. Pastikan nama merchant{' '}
-                    <strong className="text-[#434654]">Kedai Susu Segar Shi Boss</strong>.
+                    <strong className="font-semibold text-ink-deep">Kedai Susu Segar Shi Boss</strong>.
                   </span>
                 </div>
               </section>
 
               {/* Step 2: upload proof */}
-              <section className="rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
+              <section className="rounded-2xl border border-app-border bg-white p-4 lg:p-5">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#003d9b] text-xs font-extrabold text-white">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-blue text-xs font-semibold tabular-nums text-white">
                         2
                       </span>
-                      <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
-                        {isRejected ? 'Unggah Ulang Bukti Transfer' : 'Unggah Bukti Transfer'}
+                      <h2 className="font-display text-base font-semibold tracking-tight text-ink-deep">
+                        {isRejected ? 'Unggah ulang bukti transfer' : 'Unggah bukti transfer'}
                       </h2>
                     </div>
-                    <p className="mt-1 text-[12px] leading-relaxed text-[#6b7488]">
+                    <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                       {isRejected
                         ? 'Unggah screenshot transaksi yang benar agar kasir dapat memverifikasi ulang pesananmu.'
                         : 'Kirim screenshot transaksi berhasil agar kasir dapat memverifikasi pesananmu.'}
                     </p>
                   </div>
                   {isRejected && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10.5px] font-bold text-rose-700">
-                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700">
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                         error
                       </span>
                       Ditolak
@@ -584,17 +601,17 @@ export const PaymentView: React.FC = () => {
                 </div>
 
                 {isRejected && isUploaded && !pendingProof ? (
-                  <div className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
+                  <div className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50/70 p-4">
                     <div className="flex items-start gap-3">
                       <span
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700"
                         aria-hidden="true"
                       >
-                        <span className="material-symbols-outlined text-[26px]">error</span>
+                        <span className="material-symbols-outlined text-[22px]">error</span>
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-bold text-[#071747]">Bukti sebelumnya ditolak</p>
-                        <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#5b6578]">
+                        <p className="text-sm font-semibold text-ink-deep">Bukti sebelumnya ditolak</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-text-secondary">
                           Silakan unggah bukti transfer yang benar agar kasir dapat memverifikasi ulang pesananmu.
                         </p>
                       </div>
@@ -602,40 +619,40 @@ export const PaymentView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-rose-600 px-4 text-[12px] font-bold text-white shadow-sm transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-1 sm:w-auto sm:self-start"
+                      className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-1 sm:w-auto sm:self-start"
                     >
-                      <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                         upload
                       </span>
-                      <span>Unggah Bukti Baru</span>
+                      <span>Unggah bukti baru</span>
                     </button>
                   </div>
                 ) : pendingProof && proofPreview ? (
-                  <div className="flex flex-col gap-3 rounded-2xl border border-[#e1e9fa] bg-[#f8faff] p-3">
+                  <div className="flex flex-col gap-3 rounded-xl border border-app-border bg-app-canvas p-3">
                     <div className="flex items-start gap-3">
                       <button
                         type="button"
                         onClick={() => setFullscreenPreview(proofPreview)}
-                        className="group relative h-24 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-[#e1e9fa] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                        className="group relative h-24 w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-app-border bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                         aria-label="Perbesar foto bukti transfer"
                       >
                         <img src={proofPreview} alt="Pratinjau bukti transfer" className="h-full w-full object-cover" />
                         <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                          <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                             zoom_in
                           </span>
                         </span>
                       </button>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[12.5px] font-bold text-[#071747]">
+                          <span className="truncate text-xs font-semibold text-ink-deep">
                             {proofFileName || 'Bukti_Transfer_QRIS.jpg'}
                           </span>
                           {proofFileSize && (
-                            <span className="shrink-0 font-mono text-[10.5px] text-[#7b8499]">{proofFileSize}</span>
+                            <span className="shrink-0 font-mono text-[11px] tabular-nums text-text-muted">{proofFileSize}</span>
                           )}
                         </div>
-                        <p className="mt-1 text-[11px] leading-relaxed text-[#6b7488]">
+                        <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                           Pastikan nama penerima dan nominal transfer sudah sesuai.
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -643,7 +660,7 @@ export const PaymentView: React.FC = () => {
                             type="button"
                             onClick={handleSubmitProof}
                             disabled={isUploading}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#003d9b] px-3.5 text-[11.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1"
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-brand-blue px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-blue-hover disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1"
                           >
                             <span
                               className={`material-symbols-outlined text-[16px] ${isUploading ? 'animate-spin' : ''}`}
@@ -651,19 +668,19 @@ export const PaymentView: React.FC = () => {
                             >
                               {isUploading ? 'progress_activity' : 'cloud_upload'}
                             </span>
-                            <span>{isUploading ? 'Mengirim…' : 'Kirim Bukti'}</span>
+                            <span>{isUploading ? 'Mengirim…' : 'Kirim bukti'}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="inline-flex h-9 cursor-pointer items-center rounded-full bg-[#e8f0ff] px-3.5 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#dbe8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                            className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-app-tint px-3 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                           >
-                            Ganti Foto
+                            Ganti foto
                           </button>
                           <button
                             type="button"
                             onClick={handleRemoveProof}
-                            className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                            className="ml-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                             title={
                               activeOrder.transferProofImage || activeOrder.transferProofPath
                                 ? 'Batalkan foto pengganti'
@@ -686,17 +703,17 @@ export const PaymentView: React.FC = () => {
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`flex min-h-[150px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
+                    className={`flex min-h-[148px] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
                       isDragging
-                        ? 'border-[#0052cc] bg-[#ebf2ff]'
-                        : 'border-[#c8d6f4] bg-[#f8faff] hover:border-[#003d9b] hover:bg-[#f1f6ff]'
+                        ? 'border-brand-blue bg-app-tint'
+                        : 'border-app-border-strong bg-app-canvas hover:border-brand-blue hover:bg-app-tint'
                     }`}
                   >
-                    <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e8f0ff] text-[#003d9b]" aria-hidden="true">
-                      <span className="material-symbols-outlined text-[26px]">add_photo_alternate</span>
+                    <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-app-tint text-brand-blue" aria-hidden="true">
+                      <span className="material-symbols-outlined text-[24px]">add_photo_alternate</span>
                     </span>
-                    <span className="text-[13px] font-bold text-[#071747]">Klik atau seret foto ke sini</span>
-                    <span className="mt-1 text-[11px] text-[#7b8499]">
+                    <span className="text-sm font-semibold text-ink-deep">Pilih atau seret foto ke sini</span>
+                    <span className="mt-1 text-xs text-text-muted">
                       JPG, PNG, atau screenshot e-wallet · maks. 5 MB
                     </span>
                   </button>
@@ -704,59 +721,61 @@ export const PaymentView: React.FC = () => {
               </section>
             </>
           )}
-          {/* Status + manual refresh */}
-          <section className="flex flex-col gap-3 rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)]">
-            <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 ${statusToneClass}`}>
-              <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${statusDotClass}`} />
-              <span className="text-[12px] font-semibold leading-snug">{statusLabel}</span>
-            </div>
+          {/* Status + manual refresh (hidden when consolidated inside waiting/verified cards) */}
+          {!awaitingVerification && !isPaid && (
+            <section className="flex flex-col gap-3 rounded-2xl border border-app-border bg-white p-4">
+              <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 ${statusToneClass}`}>
+                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`} />
+                <span className="text-xs font-medium leading-snug">{statusLabel}</span>
+              </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-1.5 text-[11px] leading-snug text-[#7b8499]">
-                <span className="material-symbols-outlined text-[15px] text-[#003d9b]" aria-hidden="true">
-                  autorenew
-                </span>
-                Status diperbarui otomatis tiap 5 detik.
-              </p>
-              <button
-                type="button"
-                onClick={handleCheckStatus}
-                disabled={isChecking}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#cfddf7] bg-white px-4 text-[12px] font-bold text-[#003d9b] transition-colors hover:bg-[#f1f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                <span
-                  className={`material-symbols-outlined text-[17px] ${isChecking ? 'animate-spin' : ''}`}
-                  aria-hidden="true"
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex items-center gap-1.5 text-xs leading-snug text-text-muted">
+                  <span className="material-symbols-outlined text-[16px] text-brand-blue" aria-hidden="true">
+                    autorenew
+                  </span>
+                  Diperbarui otomatis tiap 5 detik
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCheckStatus}
+                  disabled={isChecking}
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-app-border-strong bg-white px-4 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  sync
-                </span>
-                <span>{isChecking ? 'Memuat status…' : 'Perbarui Status'}</span>
-              </button>
-            </div>
-          </section>
+                  <span
+                    className={`material-symbols-outlined text-[16px] ${isChecking ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  >
+                    sync
+                  </span>
+                  <span>{isChecking ? 'Mengecek…' : 'Cek ulang'}</span>
+                </button>
+              </div>
+            </section>
+          )}
           {/* QRIS guide */}
           {showQrSteps && (
-            <details className="group rounded-2xl border border-[#dbe5fb] bg-white p-4 open:bg-[#fafbff]">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-bold text-[#071747]">
+            <details className="group rounded-2xl border border-app-border bg-white p-4 open:bg-app-canvas">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-ink-deep">
                 <span className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[19px] text-[#003d9b]" aria-hidden="true">
+                  <span className="material-symbols-outlined text-[18px] text-brand-blue" aria-hidden="true">
                     help
                   </span>
                   Panduan bayar dengan QRIS
                 </span>
-                <span className="material-symbols-outlined text-[19px] text-[#8a93a6] transition-transform group-open:rotate-180" aria-hidden="true">
+                <span className="material-symbols-outlined text-[20px] text-text-muted transition-transform group-open:rotate-180" aria-hidden="true">
                   expand_more
                 </span>
               </summary>
-              <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-4 text-[12px] leading-relaxed text-[#5b6578]">
+              <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-4 text-xs leading-relaxed text-text-secondary">
                 <li>Buka aplikasi e-wallet atau m-banking (BCA, GoPay, OVO, ShopeePay, DANA, Livin&apos;, BRImo).</li>
                 <li>
-                  Pilih <strong>Scan QR</strong> atau <strong>Bayar</strong>.
+                  Pilih <strong className="font-semibold text-ink-deep">Scan QR</strong> atau <strong className="font-semibold text-ink-deep">Bayar</strong>.
                 </li>
                 <li>Pindai QRIS di langkah 1.</li>
                 <li>
-                  Pastikan merchant <strong>Kedai Susu Segar Shi Boss</strong> dan nominal{' '}
-                  <strong>{formatRupiah(totalAmount)}</strong>.
+                  Pastikan merchant <strong className="font-semibold text-ink-deep">Kedai Susu Segar Shi Boss</strong> dan nominal{' '}
+                  <strong className="font-semibold tabular-nums text-ink-deep">{formatRupiah(totalAmount)}</strong>.
                 </li>
                 <li>Screenshot bukti transaksi, lalu unggah di langkah 2.</li>
                 <li>Kasir memverifikasi manual. Status pesanan berubah setelah dikonfirmasi.</li>
@@ -767,61 +786,61 @@ export const PaymentView: React.FC = () => {
 
         {/* Order summary column */}
         <div className="flex flex-col gap-3 lg:sticky lg:top-24 lg:col-span-5">
-          <section className="rounded-2xl border border-[#dbe5fb] bg-white p-4 shadow-[0_4px_16px_rgba(7,23,71,0.04)] lg:p-5">
-            <div className="flex items-center justify-between gap-3 border-b border-[#edf1fb] pb-3">
-              <h2 className="font-display text-[15px] font-extrabold tracking-tight text-[#071747]">
+          <section className="rounded-2xl border border-app-border bg-white p-4 lg:p-5">
+            <div className="flex items-center justify-between gap-3 border-b border-app-border pb-3">
+              <h2 className="font-display text-base font-semibold tracking-tight text-ink-deep">
                 Rincian Meja {tableLabel}
               </h2>
-              <span className="rounded-full bg-[#eef3ff] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#003d9b]">
+              <span className="text-xs font-medium tabular-nums text-text-muted">
                 {activeOrder.items.length} menu
               </span>
             </div>
 
             <div className="flex max-h-64 flex-col gap-3 overflow-y-auto py-3 pr-1">
               {activeOrder.items.map((ci) => (
-                <div key={ci.cartItemId} className="flex items-center gap-2.5">
+                <div key={ci.cartItemId} className="flex items-center gap-3">
                   <MenuThumb
                     name={ci.item.name}
                     category={ci.item.category}
                     image={ci.item.image}
-                    className="h-11 w-11 shrink-0 rounded-xl"
+                    className="h-11 w-11 shrink-0 rounded-lg"
                   />
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[12.5px] font-bold text-[#071747]">{ci.item.name}</span>
-                    <span className="truncate text-[11px] text-[#7b8499]">
+                    <span className="truncate text-sm font-medium text-ink-deep">{ci.item.name}</span>
+                    <span className="truncate text-xs tabular-nums text-text-muted">
                       {ci.quantity}x{modifierSummary(ci.modifier) ? ` · ${modifierSummary(ci.modifier)}` : ''}
                     </span>
                   </div>
-                  <span className="shrink-0 text-[11.5px] font-bold text-[#071747]">
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-ink-deep">
                     {formatRupiah(ci.unitPrice * ci.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="flex flex-col gap-1.5 border-t border-[#edf1fb] pt-3 text-[12px]">
-              <div className="flex justify-between text-[#5b6578]">
+            <div className="flex flex-col gap-2 border-t border-app-border pt-3 text-xs">
+              <div className="flex justify-between text-text-secondary">
                 <span>Subtotal item</span>
-                <span>{formatRupiah(activeOrder.subtotal)}</span>
+                <span className="tabular-nums">{formatRupiah(activeOrder.subtotal)}</span>
               </div>
-              <div className="flex justify-between text-[#5b6578]">
+              <div className="flex justify-between text-text-secondary">
                 <span>Biaya layanan meja</span>
-                <span className="font-bold text-[#003d9b]">Gratis</span>
+                <span className="font-medium text-brand-blue">Gratis</span>
               </div>
-              <div className="mt-1 flex items-center justify-between border-t border-[#edf1fb] pt-2.5 text-[13px] font-bold text-[#071747]">
+              <div className="mt-1 flex items-center justify-between border-t border-app-border pt-3 text-sm font-semibold text-ink-deep">
                 <span>Total tagihan</span>
-                <span className="font-display text-base font-extrabold text-[#003d9b]">
+                <span className="font-display text-base font-bold tabular-nums text-brand-blue">
                   {formatRupiah(totalAmount)}
                 </span>
               </div>
             </div>
           </section>
 
-          <div className="flex items-start gap-2 px-1 text-[#7b8499]">
-            <span className="material-symbols-outlined mt-0.5 text-[17px] text-[#003d9b]" aria-hidden="true">
+          <div className="flex items-start gap-2 px-1 text-text-muted">
+            <span className="material-symbols-outlined mt-0.5 text-[18px] text-brand-blue" aria-hidden="true">
               encrypted
             </span>
-            <p className="text-[11px] leading-relaxed">
+            <p className="text-xs leading-relaxed">
               Transaksi terlindungi enkripsi QRIS Bank Indonesia &amp; ASPI. Pembayaran diverifikasi
               manual oleh kasir kedai.
             </p>
@@ -842,12 +861,12 @@ export const PaymentView: React.FC = () => {
             className="flex max-h-[88vh] w-full max-w-lg flex-col gap-3 rounded-2xl bg-white p-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#edf1fb] px-1 pb-2">
-              <span className="text-[13px] font-bold text-[#071747]">Pratinjau Bukti Transfer</span>
+            <div className="flex items-center justify-between border-b border-app-border px-1 pb-2">
+              <span className="text-sm font-semibold text-ink-deep">Pratinjau Bukti Transfer</span>
               <button
                 type="button"
                 onClick={() => setFullscreenPreview(null)}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#6b7488] transition-colors hover:bg-[#f1f4ff] hover:text-[#071747]"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-app-surface hover:text-ink-deep"
                 aria-label="Tutup pratinjau"
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -855,7 +874,7 @@ export const PaymentView: React.FC = () => {
                 </span>
               </button>
             </div>
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-xl bg-[#f5f7fc] p-2">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-xl bg-app-canvas p-2">
               <img
                 src={fullscreenPreview}
                 alt="Bukti transfer ukuran penuh"

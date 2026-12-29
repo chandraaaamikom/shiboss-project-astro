@@ -14,6 +14,16 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Session } from '@supabase/supabase-js';
 import { loadAdminMenu, removeMenuItem, setMenuAvailability, upsertMenuItem, uploadMenuImage as uploadMenuImageToStorage } from '../lib/menuRepository';
 import { loadAdminOrders, loadQrisTransactions, markCashPaymentPaid, updateOrderStatus as persistOrderStatus, updateQrisStatus } from '../lib/orderRepository';
+import {
+  buildOrderNotifications,
+  findNewOrderIds,
+  loadReadNotificationIds,
+  loadSoundEnabled,
+  playOrderChime,
+  saveReadNotificationIds,
+  saveSoundEnabled,
+  type AdminNotification,
+} from '../lib/adminNotifications';
 
 export interface AdminToast {
   id: string;
@@ -71,8 +81,11 @@ interface AdminContextType {
 
   // Activity Logs & Notifications
   activityLogs: ActivityLog[];
-  notifications: Array<{ id: string; title: string; time: string; read: boolean }>;
+  notifications: AdminNotification[];
   markNotificationsAsRead: () => void;
+  soundEnabled: boolean;
+  toggleNotificationSound: () => void;
+  testNotificationSound: () => void;
 
   // Toast
   adminToast: AdminToast | null;
@@ -118,7 +131,14 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
 
   // Activity & Notifications
   const [activityLogs] = useState<ActivityLog[]>([]);
-  const [notifications] = useState<Array<{ id: string; title: string; time: string; read: boolean }>>([]);
+  const [readNotifIds, setReadNotifIds] = useState<string[]>(() => loadReadNotificationIds());
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
+  const soundEnabledRef = useRef(soundEnabled);
+  const seenOrderIdsRef = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   // Toast
   const [adminToast, setAdminToast] = useState<AdminToast | null>(null);
@@ -185,6 +205,17 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
         loadAdminOrders(supabase),
         loadQrisTransactions(supabase),
       ]);
+      const newOrderIds = findNewOrderIds(seenOrderIdsRef.current, nextOrders);
+      seenOrderIdsRef.current = new Set(nextOrders.map((order) => order.databaseId ?? order.id));
+      if (newOrderIds.length > 0) {
+        if (soundEnabledRef.current) playOrderChime();
+        showToast(
+          newOrderIds.length === 1
+            ? 'Pesanan baru masuk.'
+            : `${newOrderIds.length} pesanan baru masuk.`,
+          'info',
+        );
+      }
       setOrders(nextOrders);
       setQrisTransactions(nextQris);
       setSelectedOrder((selected) => selected ? nextOrders.find((order) => order.databaseId === selected.databaseId) ?? null : null);
@@ -296,6 +327,7 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
     setMenuLoadStatus('loading');
     setSelectedOrder(null);
     setSelectedQris(null);
+    seenOrderIdsRef.current = null;
     setIsAddEditModalOpen(false);
     setEditingItem(null);
     showToast('Sesi admin telah ditutup.', 'info');
@@ -425,7 +457,41 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
     }).catch(() => showToast('Pembayaran tunai gagal dikonfirmasi.', 'error'));
   };
 
-  const markNotificationsAsRead = () => undefined;
+  const notifications = useMemo(
+    () => buildOrderNotifications(orders, new Set(readNotifIds)),
+    [orders, readNotifIds],
+  );
+
+  const markNotificationsAsRead = () => {
+    if (notifications.length === 0) return;
+    setReadNotifIds((current) => {
+      const merged = new Set(current);
+      for (const notif of notifications) merged.add(notif.id);
+      const next = Array.from(merged).slice(-100);
+      saveReadNotificationIds(next);
+      return next;
+    });
+  };
+
+  const toggleNotificationSound = () => {
+    setSoundEnabled((current) => {
+      const next = !current;
+      saveSoundEnabled(next);
+      if (next) playOrderChime();
+      showToast(next ? 'Bunyi notifikasi pesanan aktif.' : 'Bunyi notifikasi dimatikan.', 'info');
+      return next;
+    });
+  };
+
+  const testNotificationSound = () => {
+    const played = playOrderChime();
+    showToast(
+      played
+        ? 'Tes suara diputar. Browser siap membunyikan pesanan baru.'
+        : 'Browser belum mengizinkan audio.',
+      played ? 'info' : 'error',
+    );
+  };
 
   const pendingOrdersCount = useMemo(
     () => orders.filter((o) => o.orderStatus === 'menunggu').length,
@@ -480,6 +546,9 @@ export const AdminProvider: React.FC<AdminProviderProps> = ({ children, initialS
         activityLogs,
         notifications,
         markNotificationsAsRead,
+        soundEnabled,
+        toggleNotificationSound,
+        testNotificationSound,
         adminToast,
         showToast,
         hideToast,

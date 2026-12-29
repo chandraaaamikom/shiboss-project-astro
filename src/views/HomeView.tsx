@@ -58,59 +58,55 @@ export const HomeView: React.FC = () => {
   return (
     <div className="flex w-full flex-col">
       {/* Hero + search */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#f2f6ff] via-[#f9fbff] to-[#fcfbff] px-4 pb-5 pt-4 lg:px-6 lg:pb-10 lg:pt-10">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#dbe6ff]/60 blur-3xl" aria-hidden="true" />
-        <div className="relative mx-auto w-full max-w-6xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe7fb] bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-[#4b5565] shadow-[0_2px_10px_rgba(7,23,71,0.04)]">
-            <span className="material-symbols-outlined text-[15px] text-[#003d9b]" aria-hidden="true">table_restaurant</span>
-            <span className="font-bold text-[#003d9b]">
-              {isTableChosen ? `Meja ${tableLabel}` : 'Pesan nomor meja saat checkout'}
+      <section className="border-b border-app-border bg-white px-4 pb-6 pt-5 lg:px-6 lg:pb-10 lg:pt-10">
+        <div className="mx-auto w-full max-w-6xl">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-app-border bg-app-canvas px-3 py-1.5 text-xs font-medium text-text-secondary">
+            <span className="material-symbols-outlined text-[16px] text-brand-blue" aria-hidden="true">table_restaurant</span>
+            <span className="font-semibold text-brand-blue">
+              {isTableChosen ? `Meja ${tableLabel}` : 'Pilih nomor meja saat checkout'}
             </span>
-            <span className="text-[#c3c9d9]" aria-hidden="true">•</span>
+            <span className="text-app-border-strong" aria-hidden="true">·</span>
             <span>Diantar pramusaji</span>
           </div>
 
-          <span className="mt-4 block text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
-            Susu Segar, Rasa Juara!
-          </span>
-          <h1 className="mt-1.5 max-w-md font-display text-[30px] font-extrabold leading-[1.1] tracking-tight text-[#003d9b] lg:max-w-xl lg:text-5xl">
-            Rasa Segar,
+          <h1 className="mt-4 max-w-md font-display text-[28px] font-bold leading-[1.15] tracking-tight text-brand-blue lg:max-w-xl lg:text-5xl">
+            Rasa segar,
             <br />
-            Setiap Hari!
+            setiap hari
           </h1>
-          <p className="mt-3 max-w-md text-[13px] leading-relaxed text-[#4b5565] lg:max-w-lg lg:text-[15px]">
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-text-secondary lg:max-w-lg lg:text-base">
             Nikmati kemurnian 100% susu sapi segar pilihan, racikan rasa istimewa, camilan renyah, dan makanan hangat
             langsung di mejamu.
           </p>
 
-          <form action="/menu" method="get" role="search" className="mt-4 flex w-full max-w-xl items-center gap-2 rounded-2xl border border-[#dfe7fb] bg-white px-3.5 py-1 shadow-[0_4px_16px_rgba(7,23,71,0.04)] focus-within:border-[#003d9b]">
-            <span className="material-symbols-outlined text-[20px] text-[#8a93a6]" aria-hidden="true">search</span>
+          <form action="/menu" method="get" role="search" className="mt-5 flex w-full max-w-xl items-center gap-2 rounded-xl border border-app-border-strong bg-app-canvas px-3 py-1 transition-colors focus-within:border-brand-blue focus-within:bg-white">
+            <span className="material-symbols-outlined text-[20px] text-text-muted" aria-hidden="true">search</span>
             <input
               type="search"
               name="q"
-              placeholder="Cari menu favoritmu..."
-              aria-label="Cari menu favoritmu"
-              className="h-10 w-full border-none bg-transparent text-[13px] text-[#071747] outline-none placeholder:text-[#8a93a6]"
+              placeholder="Cari menu"
+              aria-label="Cari menu"
+              className="h-10 w-full border-none bg-transparent text-base text-ink-deep outline-none placeholder:text-text-muted sm:text-sm"
             />
           </form>
 
           <button
             type="button"
             onClick={() => setCurrentView('menu')}
-            className="mt-3 inline-flex h-12 w-full max-w-xl cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#003d9b] px-6 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,61,155,0.24)] transition-colors hover:bg-[#0052cc] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+            className="mt-3 inline-flex h-12 w-full max-w-xl cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-blue px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-hover active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
           >
-            <span>Lihat Menu</span>
+            <span>Pesan sekarang</span>
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
           </button>
 
-          <div className="mt-3.5 flex max-w-xl flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] font-semibold text-[#5b6578]">
-            <span className={`inline-flex items-center gap-1.5 ${open ? 'text-emerald-700' : 'text-[#bb0016]'}`}>
-              <span className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-[#bb0016]'}`} aria-hidden="true" />
+          <div className="mt-4 flex max-w-xl flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-text-secondary">
+            <span className={`inline-flex items-center gap-1.5 ${open ? 'text-emerald-700' : 'text-brand-red'}`}>
+              <span className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-brand-red'}`} aria-hidden="true" />
               {open ? 'Buka sekarang' : 'Tutup'}
             </span>
-            <span>{BUSINESS.openTime} – {BUSINESS.closeTime} WIB</span>
-            <span className="inline-flex items-center gap-1 text-[#003d9b]">
-              <span className="material-symbols-outlined text-[15px] text-[#ffbb26]" aria-hidden="true">star</span>
+            <span className="tabular-nums">{BUSINESS.openTime} – {BUSINESS.closeTime} WIB</span>
+            <span className="inline-flex items-center gap-1 tabular-nums text-brand-blue">
+              <span className="material-symbols-outlined text-[16px] text-honey" aria-hidden="true">star</span>
               {ratingLabel()} ({BUSINESS.reviewCount} ulasan)
             </span>
           </div>
@@ -118,21 +114,15 @@ export const HomeView: React.FC = () => {
       </section>
 
       {/* Menu Favorit */}
-      <section className="mx-auto w-full max-w-6xl px-4 pt-2 lg:px-6 lg:pt-6">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <span className="flex items-center gap-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#bb0016]">
-              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">thumb_up</span>
-              Paling sering dipesan
-            </span>
-            <h2 className="mt-0.5 font-display text-[18px] font-extrabold tracking-tight text-[#071747] lg:text-xl">
-              Menu Favorit Shi Boss
-            </h2>
-          </div>
+      <section className="mx-auto w-full max-w-6xl px-4 pt-6 lg:px-6 lg:pt-8">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-ink-deep lg:text-xl">
+            Menu favorit
+          </h2>
           <button
             type="button"
             onClick={() => setCurrentView('menu')}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-2 py-1 text-xs font-bold text-[#003d9b] transition-colors hover:bg-[#eef3ff]"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-tint"
           >
             <span>Lihat semua</span>
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
@@ -142,10 +132,10 @@ export const HomeView: React.FC = () => {
         {menuLoadStatus === 'loading' && (
           <div className="flex gap-3 overflow-hidden lg:grid lg:grid-cols-3">
             {[0, 1, 2].map((index) => (
-              <div key={index} className="w-[138px] shrink-0 animate-pulse lg:w-auto">
-                <div className="aspect-square rounded-2xl bg-[#e9eeff]" />
-                <div className="mt-2 h-3 w-3/4 rounded bg-[#e9eeff]" />
-                <div className="mt-1.5 h-3 w-1/2 rounded bg-[#e9eeff]" />
+              <div key={index} className="w-[144px] shrink-0 animate-pulse lg:w-auto">
+                <div className="aspect-square rounded-xl bg-app-tint" />
+                <div className="mt-2 h-3 w-3/4 rounded bg-app-tint" />
+                <div className="mt-2 h-3 w-1/2 rounded bg-app-tint" />
               </div>
             ))}
           </div>
@@ -156,45 +146,45 @@ export const HomeView: React.FC = () => {
             {featuredItems.map((item) => (
               <article
                 key={item.id}
-                className="flex w-[138px] shrink-0 snap-start flex-col rounded-2xl border border-[#e6ecfa] bg-white p-2 shadow-[0_4px_14px_rgba(7,23,71,0.04)] lg:w-auto lg:flex-row lg:items-center lg:gap-3 lg:p-3"
+                className="flex w-[144px] shrink-0 snap-start flex-col rounded-2xl border border-app-border bg-white p-2 lg:w-auto lg:flex-row lg:items-center lg:gap-3 lg:p-3"
               >
                 <button
                   type="button"
                   onClick={() => pickItem(item)}
-                  className="group block cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] rounded-xl"
+                  className="group block cursor-pointer rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                   aria-label={`Lihat ${item.name}`}
                 >
                   <MenuThumb
                     name={item.name}
                     category={item.category}
                     image={item.image}
-                    className="aspect-square w-full rounded-xl lg:h-24 lg:w-24 lg:shrink-0"
+                    className="aspect-square w-full rounded-lg lg:h-24 lg:w-24 lg:shrink-0 lg:rounded-xl"
                   />
                 </button>
-                <div className="mt-2 flex min-w-0 flex-1 flex-col lg:mt-0">
+                <div className="mt-2 flex min-w-0 flex-1 flex-col px-1 pb-1 lg:mt-0 lg:p-0">
                   {item.badge && (
-                    <span className="mb-0.5 block text-[10px] font-bold uppercase tracking-wide text-[#bb0016]">
+                    <span className="mb-1 block text-[11px] font-medium text-brand-red">
                       {item.badge}
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => pickItem(item)}
-                    className="cursor-pointer text-left font-display text-[12.5px] font-bold leading-snug text-[#071747] hover:text-[#003d9b] lg:text-sm"
+                    className="cursor-pointer text-left font-display text-sm font-semibold leading-snug text-ink-deep hover:text-brand-blue"
                   >
                     <span className="line-clamp-1">{item.name}</span>
                   </button>
-                  <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className="text-[12.5px] font-extrabold text-[#003d9b] lg:text-sm">
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold tabular-nums text-brand-blue">
                       {formatRupiah(item.price)}
                     </span>
                     <button
                       type="button"
                       onClick={() => pickItem(item)}
                       aria-label={`Tambah ${item.name}`}
-                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#003d9b] text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-brand-blue text-white transition-colors hover:bg-brand-blue-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
                     >
-                      <span className="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
                     </button>
                   </div>
                 </div>
@@ -204,7 +194,7 @@ export const HomeView: React.FC = () => {
         )}
 
         {(menuLoadStatus === 'error' || menuLoadStatus === 'unavailable') && (
-          <p role="alert" className="rounded-2xl border border-dashed border-[#dfe7fb] bg-white px-4 py-5 text-center text-[13px] text-[#6b7280]">
+          <p role="alert" className="rounded-2xl border border-dashed border-app-border-strong bg-white px-4 py-5 text-center text-sm text-text-secondary">
             Menu belum tersedia. Silakan coba lagi nanti.
           </p>
         )}
@@ -212,14 +202,14 @@ export const HomeView: React.FC = () => {
 
       {/* Kategori Menu */}
       <section className="mx-auto w-full max-w-6xl px-4 pt-6 lg:px-6 lg:pt-8">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <h2 className="font-display text-[18px] font-extrabold tracking-tight text-[#071747] lg:text-xl">
-            Kategori Menu
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-ink-deep lg:text-xl">
+            Kategori menu
           </h2>
           <button
             type="button"
             onClick={() => setCurrentView('menu')}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-2 py-1 text-xs font-bold text-[#003d9b] transition-colors hover:bg-[#eef3ff]"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-tint"
           >
             <span>Semua</span>
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
@@ -232,18 +222,18 @@ export const HomeView: React.FC = () => {
               key={category.category}
               type="button"
               onClick={() => openCategory(category.category)}
-              className="group flex cursor-pointer flex-col rounded-2xl border border-[#e6ecfa] bg-white p-2 text-left shadow-[0_4px_14px_rgba(7,23,71,0.04)] transition-all hover:-translate-y-0.5 hover:border-[#c9d8fb] hover:shadow-[0_10px_24px_rgba(7,23,71,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+              className="group flex cursor-pointer flex-col rounded-2xl border border-app-border bg-white p-2 text-left transition-colors hover:border-app-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               <MenuThumb
                 name={category.fallbackName}
                 category={category.category}
                 image={category.photo}
-                className="h-[72px] w-full rounded-xl lg:h-24"
+                className="h-[72px] w-full rounded-lg lg:h-24"
               />
-              <span className="mt-2 block truncate font-display text-[13px] font-bold leading-tight text-[#071747] group-hover:text-[#003d9b]">
+              <span className="mt-2 block truncate px-1 font-display text-sm font-semibold leading-tight text-ink-deep group-hover:text-brand-blue">
                 {category.shortLabel}
               </span>
-              <span className="mt-0.5 block text-[11px] font-medium text-[#7b8499]">
+              <span className="mt-0.5 block px-1 pb-1 text-xs font-normal tabular-nums text-text-muted">
                 {menuLoadStatus === 'ready' ? `${category.count} ${category.unit}` : 'Lihat menu'}
               </span>
             </button>
@@ -252,69 +242,74 @@ export const HomeView: React.FC = () => {
       </section>
 
       {/* Info kedai ringkas di mobile, lengkap dengan peta di desktop */}
-      <section className="mx-auto w-full max-w-6xl px-4 pb-4 pt-6 lg:px-6 lg:pb-10 lg:pt-8">
-        <div className="grid gap-4 rounded-3xl border border-[#e6ecfa] bg-white p-4 shadow-[0_4px_14px_rgba(7,23,71,0.04)] lg:grid-cols-5 lg:gap-6 lg:p-6">
-          <div className="flex flex-col gap-3 lg:col-span-3">
-            <div>
-              <h2 className="font-display text-[17px] font-extrabold tracking-tight text-[#071747] lg:text-xl">
-                Mampir ke Kedai
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#5b6578] lg:text-sm">
+      <section className="mx-auto w-full max-w-6xl px-4 pb-6 pt-6 lg:px-6 lg:pb-10 lg:pt-8">
+        <div className="grid gap-5 rounded-2xl border border-app-border bg-white p-4 lg:grid-cols-5 lg:gap-6 lg:p-6">
+          <div className="flex flex-col gap-4 lg:col-span-3 lg:justify-between">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-semibold tracking-tight text-ink-deep lg:text-xl">
+                  Mampir ke kedai
+                </h2>
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                    open ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-[#ffd6d2] bg-[#fff5f4] text-brand-red'
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-brand-red'}`} aria-hidden="true" />
+                  {open ? 'Buka sekarang' : 'Tutup'}
+                </span>
+              </div>
+
+              <p className="text-sm leading-relaxed text-text-secondary">
                 {BUSINESS.address.street}, {BUSINESS.address.area}, {BUSINESS.address.region}
+              </p>
+
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-text-secondary">
+                <span className="material-symbols-outlined text-[16px] text-brand-blue" aria-hidden="true">schedule</span>
+                <span>{HOURS_LABEL}</span>
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
-                  open ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-[#ffdad6] bg-[#fff5f4] text-[#bb0016]'
-                }`}
-              >
-                <span className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-[#bb0016]'}`} aria-hidden="true" />
-                {open ? 'Buka sekarang' : 'Tutup'}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#e6ecfa] bg-[#f6f8ff] px-2.5 py-1 text-[#071747]">
-                <span className="material-symbols-outlined text-[14px] text-[#003d9b]" aria-hidden="true">schedule</span>
-                {HOURS_LABEL}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <a
                 href={BUSINESS.directionsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#003d9b] px-4 py-2 text-[11.5px] font-bold text-white transition-colors hover:bg-[#0052cc]"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-blue-hover sm:h-10 sm:w-auto"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">near_me</span>
-                Petunjuk Arah
+                <span>Petunjuk arah</span>
               </a>
-              <a
-                href={waLink('Halo Shi Boss, saya mau tanya soal lokasi dan jam buka.')}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#e6ecfa] bg-white px-4 py-2 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:bg-[#f4f7ff]"
-              >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span>
-                WhatsApp
-              </a>
-              <button
-                type="button"
-                onClick={() => setIsWaiterModalOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ffdad6] bg-[#fff7f6] px-4 py-2 text-[11.5px] font-bold text-[#bb0016] transition-colors hover:bg-[#ffdad6]/50"
-              >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">room_service</span>
-                Panggil Pelayan
-              </button>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <a
+                  href={waLink('Halo Shi Boss, saya mau tanya soal lokasi dan jam buka.')}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-app-border-strong bg-white px-3 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-canvas sm:px-4"
+                >
+                  <img src="/assets/brands/whatsapp.svg" alt="" className="h-4 w-4 shrink-0" />
+                  <span>WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsWaiterModalOpen(true)}
+                  className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#ffd6d2] bg-[#fff7f6] px-3 text-xs font-semibold text-brand-red transition-colors hover:bg-[#ffebe9] sm:px-4"
+                >
+                  <span className="material-symbols-outlined shrink-0 text-[16px]" aria-hidden="true">room_service</span>
+                  <span>Panggil pelayan</span>
+                </button>
+              </div>
             </div>
-            <p className="text-[11px] text-[#8a93a6]">
-              Telepon:{' '}
-              <a href={BUSINESS.phoneHref} className="font-semibold text-[#003d9b] hover:underline">
-                {BUSINESS.phone}
-              </a>
-              <span className="mx-1.5" aria-hidden="true">·</span>
-              Plus Code: {BUSINESS.plusCode}
-            </p>
+
+            <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-app-border pt-3 text-xs text-text-muted">
+              <span className="whitespace-nowrap">
+                Telepon:{' '}
+                <a href={BUSINESS.phoneHref} className="font-medium tabular-nums text-brand-blue hover:underline">
+                  {BUSINESS.phone}
+                </a>
+              </span>
+              <span className="whitespace-nowrap">Plus Code: {BUSINESS.plusCode}</span>
+            </div>
           </div>
 
           <div className="hidden lg:col-span-2 lg:block">
@@ -323,7 +318,7 @@ export const HomeView: React.FC = () => {
               src={BUSINESS.mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="h-full min-h-[220px] w-full rounded-2xl border border-[#e6ecfa]"
+              className="h-full min-h-[220px] w-full rounded-xl border border-app-border"
             />
           </div>
         </div>

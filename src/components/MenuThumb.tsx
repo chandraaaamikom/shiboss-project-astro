@@ -4,21 +4,13 @@ import type { ShibossCategory } from '../data/menuCategories';
 type ThumbStyle = { icon: string; ink: string; surface: string; edge: string };
 
 const CATEGORY_STYLE: Record<ShibossCategory, ThumbStyle> = {
-  'Special Susu': { icon: 'local_drink', ink: '#003d9b', surface: '#eef2ff', edge: '#dbe3ff' },
-  Milkshake: { icon: 'blender', ink: '#5b2a86', surface: '#f6eeff', edge: '#e6d5ff' },
-  'Minuman Lainnya': { icon: 'local_cafe', ink: '#00695c', surface: '#e8f7f4', edge: '#c8ebe4' },
-  'Varian Telur': { icon: 'egg', ink: '#8a5300', surface: '#fff6e5', edge: '#ffe3b0' },
-  Snack: { icon: 'bakery_dining', ink: '#bb0016', surface: '#fff2ee', edge: '#ffdcd3' },
-  Food: { icon: 'dinner_dining', ink: '#003d9b', surface: '#eef2ff', edge: '#dbe3ff' },
+  'Special Susu': { icon: 'local_drink', ink: '#003d9b', surface: '#eef3ff', edge: '#dce5f8' },
+  Milkshake: { icon: 'blender', ink: '#5b2a86', surface: '#f5effc', edge: '#e5d8f5' },
+  'Minuman Lainnya': { icon: 'local_cafe', ink: '#00695c', surface: '#ebf6f3', edge: '#cfe8e1' },
+  'Varian Telur': { icon: 'egg', ink: '#8a5300', surface: '#fdf5e6', edge: '#f2e0be' },
+  Snack: { icon: 'bakery_dining', ink: '#bb0016', surface: '#fdf1f0', edge: '#f4d9d6' },
+  Food: { icon: 'dinner_dining', ink: '#003d9b', surface: '#eef3ff', edge: '#dce5f8' },
 };
-
-/** "Susu Murni" -> "SM", "Es Teh" -> "ET", "Milkshake" -> "MI". */
-function monogram(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 'SB';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return `${words[0][0]}${words[1][0]}`.toUpperCase();
-}
 
 interface MenuThumbProps {
   name: string;
@@ -29,17 +21,15 @@ interface MenuThumbProps {
 }
 
 /**
- * Menu image with a deliberate fallback. Most items have no photo yet, so instead
- * of a broken/grey box the card shows a branded tile built from the item category
- * and its monogram. The tile is decorative; the item name is always visible next
- * to it, so it is hidden from screen readers.
+ * Menu image with a quiet fallback tile using the item category color and icon.
+ * Decorative when no photo is available; the item name is always rendered nearby.
  */
 export const MenuThumb: React.FC<MenuThumbProps> = ({ name, category, image, className = '' }) => {
   const src = image?.trim();
 
   if (src) {
     return (
-      <div className={`relative overflow-hidden bg-[#f3f2ff] ${className}`}>
+      <div className={`relative overflow-hidden bg-app-surface ${className}`}>
         <img
           src={src}
           alt={name}
@@ -47,7 +37,7 @@ export const MenuThumb: React.FC<MenuThumbProps> = ({ name, category, image, cla
           height={800}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-full w-full object-cover"
         />
       </div>
     );
@@ -58,33 +48,14 @@ export const MenuThumb: React.FC<MenuThumbProps> = ({ name, category, image, cla
   return (
     <div
       aria-hidden="true"
-      className={`relative overflow-hidden ${className}`}
+      className={`relative flex items-center justify-center overflow-hidden ${className}`}
       style={{
-        background: `linear-gradient(135deg, ${style.surface} 0%, #ffffff 75%)`,
+        backgroundColor: style.surface,
         boxShadow: `inset 0 0 0 1px ${style.edge}`,
+        color: style.ink,
       }}
     >
-      <span
-        className="absolute inset-0"
-        style={{
-          backgroundImage: `radial-gradient(${style.ink}1f 1px, transparent 1px)`,
-          backgroundSize: '14px 14px',
-        }}
-      />
-      <span
-        className="absolute -bottom-4 -right-2 select-none text-[80px] font-extrabold leading-none tracking-tight"
-        style={{ color: `${style.ink}14` }}
-      >
-        {monogram(name)}
-      </span>
-      <span className="absolute inset-0 flex items-center justify-center">
-        <span
-          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/90 shadow-sm"
-          style={{ color: style.ink }}
-        >
-          <span className="material-symbols-outlined text-[24px]">{style.icon}</span>
-        </span>
-      </span>
+      <span className="material-symbols-outlined text-[24px] opacity-85">{style.icon}</span>
     </div>
   );
 };

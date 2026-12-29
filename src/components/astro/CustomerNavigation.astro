@@ -20,24 +20,24 @@ const isActive = (key: (typeof navItems)[number]['key']) => {
 ---
 
 <header class="fixed inset-x-0 top-0 z-50">
-  <div class="h-14 w-full border-b border-[#e6ecfa] bg-white/95 px-4 backdrop-blur-md lg:h-[72px] lg:px-6">
+  <div class="h-14 w-full border-b border-app-border bg-white/95 px-4 backdrop-blur-md lg:h-[72px] lg:px-6">
     <div class="mx-auto flex h-full max-w-7xl items-center justify-between gap-3">
       <!-- Brand -->
-      <a href="/" class="flex min-w-0 items-center gap-2 text-left hover:opacity-90 lg:gap-3" aria-label="Kedai Susu Segar Shi Boss - Beranda">
+      <a href="/" class="flex min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-90 lg:gap-3" aria-label="Kedai Susu Segar Shi Boss - Beranda">
         <img alt="" class="h-8 w-auto shrink-0 object-contain lg:h-9" src={MASCOT_LOGO_URL} width="72" height="40" />
         <span class="flex min-w-0 flex-col">
-          <span class="truncate font-display text-[17px] font-extrabold leading-none tracking-tight text-[#003d9b] lg:text-lg">
+          <span class="truncate font-display text-base font-bold leading-none tracking-tight text-brand-blue lg:text-lg">
             <span class="lg:hidden">Shi Boss</span>
             <span class="hidden lg:inline">Kedai Susu Segar Shi Boss</span>
           </span>
-          <span class="mt-1 block truncate text-[9px] font-bold uppercase leading-none tracking-wide text-[#bb0016] lg:text-xs">
-            Susu Segar, Rasa Juara!
+          <span class="mt-1 block truncate text-[11px] font-medium leading-none text-brand-red lg:text-xs">
+            Susu segar, rasa juara
           </span>
         </span>
       </a>
 
       <!-- Desktop navigation -->
-      <nav aria-label="Navigasi pelanggan" class="hidden items-center gap-1 rounded-full border border-[#e3e9fb] bg-[#f4f6ff] p-1 lg:flex">
+      <nav aria-label="Navigasi pelanggan" class="hidden items-center gap-1 rounded-xl border border-app-border bg-app-surface p-1 lg:flex">
         {navItems.map((item) => {
           const active = isActive(item.key);
           return (
@@ -45,12 +45,12 @@ const isActive = (key: (typeof navItems)[number]['key']) => {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               class:list={[
-                'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
-                active ? 'bg-[#003d9b] text-white shadow-sm' : 'text-[#4b5565] hover:bg-white hover:text-[#071747]',
+                'inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors',
+                active ? 'bg-brand-blue text-white' : 'text-text-secondary hover:bg-white hover:text-ink-deep',
               ]}
             >
               <span>{item.label}</span>
-              {item.key === 'keranjang' && <span class="rounded-full text-[11px] font-bold" data-cart-count>0</span>}
+              {item.key === 'keranjang' && <span class="text-xs font-semibold tabular-nums" data-cart-count>0</span>}
             </a>
           );
         })}
@@ -58,32 +58,32 @@ const isActive = (key: (typeof navItems)[number]['key']) => {
 
       <!-- Right side: desktop search + cart pill; mobile optional chosen-table chip -->
       <div class="flex items-center gap-2 md:gap-3">
-        <form action="/menu" method="get" class="hidden items-center rounded-full border border-[#dfe6f8] bg-[#f6f8ff] px-3 py-1.5 transition-colors focus-within:border-[#003d9b] focus-within:bg-white sm:flex lg:w-44 xl:w-56" role="search">
-          <span class="material-symbols-outlined mr-1.5 text-[18px] text-[#7b8499]" aria-hidden="true">search</span>
+        <form action="/menu" method="get" class="hidden items-center rounded-xl border border-app-border bg-app-surface px-3 py-1.5 transition-colors focus-within:border-brand-blue focus-within:bg-white sm:flex lg:w-44 xl:w-56" role="search">
+          <span class="material-symbols-outlined mr-1.5 text-[18px] text-text-muted" aria-hidden="true">search</span>
           <input
             type="search"
             name="q"
             value={searchQuery}
-            placeholder="Cari menu favoritmu..."
+            placeholder="Cari menu"
             aria-label="Cari menu"
-            class="w-full border-none bg-transparent text-xs text-[#071747] outline-none placeholder:text-[#7b8499]"
+            class="w-full border-none bg-transparent text-xs text-ink-deep outline-none placeholder:text-text-muted"
           />
         </form>
 
-        <a href="/cart" class="hidden shrink-0 items-center gap-1.5 rounded-full bg-[#bb0016] px-3 py-1.5 text-white transition-colors hover:bg-[#d4111f] lg:flex" aria-label="Buka Keranjang">
+        <a href="/cart" class="hidden shrink-0 items-center gap-2 rounded-xl bg-brand-red px-3 py-2 text-white transition-colors hover:bg-brand-red-hover lg:flex" aria-label="Buka Keranjang">
           <span class="relative flex items-center">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
-            <span class="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-[#bb0016] shadow-sm" data-cart-count data-cart-badge>0</span>
+            <span class="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-semibold tabular-nums text-brand-red" data-cart-count data-cart-badge>0</span>
           </span>
-          <span class="ml-1 hidden text-sm font-bold sm:inline" data-cart-total>{formatRupiah(0)}</span>
+          <span class="ml-1 hidden text-sm font-semibold tabular-nums sm:inline" data-cart-total>{formatRupiah(0)}</span>
         </a>
 
         <span
-          class="hidden items-center gap-1.5 rounded-full border border-[#dfe6f8] bg-[#f4f7ff] px-3 py-1.5 text-xs font-bold text-[#003d9b]"
+          class="hidden items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-3 py-1.5 text-xs font-medium text-brand-blue"
           data-table-chip
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_restaurant</span>
-          <span>Meja <span data-table-number></span></span>
+          <span>Meja <span class="tabular-nums" data-table-number></span></span>
         </span>
       </div>
     </div>
@@ -93,7 +93,7 @@ const isActive = (key: (typeof navItems)[number]['key']) => {
 <!-- Mobile bottom navigation -->
 <nav
   aria-label="Navigasi utama pelanggan"
-  class="fixed inset-x-0 bottom-0 z-50 border-t border-[#e6ecfa] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+  class="fixed inset-x-0 bottom-0 z-50 border-t border-app-border bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
 >
   <div class="grid h-16 grid-cols-4">
     {navItems.map((item) => {
@@ -103,19 +103,19 @@ const isActive = (key: (typeof navItems)[number]['key']) => {
           href={item.href}
           aria-current={active ? 'page' : undefined}
           class:list={[
-            'relative flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold transition-colors',
-            active ? 'text-[#003d9b]' : 'text-[#8791a6]',
+            'relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors',
+            active ? 'text-brand-blue' : 'text-text-muted',
           ]}
         >
-          {active && <span class="absolute top-0 h-[3px] w-8 rounded-b-full bg-[#003d9b]" aria-hidden="true" />}
+          {active && <span class="absolute top-0 h-[2px] w-10 rounded-b-sm bg-brand-blue" aria-hidden="true" />}
           <span class="relative flex items-center">
             <span
-              class:list={['material-symbols-outlined text-[23px]', active && 'is-filled']}
+              class:list={['material-symbols-outlined text-[22px]', active && 'is-filled']}
               aria-hidden="true"
             >{item.icon}</span>
             {item.key === 'keranjang' && (
               <span
-                class="absolute -right-3 -top-1.5 hidden h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#bb0016] px-1 text-[10px] font-bold leading-none text-white"
+                class="absolute -right-3 -top-1.5 hidden h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-red px-1 text-[10px] font-semibold tabular-nums leading-none text-white"
                 data-cart-count
                 data-nav-cart-count
               >0</span>

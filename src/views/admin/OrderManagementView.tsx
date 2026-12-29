@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
   Search,
   Receipt,
@@ -56,6 +56,18 @@ export const OrderManagementView: React.FC = () => {
   } | null>(null);
   const [cancellationReasonInput, setCancellationReasonInput] = useState('');
   const [reasonError, setReasonError] = useState('');
+  const didAutoSelectRef = useRef(false);
+
+  // Open an order linked from the dashboard (`/admin/orders?order=...`).
+  useEffect(() => {
+    if (didAutoSelectRef.current || ordersLoadStatus !== 'ready' || orders.length === 0) return;
+    if (typeof window === 'undefined') return;
+    const orderParam = new URLSearchParams(window.location.search).get('order');
+    if (!orderParam) return;
+    didAutoSelectRef.current = true;
+    const matched = orders.find((order) => order.id === orderParam);
+    if (matched) setSelectedOrder(matched);
+  }, [orders, ordersLoadStatus, setSelectedOrder]);
 
   // Filtering
   const filteredOrders = useMemo(() => {
@@ -112,71 +124,76 @@ export const OrderManagementView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Page Header */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-2 mb-1">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#071747] tracking-tight">
-            Manajemen Pesanan
-          </h2>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-[#003d9b] border border-blue-200 font-bold">
-            {filteredOrders.length} Pesanan
+      <div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink-deep">
+            Manajemen pesanan
+          </h1>
+          <span className="rounded-lg border border-app-border bg-white px-2.5 py-0.5 text-xs font-medium tabular-nums text-brand-blue">
+            {filteredOrders.length} pesanan
           </span>
         </div>
-        <p className="text-xs text-slate-500">
-          Daftar antrean santap di tempat (dine-in), status pemrosesan barista &amp; dapur, dan instruksi khusus pelanggan.
+        <p className="mt-1 text-sm text-text-secondary">
+          Antrean pesanan dine-in, status pemrosesan barista &amp; dapur, serta catatan pelanggan.
         </p>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3">
-        <div className="flex flex-col sm:flex-row gap-3">
+      <div className="space-y-3 rounded-2xl border border-app-border bg-white p-4">
+        <div className="flex flex-col gap-3 sm:flex-row">
           {/* Search */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" strokeWidth={1.75} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari ID (#SHB-1094), nomor meja, atau nama pemesan..."
-              className="w-full pl-9 pr-4 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]"
+              placeholder="Cari ID (#SB-2026-000001), meja, atau nama pemesan"
+              className="w-full rounded-xl border border-app-border-strong py-2.5 pl-9 pr-9 text-sm text-ink-deep placeholder:text-text-muted focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-text-muted hover:text-ink-deep"
+                aria-label="Hapus pencarian"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             )}
           </div>
 
           {/* Date Range Tabs */}
-          <div className="flex items-center p-0.5 bg-slate-100 rounded-xl border border-slate-200 shrink-0">
+          <div className="flex shrink-0 items-center rounded-xl border border-app-border bg-app-canvas p-0.5">
             <button
+              type="button"
               onClick={() => setDateFilter('today')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs transition-colors ${
                 dateFilter === 'today'
-                  ? 'bg-white text-[#071747] font-bold shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white font-semibold text-ink-deep'
+                  : 'font-medium text-text-secondary hover:text-ink-deep'
               }`}
             >
-              Hari Ini
+              Hari ini
             </button>
             <button
+              type="button"
               onClick={() => setDateFilter('week')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs transition-colors ${
                 dateFilter === 'week'
-                  ? 'bg-white text-[#071747] font-bold shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white font-semibold text-ink-deep'
+                  : 'font-medium text-text-secondary hover:text-ink-deep'
               }`}
             >
-              7 Hari Terakhir
+              7 hari terakhir
             </button>
             <button
+              type="button"
               onClick={() => setDateFilter('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs transition-colors ${
                 dateFilter === 'all'
-                  ? 'bg-white text-[#071747] font-bold shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white font-semibold text-ink-deep'
+                  : 'font-medium text-text-secondary hover:text-ink-deep'
               }`}
             >
               Semua
@@ -185,12 +202,12 @@ export const OrderManagementView: React.FC = () => {
         </div>
 
         {/* Status Filter Segmented Buttons */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pt-0.5">
           {[
-            { id: 'all', label: 'Semua Status' },
+            { id: 'all', label: 'Semua status' },
             { id: 'menunggu', label: 'Menunggu' },
             { id: 'dikonfirmasi', label: 'Dikonfirmasi' },
-            { id: 'diracik', label: 'Sedang Diracik' },
+            { id: 'diracik', label: 'Sedang diracik' },
             { id: 'selesai', label: 'Selesai' },
             { id: 'dibatalkan', label: 'Dibatalkan' },
           ].map((tab) => {
@@ -203,17 +220,18 @@ export const OrderManagementView: React.FC = () => {
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 border ${
+                className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs transition-colors ${
                   isActive
-                    ? 'bg-[#003d9b] text-white border-[#003d9b] shadow-2xs font-bold'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    ? 'border-brand-blue/20 bg-app-tint font-semibold text-brand-blue'
+                    : 'border-app-border bg-white font-medium text-text-secondary hover:bg-app-canvas hover:text-ink-deep'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`text-xs px-1.5 py-0.5 rounded ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                  className={`rounded px-1.5 py-0.5 text-[11px] tabular-nums ${
+                    isActive ? 'bg-white text-brand-blue' : 'bg-app-surface text-text-muted'
                   }`}
                 >
                   {count}
@@ -225,75 +243,76 @@ export const OrderManagementView: React.FC = () => {
       </div>
 
       {/* Orders Table Container */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-        {ordersLoadStatus === 'loading' ? <p role="status" className="p-10 text-center text-sm text-slate-500">Memuat pesanan...</p> : ordersLoadStatus === 'error' ? <p role="alert" className="p-10 text-center text-sm text-rose-700">Data pesanan gagal dimuat dari Supabase.</p> : filteredOrders.length === 0 ? (
-          <div className="py-16 px-4 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-              <Receipt className="w-6 h-6" />
+      <div className="overflow-hidden rounded-2xl border border-app-border bg-white">
+        {ordersLoadStatus === 'loading' ? <p role="status" className="p-10 text-center text-sm text-text-muted">Memuat pesanan...</p> : ordersLoadStatus === 'error' ? <p role="alert" className="p-10 text-center text-sm text-rose-700">Data pesanan gagal dimuat dari Supabase.</p> : filteredOrders.length === 0 ? (
+          <div className="space-y-3 px-4 py-16 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-app-surface text-text-muted">
+              <Receipt className="h-5 w-5" strokeWidth={1.75} />
             </div>
-            <h3 className="text-base font-bold text-[#071747]">Belum Ada Pesanan Masuk</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <h3 className="font-display text-base font-semibold text-ink-deep">Belum ada pesanan masuk</h3>
+            <p className="mx-auto max-w-sm text-xs text-text-secondary">
               Tidak ada data pesanan yang sesuai dengan filter atau kata kunci pencarian.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
-              <thead className="border-b border-slate-100 bg-[#faf8ff] text-xs font-bold text-slate-600">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-app-border bg-app-canvas text-text-muted">
                 <tr>
-                  <th className="px-4 py-3.5">No. Pesanan</th>
-                  <th className="px-4 py-3.5">Tanggal &amp; Jam</th>
-                  <th className="px-4 py-3.5">Nama Pelanggan</th>
-                  <th className="px-4 py-3.5">Meja Santap</th>
-                  <th className="px-4 py-3.5">Ringkasan Item</th>
-                  <th className="px-4 py-3.5 text-right">Total Tagihan</th>
-                  <th className="px-4 py-3.5">Status Pembayaran</th>
-                  <th className="px-4 py-3.5">Status Pesanan</th>
-                  <th className="px-4 py-3.5 text-center">Aksi</th>
+                  <th className="px-4 py-3 font-medium">No. pesanan</th>
+                  <th className="px-4 py-3 font-medium">Waktu</th>
+                  <th className="px-4 py-3 font-medium">Pelanggan</th>
+                  <th className="px-4 py-3 font-medium">Meja</th>
+                  <th className="px-4 py-3 font-medium">Ringkasan item</th>
+                  <th className="px-4 py-3 text-right font-medium">Total</th>
+                  <th className="px-4 py-3 font-medium">Pembayaran</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 text-center font-medium">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-app-border">
                 {filteredOrders.map((order) => (
                   <tr
                     key={order.id}
                     onClick={() => setSelectedOrder(order)}
-                    className="hover:bg-blue-50/25 transition-colors cursor-pointer group"
+                    className="cursor-pointer transition-colors hover:bg-app-canvas"
                   >
-                    <td className="py-3.5 px-4 font-mono font-bold text-[#071747]">
+                    <td className="px-4 py-3 font-mono font-semibold text-ink-deep">
                       {order.id}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-500 font-mono whitespace-nowrap">
+                    <td className="whitespace-nowrap px-4 py-3 tabular-nums text-text-muted">
                       {formatDateTime(order.createdAt)}
                     </td>
-                    <td className="py-3.5 px-4 font-semibold text-slate-800">
+                    <td className="px-4 py-3 text-sm font-medium text-ink-deep">
                       {order.customerName}
                     </td>
-                    <td className="py-3.5 px-4">
-                      <span className="font-bold text-[#003d9b] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200 text-xs">
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span className="rounded-lg border border-app-border bg-app-tint/60 px-2 py-0.5 text-xs font-medium tabular-nums text-brand-blue">
                         {order.tableNumber}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td className="px-4 py-3 text-text-secondary">
                       <div className="line-clamp-1 max-w-[200px]">
                         {order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono font-bold text-[#071747] text-sm tabular-nums">
+                    <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-semibold tabular-nums text-ink-deep">
                       {formatRupiah(order.total)}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="px-4 py-3">
                       <StatusBadge status={order.paymentStatus} size="sm" />
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="px-4 py-3">
                       <StatusBadge status={order.orderStatus} size="sm" />
                     </td>
-                    <td className="py-3.5 px-4 text-center">
+                    <td className="px-4 py-3 text-center">
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedOrder(order);
                         }}
-                        className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#003d9b] transition-colors hover:bg-blue-100"
+                        className="cursor-pointer rounded-lg border border-app-border-strong bg-white px-3 py-1.5 text-xs font-medium text-brand-blue transition-colors hover:bg-app-tint"
                       >
                         Rincian
                       </button>
@@ -311,34 +330,34 @@ export const OrderManagementView: React.FC = () => {
         <AdminModal
           isOpen={!!selectedOrder}
           onClose={() => setSelectedOrder(null)}
-          title={`Detail Pesanan: ${selectedOrder.id}`}
-          description={`Santap di Tempat · ${selectedOrder.tableNumber} · Dipesan pada ${formatDateTime(selectedOrder.createdAt)}`}
+          title={`Detail pesanan: ${selectedOrder.id}`}
+          description={`Dine-in · ${selectedOrder.tableNumber} · Dipesan pada ${formatDateTime(selectedOrder.createdAt)}`}
           maxWidth="2xl"
         >
           <div className="space-y-5">
             {/* Customer & Status Header Summary */}
-            <div className="p-4 bg-[#faf8ff] rounded-xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-app-border bg-app-canvas p-4 sm:flex-row sm:items-center">
               <div>
-                <span className="text-xs text-slate-500 block">Pemesan Meja:</span>
-                <span className="text-sm font-extrabold text-[#071747]">
+                <span className="block text-xs text-text-muted">Pemesan</span>
+                <span className="text-sm font-semibold text-ink-deep">
                   {selectedOrder.customerName}
                 </span>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs font-bold text-[#003d9b]">{selectedOrder.tableNumber}</span>
-                  <span className="text-slate-300">·</span>
-                  <span className="text-xs text-slate-500">
+                <div className="mt-1 flex items-center gap-2">
+                  <span className="text-xs font-semibold text-brand-blue">{selectedOrder.tableNumber}</span>
+                  <span className="text-app-border-strong">·</span>
+                  <span className="text-xs text-text-secondary">
                     Metode: {selectedOrder.paymentMethod.toUpperCase()}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:items-end gap-1.5">
+              <div className="flex flex-col gap-1.5 sm:items-end">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400">Pembayaran:</span>
+                  <span className="text-xs text-text-muted">Pembayaran:</span>
                   <StatusBadge status={selectedOrder.paymentStatus} size="sm" />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400">Status Pesanan:</span>
+                  <span className="text-xs text-text-muted">Status pesanan:</span>
                   <StatusBadge status={selectedOrder.orderStatus} size="sm" />
                 </div>
               </div>
@@ -351,51 +370,51 @@ export const OrderManagementView: React.FC = () => {
                   if (window.confirm(`Konfirmasi penerimaan tunai ${formatRupiah(selectedOrder.total)} untuk ${selectedOrder.id}?`)) {
                     markCashPaymentPaid(selectedOrder.databaseId!);
                   }
-                }} className="shrink-0 rounded-xl bg-amber-700 px-3 py-2 text-xs font-bold text-white hover:bg-amber-800">Tandai Tunai Diterima</button>
+                }} className="shrink-0 cursor-pointer rounded-xl bg-amber-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-800">Tandai tunai diterima</button>
               </div>
             )}
 
             {/* Customer Notes */}
             {selectedOrder.customerNotes && (
-              <div className="p-3 bg-amber-50/80 border border-amber-200/90 rounded-xl text-xs">
-                <span className="font-bold text-amber-900 block mb-0.5">Catatan Khusus Pelanggan:</span>
-                <p className="text-amber-800 italic">&ldquo;{selectedOrder.customerNotes}&rdquo;</p>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs">
+                <span className="mb-0.5 block font-semibold text-amber-900">Catatan pelanggan:</span>
+                <p className="text-amber-800">&ldquo;{selectedOrder.customerNotes}&rdquo;</p>
               </div>
             )}
 
             {/* Cancellation Reason if cancelled */}
             {selectedOrder.orderStatus === 'dibatalkan' && selectedOrder.cancellationReason && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs">
-                <span className="font-bold text-rose-900 block mb-0.5">Alasan Pembatalan:</span>
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs">
+                <span className="mb-0.5 block font-semibold text-rose-900">Alasan pembatalan:</span>
                 <p className="text-rose-800">{selectedOrder.cancellationReason}</p>
               </div>
             )}
 
             {/* Itemized Breakdown Table */}
             <div>
-              <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">
-                Rincian Menu ({selectedOrder.items.length} Macam)
+              <h4 className="mb-2 text-xs font-semibold text-text-secondary">
+                Rincian menu ({selectedOrder.items.length} macam)
               </h4>
-              <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+              <div className="divide-y divide-app-border overflow-hidden rounded-xl border border-app-border">
                 {selectedOrder.items.map((item, idx) => (
-                  <div key={idx} className="p-3.5 flex items-start justify-between gap-3 text-xs bg-white">
+                  <div key={idx} className="flex items-start justify-between gap-3 bg-white p-3.5 text-xs">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-bold text-[#071747] text-sm">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="text-sm font-semibold text-ink-deep">
                           {item.quantity}x {item.name}
                         </span>
-                        <span className="text-xs text-slate-500 font-mono">
+                        <span className="text-xs tabular-nums text-text-muted">
                           (@ {formatRupiah(item.unitPrice)})
                         </span>
                       </div>
 
                       {/* Selected menu options */}
                       {(item.modifier?.selections?.length ?? 0) > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-slate-500">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-text-secondary">
                           {item.modifier?.selections.map((selection) => (
                             <span
                               key={`${selection.groupId}-${selection.optionId}`}
-                              className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700"
+                              className="rounded-md bg-app-surface px-1.5 py-0.5 text-text-secondary"
                             >
                               {selection.optionName}
                               {selection.priceDelta > 0 ? ` +${formatRupiah(selection.priceDelta)}` : ''}
@@ -405,13 +424,13 @@ export const OrderManagementView: React.FC = () => {
                       )}
 
                       {item.notes && (
-                        <p className="text-xs text-slate-500 italic mt-0.5">
+                        <p className="mt-1 text-xs text-text-muted">
                           Ket: {item.notes}
                         </p>
                       )}
                     </div>
 
-                    <div className="text-right font-mono font-bold text-[#071747] text-sm tabular-nums shrink-0">
+                    <div className="shrink-0 text-right text-sm font-semibold tabular-nums text-ink-deep">
                       {formatRupiah(item.subtotal)}
                     </div>
                   </div>
@@ -420,18 +439,18 @@ export const OrderManagementView: React.FC = () => {
             </div>
 
             {/* Total Calculation */}
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5 text-xs">
-              <div className="flex justify-between text-slate-500">
-                <span>Subtotal Pesanan</span>
-                <span className="font-mono tabular-nums">{formatRupiah(selectedOrder.subtotal)}</span>
+            <div className="space-y-1.5 rounded-xl border border-app-border bg-app-canvas p-4 text-xs">
+              <div className="flex justify-between text-text-secondary">
+                <span>Subtotal pesanan</span>
+                <span className="tabular-nums">{formatRupiah(selectedOrder.subtotal)}</span>
               </div>
-              <div className="flex justify-between text-slate-500">
-                <span>Pajak Resto (10%)</span>
-                <span className="font-mono tabular-nums">{formatRupiah(selectedOrder.tax)}</span>
+              <div className="flex justify-between text-text-secondary">
+                <span>Pajak resto (10%)</span>
+                <span className="tabular-nums">{formatRupiah(selectedOrder.tax)}</span>
               </div>
-              <div className="flex justify-between text-sm font-extrabold text-[#071747] pt-2 border-t border-slate-200">
-                <span>Total Pembayaran</span>
-                <span className="font-mono text-base text-[#003d9b] tabular-nums">
+              <div className="flex justify-between border-t border-app-border pt-2 text-sm font-semibold text-ink-deep">
+                <span>Total pembayaran</span>
+                <span className="font-display text-base font-bold tabular-nums text-brand-blue">
                   {formatRupiah(selectedOrder.total)}
                 </span>
               </div>
@@ -439,14 +458,14 @@ export const OrderManagementView: React.FC = () => {
 
             {/* Foto Bukti Transfer jika ada */}
             {selectedOrder.transferProofImage && (
-              <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-xl border border-app-border bg-app-tint/40 p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
                   <a
                     href={selectedOrder.transferProofImage}
                     target="_blank"
                     rel="noreferrer"
                     title="Buka bukti transfer ukuran penuh"
-                    className="block h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-blue-200 bg-white"
+                    className="block h-16 w-14 shrink-0 overflow-hidden rounded-lg border border-app-border bg-white"
                   >
                     <img
                       src={selectedOrder.transferProofImage}
@@ -455,11 +474,11 @@ export const OrderManagementView: React.FC = () => {
                     />
                   </a>
                   <div>
-                    <span className="flex items-center gap-1 text-[13px] font-bold text-[#071747]">
-                      <ImageIcon className="h-4 w-4 text-[#003d9b]" />
-                      <span>Bukti Transfer QRIS Terlampir</span>
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-ink-deep">
+                      <ImageIcon className="h-4 w-4 text-brand-blue" strokeWidth={1.75} />
+                      <span>Bukti transfer QRIS terlampir</span>
                     </span>
-                    <span className="mt-0.5 block text-xs text-slate-500">
+                    <span className="mt-0.5 block text-xs text-text-secondary">
                       Diunggah pelanggan {selectedOrder.tableNumber}. Cocokkan nominal dengan mutasi bank sebelum verifikasi.
                     </span>
                   </div>
@@ -468,57 +487,61 @@ export const OrderManagementView: React.FC = () => {
                   href={selectedOrder.transferProofImage}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex shrink-0 items-center justify-center rounded-full border border-blue-200 bg-white px-3.5 py-2 text-xs font-bold text-[#003d9b] shadow-sm transition-colors hover:bg-blue-50"
+                  className="inline-flex shrink-0 items-center justify-center rounded-xl border border-app-border-strong bg-white px-3.5 py-2 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-tint"
                 >
-                  Lihat Foto
+                  Lihat foto
                 </a>
               </div>
             )}
 
             {/* Status Transition Action Controls */}
-            <div className="pt-2 border-t border-slate-100">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
-                Kontrol Alur Status Pesanan:
+            <div className="border-t border-app-border pt-3">
+              <span className="mb-2.5 block text-xs font-semibold text-text-secondary">
+                Kontrol status pesanan
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 {selectedOrder.orderStatus === 'menunggu' && (
                   <button
+                    type="button"
                     onClick={() => handleOpenStatusConfirm(selectedOrder.id, 'dikonfirmasi')}
-                    className="px-4 py-2.5 bg-[#003d9b] hover:bg-[#0052cc] text-[13px] font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-blue-hover"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Konfirmasi Pesanan</span>
+                    <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
+                    <span>Konfirmasi pesanan</span>
                   </button>
                 )}
 
                 {(selectedOrder.orderStatus === 'menunggu' ||
                   selectedOrder.orderStatus === 'dikonfirmasi') && (
                   <button
+                    type="button"
                     onClick={() => handleOpenStatusConfirm(selectedOrder.id, 'diracik')}
-                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700"
                   >
-                    <ChefHat className="w-4 h-4" />
-                    <span>Mulai Diracik di Dapur / Barista</span>
+                    <ChefHat className="h-4 w-4" strokeWidth={1.75} />
+                    <span>Mulai diracik</span>
                   </button>
                 )}
 
                 {selectedOrder.orderStatus === 'diracik' && (
                   <button
+                    type="button"
                     onClick={() => handleOpenStatusConfirm(selectedOrder.id, 'selesai')}
-                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Tandai Selesai & Diantar</span>
+                    <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
+                    <span>Tandai selesai &amp; diantar</span>
                   </button>
                 )}
 
                 {selectedOrder.orderStatus !== 'selesai' &&
                   selectedOrder.orderStatus !== 'dibatalkan' && (
                     <button
+                      type="button"
                       onClick={() => handleOpenStatusConfirm(selectedOrder.id, 'dibatalkan')}
-                      className="px-3.5 py-2.5 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[13px] font-bold rounded-xl transition-colors ml-auto"
+                      className="ml-auto cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
                     >
-                      Batalkan Pesanan
+                      Batalkan pesanan
                     </button>
                   )}
               </div>
@@ -533,22 +556,22 @@ export const OrderManagementView: React.FC = () => {
         onClose={() => setPendingStatusChange(null)}
         title={
           pendingStatusChange?.targetStatus === 'dibatalkan'
-            ? 'Konfirmasi Pembatalan Pesanan'
-            : 'Perbarui Status Pesanan'
+            ? 'Konfirmasi pembatalan pesanan'
+            : 'Perbarui status pesanan'
         }
-        description="Perubahan ini akan langsung diperbarui ke layar dapur dan notifikasi pelanggan."
+        description="Perubahan akan langsung diperbarui ke layar dapur dan status pelanggan."
         maxWidth="sm"
       >
         <div className="space-y-4">
-          <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
-            Anda akan mengubah status pesanan <strong>{pendingStatusChange?.orderId}</strong> menjadi:{' '}
-            <strong className="uppercase">{pendingStatusChange?.targetStatus}</strong>.
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            Status pesanan <strong className="font-mono">{pendingStatusChange?.orderId}</strong> akan diubah menjadi{' '}
+            <strong className="font-semibold">{pendingStatusChange?.targetStatus}</strong>.
           </div>
 
           {pendingStatusChange?.reasonRequired && (
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="cancel-reason">
-                Alasan Pembatalan <span className="text-rose-500">*</span>
+              <label className="mb-1 block text-xs font-medium text-ink-deep" htmlFor="cancel-reason">
+                Alasan pembatalan <span className="text-rose-500">*</span>
               </label>
               <textarea
                 id="cancel-reason"
@@ -558,31 +581,33 @@ export const OrderManagementView: React.FC = () => {
                   setCancellationReasonInput(e.target.value);
                   if (reasonError) setReasonError('');
                 }}
-                placeholder="Contoh: Pelanggan membatalkan pesanan di meja..."
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-rose-500"
+                placeholder="Contoh: pelanggan membatalkan pesanan di meja"
+                className="w-full rounded-xl border border-app-border-strong px-3 py-2 text-xs text-ink-deep placeholder:text-text-muted focus:border-rose-500 focus:outline-none"
               />
               {reasonError && (
-                <p className="text-xs text-rose-600 mt-1">{reasonError}</p>
+                <p className="mt-1 text-xs text-rose-600">{reasonError}</p>
               )}
             </div>
           )}
 
           <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
+              type="button"
               onClick={() => setPendingStatusChange(null)}
-              className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+              className="cursor-pointer rounded-xl bg-app-surface px-3.5 py-2 text-xs font-medium text-text-secondary transition-colors hover:bg-app-tint hover:text-ink-deep"
             >
               Kembali
             </button>
             <button
+              type="button"
               onClick={handleConfirmStatusChange}
-              className={`px-4 py-2 text-xs font-bold text-white rounded-xl transition-colors shadow-2xs ${
+              className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-white transition-colors ${
                 pendingStatusChange?.targetStatus === 'dibatalkan'
                   ? 'bg-rose-600 hover:bg-rose-700'
-                  : 'bg-[#003d9b] hover:bg-[#0052cc]'
+                  : 'bg-brand-blue hover:bg-brand-blue-hover'
               }`}
             >
-              Ya, Perbarui Status
+              Ya, perbarui status
             </button>
           </div>
         </div>

@@ -246,67 +246,67 @@ export const MenuView: React.FC = () => {
     return (
       <article
         key={item.id}
-        className="group flex items-start gap-3 rounded-2xl border border-[#e6ecfa] bg-white p-2.5 shadow-[0_2px_10px_rgba(7,23,71,0.035)] transition-colors hover:border-[#c9d8fb]"
+        className="group flex items-start gap-3 rounded-2xl border border-app-border bg-white p-3 transition-colors hover:border-app-border-strong"
       >
         <button
           type="button"
           onClick={() => handleRowTap(item)}
           aria-label={`Lihat ${item.name}`}
-          className="shrink-0 cursor-pointer overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+          className="shrink-0 cursor-pointer overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
         >
           <MenuThumb
             name={item.name}
             category={item.category}
             image={item.image}
-            className="h-[76px] w-[76px] rounded-xl"
+            className="h-20 w-20 rounded-xl"
           />
         </button>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="min-w-0">
             {item.badge && (
-              <span className="mb-1 inline-flex items-center rounded-full bg-[#fff0ee] px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-[#bb0016]">
+              <span className="mb-1 inline-flex items-center rounded-md bg-[#fff0ee] px-2 py-0.5 text-[11px] font-medium text-brand-red">
                 {item.badge}
               </span>
             )}
             <button
               type="button"
               onClick={() => handleRowTap(item)}
-              className="block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] rounded"
+              className="block w-full cursor-pointer rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
-              <h3 className="line-clamp-1 text-[13.5px] font-bold leading-snug text-[#071747] transition-colors group-hover:text-[#003d9b]">
+              <h3 className="line-clamp-1 text-sm font-semibold leading-snug text-ink-deep transition-colors group-hover:text-brand-blue">
                 {item.name}
               </h3>
             </button>
-            <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[#6b7488]">
+            <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-text-secondary">
               {item.description}
             </p>
           </div>
 
-          <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-            <span className="text-[13.5px] font-extrabold tracking-tight text-[#003d9b]">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-semibold tabular-nums text-brand-blue">
               {formatRupiah(item.price)}
             </span>
 
             {!hasOptions && qtyInCart > 0 && cartItemId ? (
-              <div className="flex items-center gap-0.5 rounded-full bg-[#eef3ff] p-1">
+              <div className="flex items-center gap-1 rounded-xl bg-app-surface p-1">
                 <button
                   type="button"
                   onClick={() => updateCartQuantity(cartItemId, -1)}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#003d9b] shadow-sm transition-colors hover:bg-[#003d9b] hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-app-border bg-white text-brand-blue transition-colors hover:bg-brand-blue hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                   aria-label={`Kurangi ${item.name}`}
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     remove
                   </span>
                 </button>
-                <span className="w-6 text-center text-xs font-extrabold tabular-nums text-[#071747]">
+                <span className="w-6 text-center text-xs font-semibold tabular-nums text-ink-deep">
                   {qtyInCart}
                 </span>
                 <button
                   type="button"
                   onClick={() => updateCartQuantity(cartItemId, 1)}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#003d9b] text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-brand-blue text-white transition-colors hover:bg-brand-blue-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                   aria-label={`Tambah ${item.name}`}
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -320,7 +320,7 @@ export const MenuView: React.FC = () => {
                 onClick={() => (hasOptions ? setCustomizeModalItem(item) : addToCart(item, 1))}
                 aria-label={hasOptions ? `Tambah ${item.name} dengan pilihan` : `Tambah ${item.name}`}
                 aria-haspopup={hasOptions ? 'dialog' : undefined}
-                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#003d9b] px-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0052cc] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-brand-blue px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-blue-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   add
@@ -342,22 +342,23 @@ export const MenuView: React.FC = () => {
   return (
     <div className="flex w-full flex-col">
       {/* Page intro (scrolls away) */}
-      <section className="w-full bg-gradient-to-b from-[#f4f8ff] via-[#fafbff] to-[#fcfbff] px-4 pb-3 pt-4 lg:px-6 lg:pb-4 lg:pt-8">
+      <section className="w-full bg-white px-4 pb-3 pt-5 lg:px-6 lg:pb-4 lg:pt-8">
         <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-3">
           <div className="min-w-0">
-            <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#bb0016]">
-              Katalog Resmi Shi Boss
-            </span>
-            <h1 className="mt-0.5 font-display text-[26px] font-extrabold leading-tight tracking-tight text-[#071747] lg:text-4xl">
-              Menu Lengkap
+            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-ink-deep lg:text-3xl">
+              Menu lengkap
             </h1>
-            <p className="mt-1 text-xs font-medium text-[#6b7488] lg:text-sm">
-              {menuLoadStatus === 'ready'
-                ? `${menuItems.length} item tersedia · pilih favoritmu, bayar QRIS`
-                : 'Memuat katalog menu Shi Boss...'}
+            <p className="mt-1 text-xs font-normal text-text-secondary lg:text-sm">
+              {menuLoadStatus === 'ready' ? (
+                <>
+                  <span className="tabular-nums">{menuItems.length}</span> item tersedia · pilih favoritmu, bayar QRIS
+                </>
+              ) : (
+                'Memuat katalog menu'
+              )}
             </p>
           </div>
-          <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-[#dce6fb] bg-white px-3 py-1.5 text-[11px] font-bold text-[#003d9b] shadow-sm sm:inline-flex">
+          <span className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-app-border bg-app-canvas px-3 py-1.5 text-xs font-medium text-brand-blue sm:inline-flex">
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               qr_code_2
             </span>
@@ -366,18 +367,18 @@ export const MenuView: React.FC = () => {
         </div>
       </section>
 
-      {/* Sticky toolbar: search + sort pill, then category chips */}
+      {/* Sticky toolbar: search + sort, then category chips */}
       <div
         ref={toolbarRef}
-        className="sticky top-14 z-30 border-b border-[#e9eefb] bg-[#fcfbff]/95 px-4 pb-2.5 pt-2 backdrop-blur-md lg:top-[72px] lg:px-6 lg:pb-3"
+        className="sticky top-14 z-30 border-b border-app-border bg-app-canvas/95 px-4 pb-3 pt-3 backdrop-blur-md lg:top-[72px] lg:px-6"
       >
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2.5">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3">
           <div className="flex w-full items-center gap-2 sm:gap-3">
             <div
               role="search"
-              className="flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full border border-[#dfe7fb] bg-white pl-4 pr-1.5 shadow-[0_4px_16px_rgba(7,23,71,0.05)] transition-colors focus-within:border-[#003d9b] lg:max-w-xl"
+              className="flex h-12 min-w-0 flex-1 items-center gap-1 rounded-xl border border-app-border-strong bg-white pl-3 pr-1 transition-colors focus-within:border-brand-blue lg:max-w-xl"
             >
-              <span className="material-symbols-outlined shrink-0 text-[20px] text-[#6b7488]" aria-hidden="true">
+              <span className="material-symbols-outlined shrink-0 text-[20px] text-text-muted" aria-hidden="true">
                 search
               </span>
               <input
@@ -388,16 +389,16 @@ export const MenuView: React.FC = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={handleSearchFocus}
                 onBlur={handleSearchBlur}
-                placeholder="Cari susu coklat, jasuke, indomie..."
+                placeholder="Cari menu"
                 aria-label="Cari menu"
-                className="h-full w-full min-w-0 flex-1 border-none bg-transparent px-2 text-[13px] text-[#071747] outline-none placeholder:text-[#8a93a6]"
+                className="h-full w-full min-w-0 flex-1 border-none bg-transparent px-2 text-base text-ink-deep outline-none placeholder:text-text-muted sm:text-sm"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Hapus pencarian"
-                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6b7488] transition-colors hover:bg-[#f1f4ff] hover:text-[#071747] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-app-surface hover:text-ink-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     close
@@ -405,7 +406,7 @@ export const MenuView: React.FC = () => {
                 </button>
               )}
 
-              <span className="mx-1 h-6 w-px shrink-0 bg-[#e3e9f8]" aria-hidden="true" />
+              <span className="mx-1 h-6 w-px shrink-0 bg-app-border" aria-hidden="true" />
 
               <div ref={sortMenuRef} className="relative shrink-0">
                 <button
@@ -415,13 +416,13 @@ export const MenuView: React.FC = () => {
                   aria-expanded={isSortMenuOpen}
                   aria-controls="menu-sort-menu"
                   aria-label={`Urutkan menu: ${activeSort.label}`}
-                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
+                  className={`inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
                     isSortMenuOpen
-                      ? 'bg-[#e8efff] text-[#003d9b]'
-                      : 'text-[#003d9b] hover:bg-[#f1f5ff]'
+                      ? 'bg-app-tint text-brand-blue'
+                      : 'text-brand-blue hover:bg-app-surface'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     sort
                   </span>
                   <span>{activeSort.label}</span>
@@ -432,7 +433,7 @@ export const MenuView: React.FC = () => {
                     id="menu-sort-menu"
                     role="listbox"
                     aria-label="Urutkan menu"
-                    className="animate-rise absolute right-0 top-[calc(100%+10px)] z-40 w-52 overflow-hidden rounded-2xl border border-[#dfe7fb] bg-white p-1.5 shadow-[0_16px_40px_rgba(7,23,71,0.16)]"
+                    className="animate-rise-in absolute right-0 top-[calc(100%+8px)] z-40 w-52 overflow-hidden rounded-xl border border-app-border bg-white p-1 shadow-[0_12px_28px_rgba(7,23,71,0.14)]"
                   >
                     {SORT_OPTIONS.map((option) => {
                       const selected = sortBy === option.key;
@@ -446,24 +447,24 @@ export const MenuView: React.FC = () => {
                             setSortBy(option.key);
                             setIsSortMenuOpen(false);
                           }}
-                          className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] ${
-                            selected ? 'bg-[#f0f5ff]' : 'hover:bg-[#f7f9ff]'
+                          className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
+                            selected ? 'bg-app-tint' : 'hover:bg-app-canvas'
                           }`}
                         >
                           <span className="min-w-0 flex-1">
                             <span
-                              className={`block text-[12.5px] font-bold ${
-                                selected ? 'text-[#003d9b]' : 'text-[#071747]'
+                              className={`block text-xs font-semibold ${
+                                selected ? 'text-brand-blue' : 'text-ink-deep'
                               }`}
                             >
                               {option.label}
                             </span>
-                            <span className="block text-[10.5px] leading-snug text-[#7b8499]">
+                            <span className="block text-[11px] leading-snug text-text-muted">
                               {option.hint}
                             </span>
                           </span>
                           {selected && (
-                            <span className="material-symbols-outlined shrink-0 text-[18px] text-[#003d9b]" aria-hidden="true">
+                            <span className="material-symbols-outlined shrink-0 text-[18px] text-brand-blue" aria-hidden="true">
                               check_circle
                             </span>
                           )}
@@ -481,9 +482,9 @@ export const MenuView: React.FC = () => {
                 onClick={scrollToTop}
                 aria-label="Kembali ke atas"
                 title="Kembali ke atas"
-                className="animate-fade-in flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#dfe7fb] bg-white text-[#003d9b] shadow-[0_4px_16px_rgba(7,23,71,0.05)] transition-colors hover:border-[#003d9b] hover:bg-[#f1f5ff] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-2"
+                className="animate-fade-in flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-app-border-strong bg-white text-brand-blue transition-colors hover:border-brand-blue hover:bg-app-tint active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
               >
-                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                   arrow_upward
                 </span>
               </button>
@@ -492,20 +493,17 @@ export const MenuView: React.FC = () => {
 
           {showSearchSuggestions && (
             <div
-              className="animate-fade-in no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+              className="animate-fade-in no-scrollbar flex items-center gap-2 overflow-x-auto"
               aria-label="Saran pencarian"
             >
-              <span className="material-symbols-outlined shrink-0 text-[15px] text-[#7b8499]" aria-hidden="true">
-                bolt
-              </span>
-              <span className="shrink-0 pr-0.5 text-[11px] font-semibold text-[#7b8499]">Coba cari:</span>
+              <span className="shrink-0 text-xs font-medium text-text-muted">Coba cari:</span>
               {SEARCH_SUGGESTIONS.map((term) => (
                 <button
                   key={term}
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handlePickSuggestion(term)}
-                  className="h-8 shrink-0 cursor-pointer rounded-full border border-[#dfe7fb] bg-white px-3 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:border-[#003d9b] hover:bg-[#f1f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                  className="h-8 shrink-0 cursor-pointer rounded-lg border border-app-border bg-white px-3 text-xs font-medium text-brand-blue transition-colors hover:border-brand-blue hover:bg-app-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                 >
                   {term}
                 </button>
@@ -525,10 +523,10 @@ export const MenuView: React.FC = () => {
               data-category-tab="all"
               aria-selected={activeCategory === 'all'}
               onClick={() => handleSelectCategory('all')}
-              className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
+              className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg border px-3 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1 ${
                 activeCategory === 'all'
-                  ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
-                  : 'border-[#dfe6f6] bg-white text-[#1f2a44] hover:border-[#b9cdf7] hover:text-[#003d9b]'
+                  ? 'border-brand-blue bg-brand-blue text-white'
+                  : 'border-app-border bg-white text-text-secondary hover:border-app-border-strong hover:text-brand-blue'
               }`}
             >
               Semua ({menuItems.length})
@@ -546,12 +544,12 @@ export const MenuView: React.FC = () => {
                   data-category-tab={section.category}
                   aria-selected={isActive}
                   onClick={() => handleSelectCategory(section.category)}
-                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc] focus-visible:ring-offset-1 ${
+                  className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg border px-3 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1 ${
                     isActive
-                      ? 'border-[#003d9b] bg-[#003d9b] text-white shadow-sm'
+                      ? 'border-brand-blue bg-brand-blue text-white'
                       : isSpyActive
-                        ? 'border-[#003d9b] bg-[#eaf2ff] text-[#003d9b]'
-                        : 'border-[#dfe6f6] bg-white text-[#1f2a44] hover:border-[#b9cdf7] hover:text-[#003d9b]'
+                        ? 'border-brand-blue bg-app-tint text-brand-blue'
+                        : 'border-app-border bg-white text-text-secondary hover:border-app-border-strong hover:text-brand-blue'
                   }`}
                 >
                   {section.category} ({count})
@@ -565,67 +563,67 @@ export const MenuView: React.FC = () => {
       {/* Catalog */}
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-4 lg:px-6 lg:pt-6">
         {menuLoadStatus === 'loading' && (
-          <div role="status" className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+          <div role="status" className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="flex items-center gap-3 rounded-2xl border border-[#e9eefb] bg-white p-2.5">
-                <div className="h-[76px] w-[76px] shrink-0 animate-pulse rounded-xl bg-[#e9eefb]" />
+              <div key={index} className="flex items-center gap-3 rounded-2xl border border-app-border bg-white p-3">
+                <div className="h-20 w-20 shrink-0 animate-pulse rounded-xl bg-app-tint" />
                 <div className="flex flex-1 flex-col gap-2">
-                  <div className="h-3.5 w-2/3 animate-pulse rounded bg-[#e9eefb]" />
-                  <div className="h-3 w-full animate-pulse rounded bg-[#f1f4fb]" />
-                  <div className="h-4 w-20 animate-pulse rounded bg-[#e9eefb]" />
+                  <div className="h-3.5 w-2/3 animate-pulse rounded bg-app-tint" />
+                  <div className="h-3 w-full animate-pulse rounded bg-app-surface" />
+                  <div className="h-4 w-20 animate-pulse rounded bg-app-tint" />
                 </div>
               </div>
             ))}
-            <span className="sr-only">Memuat menu terbaru...</span>
+            <span className="sr-only">Memuat menu terbaru</span>
           </div>
         )}
 
         {menuLoadStatus === 'unavailable' && (
-          <p role="alert" className="rounded-2xl border border-dashed border-[#dfe7fb] bg-white px-4 py-8 text-center text-[13px] text-[#6b7488]">
+          <p role="alert" className="rounded-2xl border border-dashed border-app-border-strong bg-white px-4 py-8 text-center text-sm text-text-secondary">
             Katalog belum tersedia: koneksi menu belum dikonfigurasi.
           </p>
         )}
 
         {menuLoadStatus === 'error' && (
-          <p role="alert" className="rounded-2xl border border-[#ffd6d2] bg-[#fff7f6] px-4 py-8 text-center text-[13px] text-[#bb0016]">
+          <p role="alert" className="rounded-2xl border border-[#ffd6d2] bg-[#fff7f6] px-4 py-8 text-center text-sm text-brand-red">
             Menu gagal dimuat. Coba muat ulang halaman.
           </p>
         )}
 
         {menuLoadStatus === 'ready' && !isFlatResult && (
-          <div className="flex flex-col gap-7 lg:gap-9">
+          <div className="flex flex-col gap-8 lg:gap-10">
             {groupedSections.map((section) => (
               <section key={section.category} aria-labelledby={`section-${section.category}`}>
-                <div className="mb-2.5 flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${TONE_CLASSES[section.tone]}`}
                       aria-hidden="true"
                     >
-                      <span className="material-symbols-outlined text-[19px]">{section.icon}</span>
+                      <span className="material-symbols-outlined text-[18px]">{section.icon}</span>
                     </span>
                     <div className="min-w-0">
                       <h2
                         id={`section-${section.category}`}
-                        className="truncate font-display text-[15.5px] font-extrabold tracking-tight text-[#071747] lg:text-lg"
+                        className="truncate font-display text-base font-semibold tracking-tight text-ink-deep lg:text-lg"
                       >
                         {section.title}
                       </h2>
-                      <p className="truncate text-[11.5px] text-[#7b8499]">{section.description}</p>
+                      <p className="truncate text-xs text-text-muted">{section.description}</p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#f1f4ff] px-2.5 py-1 text-[10.5px] font-bold text-[#003d9b]">
+                  <span className="shrink-0 text-xs font-medium tabular-nums text-text-muted">
                     {section.items.length} {section.unit}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                   {section.items.map(renderRow)}
                 </div>
               </section>
             ))}
 
             {groupedSections.length === 0 && (
-              <p className="rounded-2xl border border-[#e3e9f8] bg-white p-8 text-center text-sm text-[#6b7488]">
+              <p className="rounded-2xl border border-app-border bg-white p-8 text-center text-sm text-text-secondary">
                 Menu belum tersedia. Silakan muat ulang halaman.
               </p>
             )}
@@ -636,12 +634,12 @@ export const MenuView: React.FC = () => {
           <div className="flex flex-col gap-3">
             <div className="flex items-end justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="font-display text-[16px] font-extrabold tracking-tight text-[#071747] lg:text-lg">
+                <h2 className="font-display text-base font-semibold tracking-tight text-ink-deep lg:text-lg">
                   {trimmedQuery
                     ? `Hasil pencarian "${trimmedQuery}"`
                     : activeSection?.title ?? 'Menu'}
                 </h2>
-                <p className="mt-0.5 text-[11.5px] text-[#7b8499]">
+                <p className="mt-0.5 text-xs tabular-nums text-text-muted">
                   Menampilkan {sortedFlatItems.length} menu
                   {trimmedQuery ? ` untuk "${trimmedQuery}"` : ''}
                   {!trimmedQuery && activeSection ? ` · ${activeSection.description}` : ''}
@@ -651,7 +649,7 @@ export const MenuView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="shrink-0 cursor-pointer rounded-full border border-[#dfe7fb] bg-white px-3 py-1.5 text-[11px] font-bold text-[#003d9b] transition-colors hover:bg-[#f1f4ff]"
+                  className="shrink-0 cursor-pointer rounded-lg border border-app-border bg-white px-3 py-1.5 text-xs font-semibold text-brand-blue transition-colors hover:bg-app-surface"
                 >
                   Reset
                 </button>
@@ -659,26 +657,26 @@ export const MenuView: React.FC = () => {
             </div>
 
             {sortedFlatItems.length > 0 ? (
-              <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-3">
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {sortedFlatItems.map(renderRow)}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#e3e9f8] bg-white px-6 py-12 text-center">
-                <span className="material-symbols-outlined mb-2 text-[44px] text-[#c3cce0]" aria-hidden="true">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-app-border bg-white px-6 py-12 text-center">
+                <span className="material-symbols-outlined mb-2 text-[32px] text-[#98a2b3]" aria-hidden="true">
                   search_off
                 </span>
-                <h3 className="font-display text-base font-bold text-[#071747]">Menu Tidak Ditemukan</h3>
-                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#6b7488]">
+                <h3 className="font-display text-base font-semibold text-ink-deep">Menu tidak ditemukan</h3>
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-text-secondary">
                   Coba kata kunci lain atau pilih kategori Semua untuk melihat pilihan menu lengkap Shi Boss.
                 </p>
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-[#7b8499]">Coba cari:</span>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <span className="text-xs font-medium text-text-muted">Coba cari:</span>
                   {SEARCH_SUGGESTIONS.map((term) => (
                     <button
                       key={term}
                       type="button"
                       onClick={() => handlePickSuggestion(term)}
-                      className="h-8 cursor-pointer rounded-full border border-[#dfe7fb] bg-white px-3 text-[11.5px] font-bold text-[#003d9b] transition-colors hover:border-[#003d9b] hover:bg-[#f1f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052cc]"
+                      className="h-8 cursor-pointer rounded-lg border border-app-border bg-white px-3 text-xs font-medium text-brand-blue transition-colors hover:border-brand-blue hover:bg-app-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                     >
                       {term}
                     </button>
@@ -687,9 +685,9 @@ export const MenuView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="mt-4 cursor-pointer rounded-full bg-[#003d9b] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0052cc]"
+                  className="mt-4 cursor-pointer rounded-xl bg-brand-blue px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-blue-hover"
                 >
-                  Reset Pencarian
+                  Reset pencarian
                 </button>
               </div>
             )}

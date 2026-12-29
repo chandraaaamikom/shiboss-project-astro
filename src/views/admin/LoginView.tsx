@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Lock, Mail, ShieldAlert, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ShieldAlert, ArrowRight, Loader2 } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import { MASCOT_MARK_URL } from '../../lib/brand';
 
@@ -37,38 +37,38 @@ export const LoginView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf8ff] flex flex-col justify-center items-center p-4 sm:p-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-app-canvas p-4 sm:p-6">
       <div className="w-full max-w-md">
         {/* Brand Header */}
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-sm border border-blue-100 p-2 mb-3">
+        <div className="mb-6 text-center">
+          <div className="mb-3 inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-app-border bg-white p-2">
             <img
               src={MASCOT_MARK_URL}
-              alt="Logo Shiboss"
-              className="w-full h-full object-contain"
+              alt="Logo Shi Boss"
+              className="h-full w-full object-contain"
               referrerPolicy="no-referrer"
             />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#071747] tracking-tight">
-            Kedai Susu Segar Shiboss
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink-deep">
+            Kedai Susu Segar Shi Boss
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Panel Administrasi & Pengelolaan Pesanan In-Store
+          <p className="mt-1 text-xs text-text-secondary">
+            Panel administrasi dan pengelolaan pesanan kedai
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+        <div className="rounded-2xl border border-app-border bg-white p-6 sm:p-8">
           <div className="mb-6">
-            <h2 className="text-lg font-bold text-[#071747]">Masuk ke Dashboard</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Masukkan kredensial akun kasir atau staf Shiboss Anda.
+            <h2 className="font-display text-lg font-semibold text-ink-deep">Masuk ke dashboard</h2>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              Masukkan kredensial akun kasir atau staf Shi Boss.
             </p>
           </div>
 
           {loginError && (
-            <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5 animate-in fade-in">
-              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" strokeWidth={1.75} />
               <span>{loginError}</span>
             </div>
           )}
@@ -76,12 +76,12 @@ export const LoginView: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Field */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5" htmlFor="email-input">
-                Email Admin / Kasir
+              <label className="mb-1.5 block text-xs font-medium text-ink-deep" htmlFor="email-input">
+                Email admin / kasir
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Mail className="w-4 h-4" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-text-muted">
+                  <Mail className="h-4 w-4" strokeWidth={1.75} />
                 </div>
                 <input
                   id="email-input"
@@ -92,29 +92,29 @@ export const LoginView: React.FC = () => {
                     if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
                   }}
                   placeholder="nama.kasir@shiboss.id"
-                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none ${
+                  className={`w-full rounded-xl border py-2.5 pl-9 pr-3.5 text-sm text-ink-deep transition-colors placeholder:text-text-muted focus:outline-none ${
                     fieldErrors.email
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20'
-                      : 'border-slate-300 focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]'
+                      ? 'border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
+                      : 'border-app-border-strong bg-white focus:border-brand-blue focus:ring-1 focus:ring-brand-blue'
                   }`}
                   disabled={isLoginLoading}
                 />
               </div>
               {fieldErrors.email && (
-                <p className="text-xs text-rose-600 mt-1 font-medium">{fieldErrors.email}</p>
+                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.email}</p>
               )}
             </div>
 
             {/* Password Field */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-slate-700" htmlFor="password-input">
-                  Kata Sandi
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-medium text-ink-deep" htmlFor="password-input">
+                  Kata sandi
                 </label>
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Lock className="w-4 h-4" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-text-muted">
+                  <Lock className="h-4 w-4" strokeWidth={1.75} />
                 </div>
                 <input
                   id="password-input"
@@ -125,25 +125,25 @@ export const LoginView: React.FC = () => {
                     if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
                   }}
                   placeholder="••••••••"
-                  className={`w-full pl-9 pr-10 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none ${
+                  className={`w-full rounded-xl border py-2.5 pl-9 pr-10 text-sm text-ink-deep transition-colors placeholder:text-text-muted focus:outline-none ${
                     fieldErrors.password
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20'
-                      : 'border-slate-300 focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]'
+                      ? 'border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
+                      : 'border-app-border-strong bg-white focus:border-brand-blue focus:ring-1 focus:ring-brand-blue'
                   }`}
                   disabled={isLoginLoading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                  className="absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3 text-text-muted transition-colors hover:text-ink-deep"
                   tabIndex={-1}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} /> : <Eye className="h-4 w-4" strokeWidth={1.75} />}
                 </button>
               </div>
               {fieldErrors.password && (
-                <p className="text-xs text-rose-600 mt-1 font-medium">{fieldErrors.password}</p>
+                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.password}</p>
               )}
             </div>
 
@@ -152,47 +152,28 @@ export const LoginView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoginLoading}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#003d9b] hover:bg-[#0052cc] active:bg-[#003380] text-white font-bold text-sm transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isLoginLoading ? (
                   <>
-                    <svg
-                      className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      />
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v8z"
-                      />
-                    </svg>
-                    <span>Memverifikasi Akun...</span>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Memverifikasi akun...</span>
                   </>
                 ) : (
                   <>
                     <span>Masuk</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                   </>
                 )}
               </button>
             </div>
           </form>
-
         </div>
 
         {/* Back to Customer Web */}
-        <div className="text-center mt-6">
-          <a href="/" className="text-xs text-slate-500 hover:text-[#003d9b] font-medium transition-colors">
-            ← Kembali ke Web Pesanan
+        <div className="mt-6 text-center">
+          <a href="/" className="text-xs font-medium text-text-secondary transition-colors hover:text-brand-blue">
+            ← Kembali ke web pesanan
           </a>
         </div>
       </div>

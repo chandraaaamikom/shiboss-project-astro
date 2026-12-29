@@ -19,69 +19,73 @@ export const AdminApp: React.FC = () => {
     : null;
 
   if (currentScreen !== 'login' && authStatus === 'loading') {
-    return <div className="min-h-screen grid place-items-center text-sm text-slate-500">Memeriksa sesi admin...</div>;
+    return <div className="grid min-h-screen place-items-center text-sm text-text-muted">Memeriksa sesi admin...</div>;
   }
   if (currentScreen !== 'login' && authStatus === 'unauthenticated') return null;
 
   if (authStatus === 'denied' && currentScreen !== 'login') {
     return (
-      <main className="min-h-screen grid place-items-center bg-slate-50 p-6 text-center">
-        <div className="max-w-md rounded-2xl border border-rose-200 bg-white p-8 shadow-sm">
-          <h1 className="text-xl font-bold text-slate-900">Akses admin ditolak</h1>
-          <p className="mt-2 text-sm text-slate-600">Akun ini tidak terdaftar sebagai admin Shiboss.</p>
-          <a className="mt-5 inline-flex rounded-xl bg-[#003d9b] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0052cc]" href="/admin/login">Kembali ke login</a>
+      <main className="grid min-h-screen place-items-center bg-app-canvas p-6 text-center">
+        <div className="max-w-md rounded-2xl border border-rose-200 bg-white p-8">
+          <h1 className="font-display text-xl font-bold text-ink-deep">Akses admin ditolak</h1>
+          <p className="mt-2 text-sm text-text-secondary">Akun ini tidak terdaftar sebagai admin Shi Boss.</p>
+          <a className="mt-5 inline-flex rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-hover" href="/admin/login">Kembali ke login</a>
         </div>
       </main>
     );
   }
 
+  const toastBanner = adminToast && (
+    <div className="animate-rise-in fixed bottom-5 right-5 z-50">
+      <div
+        role="status"
+        className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-[0_8px_24px_rgba(7,23,71,0.12)] sm:text-sm ${
+          adminToast.type === 'error'
+            ? 'border-rose-200 bg-rose-50 text-rose-900'
+            : adminToast.type === 'info'
+            ? 'border-app-border-strong bg-white text-ink-deep'
+            : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+        }`}
+      >
+        {adminToast.type === 'error' ? (
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" strokeWidth={1.75} />
+        ) : adminToast.type === 'info' ? (
+          <Info className="h-4 w-4 shrink-0 text-brand-blue" strokeWidth={1.75} />
+        ) : (
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={1.75} />
+        )}
+        <span>{adminToast.message}</span>
+        <button
+          type="button"
+          onClick={hideToast}
+          className="ml-1 cursor-pointer rounded-md p-0.5 text-text-muted transition-colors hover:bg-black/5 hover:text-ink-deep"
+          aria-label="Tutup notifikasi"
+        >
+          <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+        </button>
+      </div>
+    </div>
+  );
+
   if (currentScreen === 'login' || !isAuthenticated) {
     return (
-      <div className="font-sans antialiased text-[#071747]">
+      <div className="font-sans text-ink-deep antialiased">
         <LoginView />
-        {adminToast && (
-          <div className="fixed bottom-5 right-5 z-50 animate-in slide-in-from-bottom-5">
-            <div
-              className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-[13px] font-semibold ${
-                adminToast.type === 'error'
-                  ? 'bg-rose-50 text-rose-900 border-rose-200'
-                  : adminToast.type === 'info'
-                  ? 'bg-blue-50 text-blue-900 border-blue-200'
-                  : 'bg-emerald-50 text-emerald-900 border-emerald-200'
-              }`}
-            >
-              {adminToast.type === 'error' ? (
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              ) : adminToast.type === 'info' ? (
-                <Info className="w-4 h-4 text-blue-600 shrink-0" />
-              ) : (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              )}
-              <span>{adminToast.message}</span>
-              <button
-                onClick={hideToast}
-                className="ml-2 text-slate-400 hover:text-slate-600"
-                aria-label="Tutup notifikasi"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
+        {toastBanner}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-cream-canvas text-heading-charcoal flex font-sans selection:bg-[#dae2ff] selection:text-[#001848]">
+    <div className="flex min-h-screen bg-app-canvas font-sans text-ink-deep selection:bg-app-tint selection:text-ink-deep">
       {/* Main content and interactive account controls; Astro owns admin navigation. */}
-      <div className="flex min-h-screen flex-1 flex-col min-w-0">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         {/* Header Bar */}
         <AdminHeader />
 
         {/* Dynamic Screen Viewport */}
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
-          <Suspense fallback={<div className="py-12 text-sm text-slate-500">Memuat dashboard...</div>}>
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+          <Suspense fallback={<div className="py-12 text-sm text-text-muted">Memuat dashboard...</div>}>
             {activeScreen}
           </Suspense>
         </main>
@@ -91,35 +95,7 @@ export const AdminApp: React.FC = () => {
       <AddEditMenuModal />
 
       {/* Global Admin Toast Notifications */}
-      {adminToast && (
-        <div className="fixed bottom-5 right-5 z-50 animate-in slide-in-from-bottom-5">
-          <div
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-[13px] font-semibold ${
-              adminToast.type === 'error'
-                ? 'bg-rose-50 text-rose-900 border-rose-200'
-                : adminToast.type === 'info'
-                ? 'bg-blue-50 text-blue-900 border-blue-200'
-                : 'bg-emerald-50 text-emerald-900 border-emerald-200'
-            }`}
-          >
-            {adminToast.type === 'error' ? (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            ) : adminToast.type === 'info' ? (
-              <Info className="w-4 h-4 text-blue-600 shrink-0" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            )}
-            <span>{adminToast.message}</span>
-            <button
-              onClick={hideToast}
-              className="ml-2 text-slate-400 hover:text-slate-600"
-              aria-label="Tutup notifikasi"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
+      {toastBanner}
     </div>
   );
 };

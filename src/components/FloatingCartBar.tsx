@@ -18,24 +18,24 @@ export const FloatingCartBar: React.FC = () => {
       <button
         type="button"
         onClick={() => setCurrentView('keranjang')}
-        className="animate-rise-in pointer-events-auto flex w-full max-w-md cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#071747] px-3.5 py-2.5 text-left text-white shadow-[0_16px_40px_rgba(7,23,71,0.35)] transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d9b] focus-visible:ring-offset-2 lg:max-w-lg"
+        className="animate-rise-in pointer-events-auto flex w-full max-w-md cursor-pointer items-center justify-between gap-3 rounded-2xl bg-ink-deep px-4 py-3 text-left text-white shadow-[0_8px_24px_rgba(7,23,71,0.22)] transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 lg:max-w-lg"
       >
-        <span className="flex min-w-0 items-center gap-2.5">
-          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#bb0016] text-white">
-            <span className="material-symbols-outlined text-[19px]" aria-hidden="true">shopping_bag</span>
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-extrabold leading-none text-[#bb0016] shadow-sm">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-red text-white">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-semibold tabular-nums leading-none text-brand-red">
               {cartCount}
             </span>
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[11px] font-medium text-[#c8d2ee]">{cartCount} menu dipilih</span>
-            <span className="truncate font-display text-[15px] font-extrabold leading-tight text-white">
+            <span className="truncate text-xs font-normal tabular-nums text-[#cbd5e1]">{cartCount} menu dipilih</span>
+            <span className="truncate font-display text-base font-semibold tabular-nums leading-tight text-white">
               {formatRupiah(cartTotal)}
             </span>
           </span>
         </span>
 
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#bb0016] px-3 py-2 text-xs font-bold text-white">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-brand-red px-3 py-2 text-xs font-medium text-white">
           <span>Keranjang</span>
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
         </span>

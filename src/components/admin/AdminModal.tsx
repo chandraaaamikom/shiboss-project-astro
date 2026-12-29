@@ -47,38 +47,38 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071747]/40 backdrop-blur-xs animate-in fade-in duration-150"
+      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink-deep/45 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidthClass} flex max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl animate-in zoom-in-95 duration-150`}
+        className={`animate-rise-in flex max-h-[92vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-2xl border border-app-border bg-white shadow-[0_16px_40px_rgba(7,23,71,0.16)]`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-headline"
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100 bg-[#faf8ff]">
-          <div>
-            <h2 id="modal-headline" className="text-lg font-bold text-[#071747] tracking-tight">
+        <div className="flex items-start justify-between gap-3 border-b border-app-border bg-app-canvas px-6 py-4">
+          <div className="min-w-0">
+            <h2 id="modal-headline" className="font-display text-base font-bold tracking-tight text-ink-deep sm:text-lg">
               {title}
             </h2>
             {description && (
-              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{description}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-text-secondary">{description}</p>
             )}
           </div>
           <button
             onClick={onClose}
             type="button"
-            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-app-surface hover:text-ink-deep"
             aria-label="Tutup dialog"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto space-y-4">{children}</div>
+        <div className="space-y-4 overflow-y-auto p-6">{children}</div>
       </div>
     </div>
   );

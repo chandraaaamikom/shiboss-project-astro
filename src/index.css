@@ -32,10 +32,17 @@
   --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
 
   --color-brand-blue: #003d9b;
+  --color-brand-blue-hover: #0052cc;
   --color-brand-red: #bb0016;
+  --color-brand-red-hover: #d4111f;
   --color-ink-deep: #071747;
-  --color-app-canvas: #fcfbff;
-  --color-app-border: #e6ecfa;
+  --color-text-secondary: #475467;
+  --color-text-muted: #667085;
+  --color-app-canvas: #f8faff;
+  --color-app-surface: #f2f5fc;
+  --color-app-tint: #e9effc;
+  --color-app-border: #dfe6f3;
+  --color-app-border-strong: #c7d3ec;
 }
 
 @layer base {
@@ -43,6 +50,12 @@
     margin: 0;
     padding: 0;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    caret-color: var(--color-brand-blue);
+  }
+
+  ::selection {
+    background-color: #dce6fb;
+    color: var(--color-ink-deep);
   }
 
   /* Kept in the base layer so Tailwind text-[Npx] utilities can resize icons. */

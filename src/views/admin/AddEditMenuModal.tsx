@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Loader2, Upload } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import { SHIBOSS_CATEGORIES } from '../../data/menuCategories';
 import { formatRupiah } from '../../lib/format';
@@ -100,16 +101,16 @@ export const AddEditMenuModal: React.FC = () => {
     <AdminModal
       isOpen={isAddEditModalOpen}
       onClose={closeAddEditModal}
-      title={isEdit ? `Edit Menu: ${editingItem?.name}` : 'Tambah Menu Baru'}
-      description="Lengkapi informasi hidangan cafe untuk ditampilkan di sistem kasir dan meja pemesanan."
+      title={isEdit ? `Edit menu: ${editingItem?.name}` : 'Tambah menu baru'}
+      description="Lengkapi informasi menu untuk ditampilkan di kasir dan web pemesanan."
       maxWidth="2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Name & Category Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="menu-name">
-              Nama Menu <span className="text-rose-500">*</span>
+            <label className="mb-1 block text-xs font-medium text-ink-deep" htmlFor="menu-name">
+              Nama menu <span className="text-rose-500">*</span>
             </label>
             <input
               id="menu-name"
@@ -119,27 +120,27 @@ export const AddEditMenuModal: React.FC = () => {
                 setName(e.target.value);
                 if (validationErrors.name) setValidationErrors((p) => ({ ...p, name: undefined }));
               }}
-              placeholder="Contoh: Susu Caramel Macchiato"
-              className={`w-full px-3.5 py-2.5 text-[13px] rounded-xl border transition-colors focus:outline-none ${
+              placeholder="Contoh: Susu Caramel"
+              className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-ink-deep transition-colors placeholder:text-text-muted focus:outline-none ${
                 validationErrors.name
-                  ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-rose-50/20'
-                  : 'border-slate-300 focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]'
+                  ? 'border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
+                  : 'border-app-border-strong focus:border-brand-blue focus:ring-1 focus:ring-brand-blue'
               }`}
             />
             {validationErrors.name && (
-              <p className="text-xs text-rose-600 mt-1">{validationErrors.name}</p>
+              <p className="mt-1 text-xs text-rose-600">{validationErrors.name}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="menu-category">
-              Kategori Produk <span className="text-rose-500">*</span>
+            <label className="mb-1 block text-xs font-medium text-ink-deep" htmlFor="menu-category">
+              Kategori <span className="text-rose-500">*</span>
             </label>
             <select
               id="menu-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as ShibossCategory)}
-              className="w-full px-3 py-2.5 text-[13px] rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]"
+              className="w-full rounded-xl border border-app-border-strong bg-white px-3 py-2.5 text-sm text-ink-deep focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
             >
               {availableCategories.map((c) => (
                 <option key={c} value={c}>
@@ -151,13 +152,13 @@ export const AddEditMenuModal: React.FC = () => {
         </div>
 
         {/* Price & Availability Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="menu-price">
-              Harga Resmi (Rp) <span className="text-rose-500">*</span>
+            <label className="mb-1 block text-xs font-medium text-ink-deep" htmlFor="menu-price">
+              Harga resmi (Rp) <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-text-muted">
                 Rp
               </span>
               <input
@@ -170,23 +171,23 @@ export const AddEditMenuModal: React.FC = () => {
                   if (validationErrors.price)
                     setValidationErrors((p) => ({ ...p, price: undefined }));
                 }}
-                className={`w-full pl-9 pr-3.5 py-2.5 text-[13px] font-mono font-bold rounded-xl border transition-colors focus:outline-none ${
+                className={`w-full rounded-xl border py-2.5 pl-9 pr-3.5 text-sm font-semibold tabular-nums text-ink-deep transition-colors focus:outline-none ${
                   validationErrors.price
                     ? 'border-rose-400 focus:border-rose-500'
-                    : 'border-slate-300 focus:border-[#003d9b]'
+                    : 'border-app-border-strong focus:border-brand-blue'
                 }`}
               />
             </div>
             {validationErrors.price && (
-              <p className="text-xs text-rose-600 mt-1">{validationErrors.price}</p>
+              <p className="mt-1 text-xs text-rose-600">{validationErrors.price}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Status Ketersediaan Awal
+            <label className="mb-1 block text-xs font-medium text-ink-deep">
+              Status ketersediaan
             </label>
-            <div className="flex items-center gap-3 p-2 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="flex items-center gap-3 rounded-xl border border-app-border bg-app-canvas p-2.5">
               <button
                 type="button"
                 onClick={() => setIsAvailable(!isAvailable)}
@@ -195,45 +196,45 @@ export const AddEditMenuModal: React.FC = () => {
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
                     isAvailable ? 'translate-x-4' : 'translate-x-0'
                   }`}
                 />
               </button>
-              <span className="text-xs font-semibold text-slate-800">
-                {isAvailable ? 'Tersedia untuk Dipesan' : 'Stok Habis / Nonaktif'}
+              <span className="text-xs font-medium text-ink-deep">
+                {isAvailable ? 'Tersedia untuk dipesan' : 'Stok habis / nonaktif'}
               </span>
             </div>
           </div>
         </div>
 
-        <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-          <input type="checkbox" checked={isCustomerVisible} onChange={(event) => setIsCustomerVisible(event.target.checked)} className="mt-0.5 accent-[#003d9b]" />
-          <span><strong>Tampilkan di katalog pelanggan</strong><br />Jika tidak dicentang, menu hanya terlihat di panel admin.</span>
+        <label className="flex items-start gap-2.5 rounded-xl border border-app-border bg-app-canvas p-3 text-xs text-text-secondary">
+          <input type="checkbox" checked={isCustomerVisible} onChange={(event) => setIsCustomerVisible(event.target.checked)} className="mt-0.5 accent-brand-blue" />
+          <span><strong className="font-semibold text-ink-deep">Tampilkan di katalog pelanggan</strong><br />Jika tidak dicentang, menu hanya terlihat di panel admin.</span>
         </label>
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="menu-description">
-            Deskripsi Rasa & Komposisi
+          <label className="mb-1 block text-xs font-medium text-ink-deep" htmlFor="menu-description">
+            Deskripsi rasa &amp; komposisi
           </label>
           <textarea
             id="menu-description"
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Jelaskan karakteristik rasa, susu segar, tingkat kemanisan, atau porsi..."
-            className="w-full px-3.5 py-2.5 text-[13px] rounded-xl border border-slate-300 focus:outline-none focus:border-[#003d9b] focus:ring-1 focus:ring-[#003d9b]"
+            placeholder="Jelaskan rasa, bahan utama, atau porsi menu"
+            className="w-full rounded-xl border border-app-border-strong px-3.5 py-2.5 text-sm text-ink-deep placeholder:text-text-muted focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
         </div>
 
         {isEdit && (editingItem?.optionGroups?.length ?? 0) > 0 && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="text-xs font-bold text-slate-700">Opsi Kustomisasi</p>
-            <ul className="mt-1.5 flex flex-col gap-1 text-xs text-slate-600">
+          <div className="rounded-xl border border-app-border bg-app-canvas p-3">
+            <p className="text-xs font-semibold text-ink-deep">Opsi kustomisasi</p>
+            <ul className="mt-1.5 flex flex-col gap-1 text-xs text-text-secondary">
               {editingItem?.optionGroups?.map((group) => (
                 <li key={group.id}>
-                  <span className="font-semibold text-slate-800">{group.name}</span>
+                  <span className="font-medium text-ink-deep">{group.name}</span>
                   {group.required ? ' (wajib)' : ''}:{' '}
                   {group.options
                     .map((option) => `${option.name}${option.priceDelta > 0 ? ` +${formatRupiah(option.priceDelta)}` : ''}`)
@@ -241,7 +242,7 @@ export const AddEditMenuModal: React.FC = () => {
                 </li>
               ))}
             </ul>
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-text-muted">
               Opsi dan harga tambahan dikelola lewat katalog (seed/SQL) agar total pesanan tetap dihitung di server.
             </p>
           </div>
@@ -249,11 +250,15 @@ export const AddEditMenuModal: React.FC = () => {
 
       {/* Product photo upload + URL fallback */}
       <div>
-        <label className="block text-xs font-bold text-slate-700 mb-1">Foto Produk</label>
+        <label className="mb-1 block text-xs font-medium text-ink-deep">Foto produk</label>
         <div className="flex flex-wrap items-center gap-2">
-          <label className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[13px] font-bold text-white transition-colors ${isUploading ? 'bg-slate-400 cursor-wait' : 'bg-[#003d9b] hover:bg-[#0052cc] cursor-pointer'}`}>
-            <span className="material-symbols-outlined text-[16px]">{isUploading ? 'progress_activity' : 'upload'}</span>
-            {isUploading ? 'Mengunggah...' : 'Unggah Foto'}
+          <label className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white transition-colors ${isUploading ? 'cursor-wait bg-slate-400' : 'cursor-pointer bg-brand-blue hover:bg-brand-blue-hover'}`}>
+            {isUploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" strokeWidth={1.75} />
+            )}
+            <span>{isUploading ? 'Mengunggah...' : 'Unggah foto'}</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -262,53 +267,35 @@ export const AddEditMenuModal: React.FC = () => {
               className="hidden"
             />
           </label>
-          <span className="text-xs text-slate-500">JPG/PNG/WEBP, maks 5 MB. Tersimpan di Supabase Storage.</span>
+          <span className="text-xs text-text-muted">JPG/PNG/WEBP, maks. 5 MB. Tersimpan di Supabase Storage.</span>
         </div>
-        <label className="mt-2 block text-xs font-semibold text-slate-600" htmlFor="menu-image-url">Atau tempel URL foto</label>
-        <input id="menu-image-url" type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://..." className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-[13px] focus:border-[#003d9b] focus:outline-none" />
-        {imageUrl && <div className="mt-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"><img src={imageUrl} alt={`Pratinjau ${name || 'foto menu'}`} className="h-14 w-14 rounded-xl border border-slate-200 object-cover" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} /><button type="button" onClick={handleRemoveImage} className="text-xs font-semibold text-rose-700">Hapus foto</button></div>}
+        <label className="mt-2 block text-xs font-medium text-text-secondary" htmlFor="menu-image-url">Atau tempel URL foto</label>
+        <input id="menu-image-url" type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://..." className="mt-1 w-full rounded-xl border border-app-border-strong px-3.5 py-2.5 text-sm text-ink-deep placeholder:text-text-muted focus:border-brand-blue focus:outline-none" />
+        {imageUrl && <div className="mt-3 flex items-center gap-3 rounded-xl border border-app-border bg-app-canvas p-3"><img src={imageUrl} alt={`Pratinjau ${name || 'foto menu'}`} className="h-14 w-14 rounded-xl border border-app-border object-cover" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} /><button type="button" onClick={handleRemoveImage} className="cursor-pointer text-xs font-medium text-rose-700 hover:underline">Hapus foto</button></div>}
       </div>
 
         {/* Save & Cancel Controls */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-2.5 border-t border-app-border pt-4">
           <button
             type="button"
             onClick={closeAddEditModal}
             disabled={isSaving}
-            className="px-4 py-2.5 text-[13px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+            className="cursor-pointer rounded-xl bg-app-surface px-4 py-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-app-tint hover:text-ink-deep"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="px-5 py-2.5 text-[13px] font-bold text-white bg-[#003d9b] hover:bg-[#0052cc] active:bg-[#003380] rounded-xl transition-all shadow-2xs flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-blue px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-blue-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSaving ? (
               <>
-                <svg
-                  className="animate-spin -ml-1 mr-1 h-3.5 w-3.5 text-white"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v8z"
-                  />
-                </svg>
-                <span>Menyimpan ke Server...</span>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Menyimpan...</span>
               </>
             ) : (
-              <span>{isEdit ? 'Simpan Perubahan' : 'Tambah ke Katalog'}</span>
+              <span>{isEdit ? 'Simpan perubahan' : 'Tambah ke katalog'}</span>
             )}
           </button>
         </div>

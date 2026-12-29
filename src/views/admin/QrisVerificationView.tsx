@@ -35,7 +35,10 @@ export const QrisVerificationView: React.FC = () => {
 
   // Active Tab: Pending vs History
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
-  const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
+  const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return new URLSearchParams(window.location.search).get('trx');
+  });
 
   // Reject Dialog State
   const [transactionToReject, setTransactionToReject] = useState<QrisTransaction | null>(null);
@@ -95,79 +98,81 @@ export const QrisVerificationView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Page Header */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-2 mb-1">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#071747] tracking-tight">
-            Pembayaran QRIS
-          </h2>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-bold">
-            {pendingTransactions.length} Menunggu Verifikasi
+      <div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink-deep">
+            Verifikasi QRIS
+          </h1>
+          <span className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium tabular-nums text-amber-900">
+            {pendingTransactions.length} menunggu
           </span>
         </div>
-        <p className="text-xs text-slate-500 max-w-xl">
-          Alur verifikasi manual QRIS kasir Shiboss. Sesuaikan nominal pembayaran dengan notifikasi mutasi rekening EDC atau mobile banking Shiboss.
+        <p className="mt-1 max-w-xl text-sm text-text-secondary">
+          Verifikasi manual QRIS kasir Shi Boss. Cocokkan nominal dengan mutasi EDC atau mobile banking.
         </p>
       </div>
 
-      {/* Manual Workflow Notice (Mandatory Requirement: No invented receipts!) */}
-      <div className="p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-xl text-xs text-blue-950 flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-[#003d9b] shrink-0 mt-0.5" />
+      {/* Manual Workflow Notice */}
+      <div className="flex items-start gap-2.5 rounded-xl border border-app-border bg-app-tint/60 p-3.5 text-xs text-ink-deep">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" strokeWidth={1.75} />
         <div>
-          <strong>Verifikasi manual QRIS:</strong> Bukti gambar yang dikirim pelanggan hanya referensi. Cocokkan nominal dan nomor transaksi pada mutasi bank / aplikasi QRIS Merchant sebelum menyetujui pembayaran.
+          <strong className="font-semibold">Verifikasi manual QRIS:</strong> Bukti gambar dari pelanggan hanya referensi. Cocokkan nominal dan waktu pada mutasi bank / aplikasi QRIS Merchant sebelum menyetujui.
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-1">
+      <div className="flex flex-wrap items-center gap-2 border-b border-app-border pb-2">
         <button
+          type="button"
           onClick={() => {
             setActiveTab('pending');
             setSelectedTransactionId(null);
           }}
-          className={`px-4 py-2 text-xs font-bold rounded-xl transition-colors flex items-center gap-2 ${
+          className={`flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs transition-colors ${
             activeTab === 'pending'
-              ? 'bg-[#003d9b] text-white shadow-2xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-app-tint font-semibold text-brand-blue'
+              : 'font-medium text-text-secondary hover:bg-app-surface hover:text-ink-deep'
           }`}
         >
-          <Clock className="w-4 h-4" />
-          <span>Perlu Verifikasi ({pendingTransactions.length})</span>
+          <Clock className="h-4 w-4" strokeWidth={1.75} />
+          <span className="tabular-nums">Perlu verifikasi ({pendingTransactions.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => {
             setActiveTab('history');
             setSelectedTransactionId(null);
           }}
-          className={`px-4 py-2 text-xs font-bold rounded-xl transition-colors flex items-center gap-2 ${
+          className={`flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs transition-colors ${
             activeTab === 'history'
-              ? 'bg-[#003d9b] text-white shadow-2xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-app-tint font-semibold text-brand-blue'
+              : 'font-medium text-text-secondary hover:bg-app-surface hover:text-ink-deep'
           }`}
         >
-          <CheckCircle2 className="w-4 h-4" />
-          <span>Riwayat Verifikasi Hari Ini ({historyTransactions.length})</span>
+          <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
+          <span className="tabular-nums">Riwayat ({historyTransactions.length})</span>
         </button>
       </div>
 
       {/* Main Split Layout: Transaction List & Focused Detail Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Column (5 Cols on LG): List of Transactions */}
-        <div className="lg:col-span-5 space-y-3">
-          {ordersLoadStatus === 'loading' ? <div role="status" className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">Memuat transaksi QRIS...</div> : ordersLoadStatus === 'error' ? <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-10 text-center text-sm text-rose-700">Transaksi QRIS gagal dimuat dari Supabase.</div> : activeList.length === 0 ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-10 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-                <Check className="w-6 h-6" />
+        <div className="space-y-3 lg:col-span-5">
+          {ordersLoadStatus === 'loading' ? <div role="status" className="rounded-2xl border border-app-border bg-white p-10 text-center text-sm text-text-muted">Memuat transaksi QRIS...</div> : ordersLoadStatus === 'error' ? <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-10 text-center text-sm text-rose-700">Transaksi QRIS gagal dimuat dari Supabase.</div> : activeList.length === 0 ? (
+            <div className="space-y-3 rounded-2xl border border-app-border bg-white p-10 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <Check className="h-5 w-5" strokeWidth={1.75} />
               </div>
-              <h3 className="text-sm font-bold text-[#071747]">
+              <h3 className="font-display text-sm font-semibold text-ink-deep">
                 {activeTab === 'pending'
-                  ? 'Semua Pembayaran QRIS Telah Diverifikasi'
-                  : 'Belum Ada Riwayat Transaksi'}
+                  ? 'Semua pembayaran QRIS sudah diverifikasi'
+                  : 'Belum ada riwayat transaksi'}
               </h3>
-              <p className="text-xs text-slate-500 max-w-xs mx-auto">
+              <p className="mx-auto max-w-xs text-xs text-text-secondary">
                 {activeTab === 'pending'
-                  ? 'Tidak ada transaksi QRIS pending yang menunggu verifikasi saat ini. Dapur siap meracik pesanan.'
-                  : 'Riwayat verifikasi kasir hari ini akan muncul di sini.'}
+                  ? 'Tidak ada transaksi QRIS pending saat ini.'
+                  : 'Riwayat verifikasi kasir akan muncul di sini.'}
               </p>
             </div>
           ) : (
@@ -178,29 +183,29 @@ export const QrisVerificationView: React.FC = () => {
                 <div
                   key={trx.id}
                   onClick={() => setSelectedTransactionId(trx.id)}
-                  className={`p-4 rounded-xl border transition-all cursor-pointer bg-white shadow-2xs ${
+                  className={`cursor-pointer rounded-2xl border bg-white p-4 transition-colors ${
                     isSelected
-                      ? 'border-[#003d9b] ring-2 ring-[#0052cc]/10 bg-blue-50/20'
-                      : 'border-slate-200 hover:border-slate-300'
+                      ? 'border-brand-blue bg-app-tint/30'
+                      : 'border-app-border hover:border-app-border-strong'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-[#071747] text-xs">
+                  <div className="mb-2 flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-xs font-semibold text-ink-deep">
                           {trx.orderId}
                         </span>
-                        <span className="font-bold text-[#003d9b] bg-blue-50 px-1.5 py-0.5 rounded text-xs border border-blue-100">
+                        <span className="rounded-md border border-app-border bg-app-tint/60 px-1.5 py-0.5 text-[11px] font-medium text-brand-blue">
                           {trx.tableNumber}
                         </span>
                         {trx.transferProofImage && (
-                          <span className="inline-flex items-center gap-0.5 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded-full">
-                            <ImageIcon className="w-2.5 h-2.5" />
-                            <span>Ada Bukti TF</span>
+                          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                            <ImageIcon className="h-3 w-3" strokeWidth={1.75} />
+                            <span>Bukti TF</span>
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-slate-600 font-medium mt-0.5 block">
+                      <span className="mt-1 block truncate text-xs font-medium text-text-secondary">
                         {trx.customerName}
                       </span>
                     </div>
@@ -208,12 +213,12 @@ export const QrisVerificationView: React.FC = () => {
                     <StatusBadge status={trx.status} size="sm" />
                   </div>
 
-                  <div className="flex items-baseline justify-between mt-3 pt-2.5 border-t border-slate-100">
-                    <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
+                  <div className="mt-3 flex items-baseline justify-between border-t border-app-border pt-2.5">
+                    <span className="flex items-center gap-1 text-xs tabular-nums text-text-muted">
+                      <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
                       <span>{formatDateTime(trx.createdAt)}</span>
                     </span>
-                    <span className="text-sm font-extrabold text-[#071747] font-mono tabular-nums">
+                    <span className="text-sm font-semibold tabular-nums text-ink-deep">
                       {formatRupiah(trx.amount)}
                     </span>
                   </div>
@@ -226,18 +231,18 @@ export const QrisVerificationView: React.FC = () => {
         {/* Right Column (7 Cols on LG): Focused Detail & Verification Panel */}
         <div className="lg:col-span-7">
           {activeTransaction ? (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div className="overflow-hidden rounded-2xl border border-app-border bg-white">
               {/* Panel Header */}
-              <div className="p-5 border-b border-slate-100 bg-[#faf8ff] flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 border-b border-app-border bg-app-canvas px-5 py-4">
                 <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                    Detail Transaksi QRIS
+                  <span className="block text-xs font-medium text-text-muted">
+                    Detail transaksi QRIS
                   </span>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <h3 className="text-base font-extrabold text-[#071747]">
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <h3 className="font-mono text-base font-bold text-ink-deep">
                       {activeTransaction.orderId}
                     </h3>
-                    <span className="text-xs font-bold text-[#003d9b]">
+                    <span className="text-xs font-medium text-brand-blue">
                       ({activeTransaction.tableNumber})
                     </span>
                   </div>
@@ -247,86 +252,88 @@ export const QrisVerificationView: React.FC = () => {
               </div>
 
               {/* Panel Content */}
-              <div className="p-5 sm:p-6 space-y-5">
+              <div className="space-y-5 p-5 sm:p-6">
                 {/* Nominal Display Card */}
-                <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-100 text-center">
-                  <span className="text-xs text-slate-500 font-medium block mb-1">
-                    Nominal Tagihan yang Harus Diterima:
+                <div className="rounded-xl border border-app-border bg-app-canvas p-4 text-center">
+                  <span className="mb-1 block text-xs font-medium text-text-secondary">
+                    Nominal tagihan yang harus diterima
                   </span>
-                  <span className="text-3xl font-extrabold text-[#003d9b] font-mono tabular-nums">
+                  <span className="font-display text-3xl font-bold tabular-nums text-brand-blue">
                     {formatRupiah(activeTransaction.amount)}
                   </span>
-                  <span className="text-xs text-slate-400 block mt-1">
+                  <span className="mt-1 block text-xs text-text-muted">
                     Terminal ID: <span className="font-mono">{activeTransaction.terminalId}</span>
                   </span>
                 </div>
 
                 {/* Bukti Transfer Upload Card */}
-                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
-                  <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#071747] flex items-center gap-1.5">
-                      <ImageIcon className="w-4 h-4 text-[#003d9b]" />
-                      <span>Foto Bukti Transfer Pelanggan</span>
+                <div className="overflow-hidden rounded-xl border border-app-border bg-white">
+                  <div className="flex items-center justify-between border-b border-app-border bg-app-canvas px-4 py-2.5">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-ink-deep">
+                      <ImageIcon className="h-4 w-4 text-brand-blue" strokeWidth={1.75} />
+                      <span>Foto bukti transfer pelanggan</span>
                     </span>
                     {activeTransaction.transferProofImage ? (
-                      <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold px-2 py-0.5 rounded-full">
-                        Foto Terlampir
+                      <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                        Terlampir
                       </span>
                     ) : (
-                      <span className="text-xs bg-amber-50 text-amber-800 border border-amber-300 font-bold px-2 py-0.5 rounded-full">
-                        Belum Diunggah
+                      <span className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+                        Belum diunggah
                       </span>
                     )}
                   </div>
 
-                  <div className="p-3.5">
+                  <div className="p-4">
                     {activeTransaction.transferProofImage ? (
-                      <div className="flex flex-col sm:flex-row items-center gap-3.5">
-                        <div
+                      <div className="flex flex-col items-center gap-4 sm:flex-row">
+                        <button
+                          type="button"
                           onClick={() => setPreviewProofModal(activeTransaction.transferProofImage!)}
-                          className="w-28 h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 cursor-pointer group relative shrink-0 shadow-2xs flex items-center justify-center"
+                          className="group relative flex h-36 w-28 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-app-border bg-app-surface"
+                          aria-label="Perbesar foto bukti transfer"
                         >
                           <img
                             src={activeTransaction.transferProofImage}
                             alt="Bukti Transfer Pelanggan"
-                            className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+                            className="h-full w-full object-contain"
                           />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-bold gap-1">
-                            <ZoomIn className="w-5 h-5" />
+                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+                            <ZoomIn className="h-5 w-5" strokeWidth={1.75} />
                             <span>Perbesar</span>
                           </div>
-                        </div>
+                        </button>
 
-                        <div className="flex flex-col justify-between h-full py-0.5 text-xs text-slate-600 gap-2 flex-1">
+                        <div className="flex flex-1 flex-col justify-between gap-2 text-xs text-text-secondary">
                           <div>
-                            <span className="font-bold text-slate-900 block text-xs">
-                              Struk / Screenshot Transfer QRIS
+                            <span className="block text-sm font-semibold text-ink-deep">
+                              Screenshot transfer QRIS
                             </span>
-                            <span className="text-xs text-slate-500">
+                            <span className="text-xs text-text-muted">
                               Diunggah oleh {activeTransaction.customerName} ({activeTransaction.tableNumber})
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500 leading-relaxed">
-                            Pastikan jam transfer, nominal <strong>{formatRupiah(activeTransaction.amount)}</strong>, dan nama merchant <strong>KEDAI SUSU SEGAR SHIBOSS</strong> sesuai dengan mutasi EDC/m-banking.
+                          <p className="text-xs leading-relaxed text-text-secondary">
+                            Pastikan jam transfer, nominal <strong className="tabular-nums text-ink-deep">{formatRupiah(activeTransaction.amount)}</strong>, dan nama merchant <strong className="text-ink-deep">Kedai Susu Segar Shi Boss</strong> sesuai dengan mutasi EDC/m-banking.
                           </p>
                           <button
                             type="button"
                             onClick={() => setPreviewProofModal(activeTransaction.transferProofImage!)}
-                            className="self-start text-xs font-bold text-[#003d9b] hover:underline flex items-center gap-1 cursor-pointer"
+                            className="flex cursor-pointer items-center gap-1.5 self-start text-xs font-semibold text-brand-blue hover:underline"
                           >
-                            <Maximize2 className="w-3.5 h-3.5" />
-                            <span>Buka Foto Ukuran Penuh</span>
+                            <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            <span>Buka foto ukuran penuh</span>
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <div className="py-4 text-center text-slate-400 text-xs flex flex-col items-center gap-1.5">
-                        <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
-                          <ImageIcon className="w-5 h-5" />
+                      <div className="flex flex-col items-center gap-1.5 py-4 text-center text-xs text-text-muted">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-app-surface text-text-muted">
+                          <ImageIcon className="h-5 w-5" strokeWidth={1.75} />
                         </div>
-                        <span className="font-semibold text-slate-600">Pelanggan belum mengunggah foto bukti transfer.</span>
-                        <span className="text-xs text-slate-400">
-                          Pelanggan dapat mengunggah bukti pembayaran melalui halaman pembayaran di mejanya.
+                        <span className="font-medium text-text-secondary">Pelanggan belum mengunggah foto bukti transfer.</span>
+                        <span className="text-xs text-text-muted">
+                          Pelanggan dapat mengunggah bukti melalui halaman pembayaran di mejanya.
                         </span>
                       </div>
                     )}
@@ -334,47 +341,47 @@ export const QrisVerificationView: React.FC = () => {
                 </div>
 
                 {/* Audit & Transaction Parameters */}
-                <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 text-xs">
-                  <div className="p-3 flex justify-between">
-                    <span className="text-slate-500">Nomor Referensi (RRN)</span>
-                    <span className="font-mono font-bold text-slate-800">
+                <div className="divide-y divide-app-border overflow-hidden rounded-xl border border-app-border text-xs">
+                  <div className="flex justify-between p-3">
+                    <span className="text-text-secondary">Nomor referensi (RRN)</span>
+                    <span className="font-mono font-medium text-ink-deep">
                       {activeTransaction.rrn}
                     </span>
                   </div>
 
-                  <div className="p-3 flex justify-between">
-                    <span className="text-slate-500">Penyedia / Sumber QRIS</span>
-                    <span className="font-semibold text-slate-800">
+                  <div className="flex justify-between p-3">
+                    <span className="text-text-secondary">Penyedia / sumber QRIS</span>
+                    <span className="font-medium text-ink-deep">
                       {activeTransaction.issuer}
                     </span>
                   </div>
 
-                  <div className="p-3 flex justify-between">
-                    <span className="text-slate-500">Nama Pelanggan</span>
-                    <span className="font-semibold text-slate-800">
+                  <div className="flex justify-between p-3">
+                    <span className="text-text-secondary">Nama pelanggan</span>
+                    <span className="font-medium text-ink-deep">
                       {activeTransaction.customerName}
                     </span>
                   </div>
 
-                  <div className="p-3 flex justify-between">
-                    <span className="text-slate-500">Waktu Transaksi Masuk</span>
-                    <span className="font-mono text-slate-800">
+                  <div className="flex justify-between p-3">
+                    <span className="text-text-secondary">Waktu transaksi masuk</span>
+                    <span className="tabular-nums text-ink-deep">
                       {formatDateTime(activeTransaction.createdAt)}
                     </span>
                   </div>
 
                   {activeTransaction.verifiedBy && (
-                    <div className="p-3 flex justify-between bg-emerald-50/50">
-                      <span className="text-emerald-800 font-medium">Diverifikasi Oleh</span>
-                      <span className="font-bold text-emerald-900">
+                    <div className="flex justify-between bg-emerald-50/60 p-3">
+                      <span className="font-medium text-emerald-800">Diverifikasi oleh</span>
+                      <span className="font-semibold tabular-nums text-emerald-900">
                         {activeTransaction.verifiedBy} ({formatDateTime(activeTransaction.verifiedAt)})
                       </span>
                     </div>
                   )}
 
                   {activeTransaction.rejectionReason && (
-                    <div className="p-3 bg-rose-50 text-rose-900">
-                      <span className="font-bold block mb-0.5">Alasan Penolakan:</span>
+                    <div className="bg-rose-50 p-3 text-rose-900">
+                      <span className="mb-0.5 block font-semibold">Alasan penolakan:</span>
                       <p>{activeTransaction.rejectionReason}</p>
                     </div>
                   )}
@@ -382,32 +389,34 @@ export const QrisVerificationView: React.FC = () => {
 
                 {/* Action Buttons for Pending Status */}
                 {activeTransaction.status === 'menunggu_verifikasi' ? (
-                  <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-3">
+                  <div className="flex flex-col items-center gap-3 border-t border-app-border pt-3 sm:flex-row">
                     <button
+                      type="button"
                       onClick={() => verifyQrisPayment(activeTransaction.id)}
-                      className="w-full sm:flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-[13px] rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 sm:flex-1"
                     >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Verifikasi Pembayaran Cocok</span>
+                      <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
+                      <span>Verifikasi pembayaran cocok</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => openRejectDialog(activeTransaction)}
-                      className="w-full sm:w-auto py-2.5 px-4 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-bold text-[13px] rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 sm:w-auto"
                     >
-                      <XCircle className="w-4 h-4" />
-                      <span>Tolak Pembayaran</span>
+                      <XCircle className="h-4 w-4" strokeWidth={1.75} />
+                      <span>Tolak pembayaran</span>
                     </button>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-xl bg-slate-50 text-slate-500 text-xs text-center border border-slate-200">
-                    Transaksi ini telah diproses dan statusnya terkunci untuk menjaga integritas pembukuan kasir.
+                  <div className="rounded-xl border border-app-border bg-app-canvas p-3 text-center text-xs text-text-muted">
+                    Transaksi ini telah diproses dan statusnya terkunci untuk menjaga integritas pembukuan.
                   </div>
                 )}
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-400 text-xs">
+            <div className="rounded-2xl border border-app-border bg-white p-12 text-center text-xs text-text-muted">
               Pilih salah satu transaksi di sebelah kiri untuk melihat rincian pembayaran.
             </div>
           )}
@@ -418,27 +427,27 @@ export const QrisVerificationView: React.FC = () => {
       <AdminModal
         isOpen={!!transactionToReject}
         onClose={closeRejectDialog}
-        title="Tolak Pembayaran QRIS"
+        title="Tolak pembayaran QRIS"
         description={`Pesanan ${transactionToReject?.orderId} (${transactionToReject?.tableNumber})`}
         maxWidth="md"
       >
         <div className="space-y-4">
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900 leading-relaxed">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs leading-relaxed text-rose-900">
             Pembayaran akan ditandai <strong>Ditolak</strong> dan pesanan pelanggan di meja akan otomatis dibatalkan.
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Pilih Alasan Penolakan <span className="text-rose-500">*</span>
+            <label className="mb-1.5 block text-xs font-medium text-ink-deep">
+              Pilih alasan penolakan <span className="text-rose-500">*</span>
             </label>
             <div className="space-y-2">
               {REJECTION_REASONS.map((reason) => (
                 <label
                   key={reason}
-                  className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 text-xs transition-colors ${
                     selectedReason === reason
-                      ? 'border-[#003d9b] bg-blue-50/50 text-[#071747] font-semibold'
-                      : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                      ? 'border-brand-blue bg-app-tint/50 font-medium text-ink-deep'
+                      : 'border-app-border text-text-secondary hover:bg-app-canvas'
                   }`}
                 >
                   <input
@@ -449,17 +458,17 @@ export const QrisVerificationView: React.FC = () => {
                       setSelectedReason(reason);
                       setRejectError(null);
                     }}
-                    className="mt-0.5 text-[#003d9b]"
+                    className="mt-0.5 accent-brand-blue"
                   />
                   <span>{reason}</span>
                 </label>
               ))}
 
               <label
-                className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 text-xs transition-colors ${
                   selectedReason === 'Lainnya'
-                    ? 'border-[#003d9b] bg-blue-50/50 text-[#071747] font-semibold'
-                    : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                    ? 'border-brand-blue bg-app-tint/50 font-medium text-ink-deep'
+                    : 'border-app-border text-text-secondary hover:bg-app-canvas'
                 }`}
               >
                 <input
@@ -470,17 +479,17 @@ export const QrisVerificationView: React.FC = () => {
                     setSelectedReason('Lainnya');
                     setRejectError(null);
                   }}
-                  className="mt-0.5 text-[#003d9b]"
+                  className="mt-0.5 accent-brand-blue"
                 />
-                <span>Alasan Lainnya (Ketik sendiri)</span>
+                <span>Alasan lainnya (ketik sendiri)</span>
               </label>
             </div>
           </div>
 
           {selectedReason === 'Lainnya' && (
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="custom-reason">
-                Keterangan Alasan
+              <label className="mb-1 block text-xs font-medium text-ink-deep" htmlFor="custom-reason">
+                Keterangan alasan
               </label>
               <textarea
                 id="custom-reason"
@@ -490,35 +499,37 @@ export const QrisVerificationView: React.FC = () => {
                   setCustomReason(e.target.value);
                   if (e.target.value.trim()) setRejectError(null);
                 }}
-                placeholder="Tuliskan alasan penolakan secara spesifik..."
+                placeholder="Tuliskan alasan penolakan secara spesifik"
                 aria-invalid={!!rejectError}
                 aria-describedby={rejectError ? 'custom-reason-error' : undefined}
-                className={`w-full px-3 py-2 text-xs border rounded-xl focus:outline-none ${
+                className={`w-full rounded-xl border px-3 py-2 text-xs text-ink-deep placeholder:text-text-muted focus:outline-none ${
                   rejectError
                     ? 'border-rose-400 focus:border-rose-500'
-                    : 'border-slate-300 focus:border-rose-500'
+                    : 'border-app-border-strong focus:border-rose-500'
                 }`}
               />
               {rejectError && (
-                <p id="custom-reason-error" role="alert" className="mt-1.5 text-xs text-rose-600 font-medium">
+                <p id="custom-reason-error" role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
                   {rejectError}
                 </p>
               )}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2.5 border-t border-app-border pt-3">
             <button
+              type="button"
               onClick={closeRejectDialog}
-              className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+              className="cursor-pointer rounded-xl bg-app-surface px-3.5 py-2 text-xs font-medium text-text-secondary transition-colors hover:bg-app-tint hover:text-ink-deep"
             >
               Batal
             </button>
             <button
+              type="button"
               onClick={handleConfirmReject}
-              className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-2xs"
+              className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700"
             >
-              Konfirmasi Tolak Pembayaran
+              Konfirmasi tolak pembayaran
             </button>
           </div>
         </div>
@@ -529,25 +540,25 @@ export const QrisVerificationView: React.FC = () => {
         <AdminModal
           isOpen={!!previewProofModal}
           onClose={() => setPreviewProofModal(null)}
-          title="Pratinjau Foto Bukti Transfer"
+          title="Pratinjau foto bukti transfer"
           description="Pastikan nominal, jam, dan nama merchant sesuai dengan riwayat mutasi rekening."
           maxWidth="md"
         >
           <div className="space-y-4">
-            <div className="w-full max-h-[65vh] overflow-auto flex items-center justify-center bg-slate-100 rounded-xl p-3 border border-slate-200">
+            <div className="flex max-h-[65vh] w-full items-center justify-center overflow-auto rounded-xl border border-app-border bg-app-surface p-3">
               <img
                 src={previewProofModal}
                 alt="Bukti Transfer Penuh"
-                className="max-w-full max-h-[60vh] object-contain rounded-xl shadow-sm"
+                className="max-h-[60vh] max-w-full rounded-lg object-contain"
               />
             </div>
-            <div className="flex justify-end pt-2 border-t border-slate-100">
+            <div className="flex justify-end border-t border-app-border pt-2">
               <button
                 type="button"
                 onClick={() => setPreviewProofModal(null)}
-                className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                className="cursor-pointer rounded-xl bg-app-surface px-4 py-2 text-xs font-medium text-text-secondary transition-colors hover:bg-app-tint hover:text-ink-deep"
               >
-                Tutup Pratinjau
+                Tutup pratinjau
               </button>
             </div>
           </div>

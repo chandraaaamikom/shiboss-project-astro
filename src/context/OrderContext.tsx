@@ -137,7 +137,7 @@ export const OrderProvider: React.FC<OrderProviderProps> = ({
     return () => { active = false; };
   }, []);
 
-  const tableLabel = tableNumber ? `#${tableNumber}` : '—';
+  const tableLabel = tableNumber || '—';
 
   useEffect(() => {
     const snapshot = typeof window === 'undefined' ? null : readSessionState(window.sessionStorage)?.customer;
